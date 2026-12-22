@@ -1,5 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { ALBUMS, type Album } from "../media";
 import type { Agent, Body, Industry, Issue, Item, PlanItem, Run, Skill, Step } from "./types";
 import type { Planned } from "./plan";
 
@@ -16,6 +17,8 @@ export interface Store {
   /** The owner's answers to the agents' questions, as saved by formatAnswers. */
   answers(runId: string): Promise<string[]>;
   items(runId: string, epoch: number): Promise<Item[]>;
+  /** What the owner's chosen photos show, in the owner's words. The photos themselves are never sent to an AI. */
+  photos(run: Run): Promise<string[]>;
   startStep(run: Run, p: Planned): Promise<Step>;
   updateStep(stepId: string, patch: Partial<Step> & { finished_at?: string }): Promise<void>;
   reserveCall(runId: string, token: string): Promise<boolean>;
@@ -64,6 +67,12 @@ export function supabaseStore(db: SupabaseClient): Store {
       return (rows as { body: string }[]).map((r) => r.body);
     },
     items: (id, epoch) => must(db.from("content_items").select("*").eq("run_id", id).eq("epoch", epoch).order("position")),
+    async photos(run) {
+      if (!run.media_ids?.length) return [];
+      const rows = await must(db.from("media").select("album, label").eq("workspace_id", run.workspace_id).in("id", run.media_ids).neq("album", "logo"));
+      const seen = (rows as { album: Album; label: string }[]).map((m) => m.label || `${ALBUMS[m.album]}, no description`);
+      return [...new Set(seen)].slice(0, 12);
+    },
     async startStep(run, p) {
       // An earlier try may have saved this step already; keep its output if so.
       return must(

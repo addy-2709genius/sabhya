@@ -3,6 +3,7 @@ import { generate, LlmUnavailable, type LlmRequest, type LlmResult } from "../ll
 import { isDate } from "../dates";
 import { isTime, today } from "../calendar";
 import { bodyText, ruleIssues } from "./claims";
+import { goalIssues } from "./goal";
 import { groundReviews } from "./critic";
 import { answeredText, asked, asksForBooking, availabilityIssues, bookingTiming, fitDate, questionsFor, researchFrom, spread, timingNote } from "./owner";
 import { currentSteps, fixesOf, nextStep, type Planned } from "./plan";
@@ -122,6 +123,7 @@ async function perform(run: Run, token: string, p: Planned, step: Step, agents: 
       return {
         key: i.item_key,
         issues: [
+          ...goalIssues(i.body, run),
           ...left.map((f) => ({ quote: f.quote, problem: f.problem, suggestion: f.fix, source: "agent" as const })),
           ...ruleIssues(i.body, facts, industry.blocked_phrases),
           ...availabilityIssues(i.body, timing),
@@ -156,7 +158,7 @@ async function perform(run: Run, token: string, p: Planned, step: Step, agents: 
   const keys = mine.map((i) => i.key);
   const skills = await store.skillsFor(agent.slug);
   const ctx: StepContext = {
-    run, today: now, answers: answeredText(answers), timing, comments, industry, strategy, items, fixes: fixesOf(steps),
+    run, today: now, answers: answeredText(answers), timing, comments, photos: agent.stage === "create" ? await store.photos(run) : [], industry, strategy, items, fixes: fixesOf(steps),
     notes: steps
       .filter((s) => s.output && "points" in (s.output as object))
       .map((s) => ({ name: agents.find((a) => a.slug === s.agent_slug)?.name ?? "Agent", stage: s.stage, output: s.output as Notes })),
@@ -205,7 +207,8 @@ async function perform(run: Run, token: string, p: Planned, step: Step, agents: 
 
   switch (agent.stage) {
     case "discover": {
-      const out: Discovery = agent.slug === "brief-reader" ? await ask({ schema: briefSchema, maxOutput: 700 }, same) : await ask({ schema: discoverSchema, maxOutput: 600 }, same);
+      // Stay dates and free rooms are questions for places to stay only.
+      const out: Discovery = agent.slug === "brief-reader" ? await ask({ schema: briefSchema, maxOutput: 700 }, (v) => (run.brand_snapshot.industry_slug === "hospitality" ? v : { ...v, booking: { wants_bookings: false, stay_from: "" } })) : await ask({ schema: discoverSchema, maxOutput: 600 }, same);
       const note = out.booking && timingNote(bookingTiming(run, { missing: [], booking: out.booking }, answers, now));
       return done(out.summary, bullets(out.points), note, out.questions.length > 0 && `Questions for you:\n${bullets(out.questions)}`);
     }

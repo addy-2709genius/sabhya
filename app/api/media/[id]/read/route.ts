@@ -1,7 +1,6 @@
 import { extractText, getDocumentProxy } from "unpdf";
 import { fail } from "@/lib/api";
-import { askHelper, HelperLimit } from "@/lib/helper";
-import { LlmUnavailable } from "@/lib/llm";
+import { askHelper, helperError } from "@/lib/helper";
 import { findMedia } from "@/lib/media-store";
 import { PDF_SYSTEM, pdfParts, pdfPrompt, pdfSchema, provenFacts, type PdfFact } from "@/lib/pdf-facts";
 import { adminClient, getUserId, userClient } from "@/lib/supabase/server";
@@ -31,10 +30,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
     for (const part of parts)
       found.push(...(await askHelper(media.workspace_id, "read_pdf", { system: PDF_SYSTEM, prompt: pdfPrompt(part), schema: pdfSchema, maxOutput: 1800 })).value.facts);
   } catch (e) {
-    if (e instanceof HelperLimit) return fail(e.message, 429);
-    if (e instanceof LlmUnavailable) return fail(e.message.replace(/ Your work is saved\. Resume later, when the limit has reset\.| Your work is saved\. Wait a few minutes, then resume.*$/, " Try again later."), 503);
-    console.error("PDF reading failed", e);
-    return fail("The PDF could not be read. Try again.", 500);
+    return helperError(e, "The PDF could not be read. Try again.");
   }
   const facts = provenFacts(found, text).slice(0, 60);
   const db = adminClient();

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
-const LINKS = [["/home", "Home"], ["/media", "Media Corner"], ["/calendar", "Calendar"], ["/business", "Business"], ["/library", "Agents"]] as const;
+const LINKS = [["/home", "Dashboard"], ["/campaigns", "Campaigns"], ["/media", "Media Corner"], ["/calendar", "Calendar"], ["/business", "Business"], ["/library", "Agents"]] as const;
 
 export function NavLinks() {
   const path = usePathname();
@@ -12,7 +12,7 @@ export function NavLinks() {
   useEffect(() => {
     if (menu.current) menu.current.open = false;
   }, [path]);
-  const here = (href: string) => path === href || path.startsWith(`${href}/`);
+  const here = (href: string) => path === href || path.startsWith(`${href}/`) || (href === "/campaigns" && path.startsWith("/runs/"));
   const list = (cls: string) => LINKS.map(([href, text]) => (
     <Link key={href} href={href} aria-current={here(href) ? "page" : undefined} className={`flex min-h-11 items-center ${cls} ${here(href) ? "font-medium text-green" : "hover:text-green"}`}>{text}</Link>
   ));

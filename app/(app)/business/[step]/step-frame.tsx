@@ -22,7 +22,7 @@ export function StepFrame({ nav, status, onLeave, children }: { nav: Nav; status
       router.refresh();
     } else setGoing(false);
   };
-  const next = steps[index + 1] ? `/business/${steps[index + 1].key}` : "/home";
+  const next = steps[index + 1] ? `/business/${steps[index + 1].key}` : "/campaigns/new";
   return (
     <>
       <div className="flex items-center justify-between gap-4">

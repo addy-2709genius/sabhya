@@ -1,4 +1,5 @@
 import { formatDate, windowDays } from "../dates";
+import { goalRule } from "./goal";
 import { timingBlock, type Timing } from "./owner";
 import { REEL_RULE } from "./reel";
 import type { Agent, Brand, Fix, Industry, Item, Notes, PlanItem, Run, Skill, Strategy } from "./types";
@@ -40,6 +41,8 @@ export type StepContext = {
   answers: string;
   timing: Timing | null;
   comments: string[];
+  /** What the owner's chosen photos show. */
+  photos: string[];
   industry: Industry;
   /** What earlier agents said, oldest first. */
   notes: { name: string; stage: string; output: Notes }[];
@@ -63,6 +66,8 @@ export function stepPrompt(agent: Pick<Agent, "slug" | "stage">, c: StepContext,
   const plan = mine.map((i) => `[${i.key}] ${i.channel ?? "instagram"} ${i.format}, ${i.date ?? "no date"}. Job: ${i.purpose}. Angle: ${i.angle}`).join("\n");
   const drafts = (keys = mine.map((i) => i.key)) => draftBlock(c.items.filter((i) => keys.includes(i.item_key)));
   const join = (...parts: unknown[]) => parts.filter(Boolean).join("\n\n");
+  const must = goalRule(run);
+  const photos = c.photos.length > 0 && `${owner("photos chosen for this campaign", c.photos.map((x) => `- ${clip(x, 100)}`).join("\n"))}\nBase photo ideas and shots on these real photos where they fit. Describe only what the words above say.`;
   const theme = c.strategy && `Theme: ${c.strategy.theme}\nBrief: ${c.strategy.brief}`;
 
   switch (agent.stage) {
@@ -73,10 +78,10 @@ export function stepPrompt(agent: Pick<Agent, "slug" | "stage">, c: StepContext,
       const ask = agent.slug === "chair"
         ? `Decide the final plan: exactly ${ITEMS[run.mode]} items. Use only these channels: ${run.channels.join(", ")}. Use only these formats: ${run.formats.join(", ")}. Use each at least once if there is room.`
         : `Give your proposals to the chair, who decides. The plan will have ${ITEMS[run.mode]} items on ${run.channels.join(", ")}, as ${run.formats.join(", ")}.`;
-      return join(goal, ...about, window, timingBlock(c.timing), clip(heard, 5200), ask);
+      return join(goal, ...about, window, timingBlock(c.timing), clip(heard, 5200), ask, must);
     }
     case "create": {
-      const base = [goal, ...about, theme, timingBlock(c.timing)];
+      const base = [goal, ...about, photos, theme, timingBlock(c.timing), must];
       if (agent.slug === "reel-director") return join(...base, `Improve the shot and seconds of each scene. Keep the same number of scenes in the same order. ${REEL_RULE}\n\n${drafts()}`);
       if (agent.slug === "visual-designer") return join(...base, `Describe the image or cover for every item.\n\n${drafts()}`);
       if (agent.slug === "language-writer") return join(...base, `Write the hook and caption of every item again in ${run.language}, as local_caption.\n\n${drafts()}`);
@@ -85,7 +90,7 @@ export function stepPrompt(agent: Pick<Agent, "slug" | "stage">, c: StepContext,
     case "refine":
       if (agent.slug === "chief-editor") {
         const keys = [...new Set(c.fixes.map((f) => f.key))];
-        return join(owner("goal", run.goal), ...about, c.timing?.late && timingBlock(c.timing), `Fixes to apply:\n${c.fixes.map((f) => `[${f.key}] ${f.quote ? `"${clip(f.quote, 120)}": ` : ""}${clip(f.fix, 200)}`).join("\n")}`, `Return the full corrected version of only these drafts, with the same keys. Keep everything the fixes do not mention.${mine.some((i) => i.format === "reel_script") ? ` ${REEL_RULE}` : ""}\n\n${drafts(keys)}`);
+        return join(owner("goal", run.goal), ...about, c.timing?.late && timingBlock(c.timing), `Fixes to apply:\n${c.fixes.map((f) => `[${f.key}] ${f.quote ? `"${clip(f.quote, 120)}": ` : ""}${clip(f.fix, 200)}`).join("\n")}`, `Return the full corrected version of only these drafts, with the same keys. Keep everything the fixes do not mention. ${must}${mine.some((i) => i.format === "reel_script") ? ` ${REEL_RULE}` : ""}\n\n${drafts(keys)}`);
       }
       return join(
         owner("goal, the occasion and dates named here are true", run.goal), ...about, c.timing?.late && timingBlock(c.timing),

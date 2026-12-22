@@ -5,13 +5,14 @@ import { matches, selectTeam } from "@/lib/engine/select";
 import type { Store } from "@/lib/engine/store";
 import type { Agent, Body, Issue, Item, PlanItem, Run, Step } from "@/lib/engine/types";
 import { estimateTokens, LlmUnavailable } from "@/lib/llm";
+import { FACTS_LIMIT } from "@/lib/profile";
 import { industries } from "@/seed/industries";
 
 const file = readAgents();
 const agents: Agent[] = file.map((a, i) => ({ slug: a.id, name: a.name, role: a.job, stage: a.stage as Agent["stage"], runs_when: a.when, core: a.core, sort: STAGES.indexOf(a.stage as never) * 100 + i }));
 const NOW = "2027-09-01";
 const LONG = "word ".repeat(45).trim();
-const body = (over: Partial<Body> = {}): Body => ({ title: "T", hook: "Wake up by the river", caption: LONG, hashtags: ["#coorg"], image_idea: "The porch", scenes: [], slides: [], local_caption: "", ...over });
+const body = (over: Partial<Body> = {}): Body => ({ title: "T", hook: "Diwali by the river", caption: LONG, hashtags: ["#coorg"], image_idea: "The porch", scenes: [], slides: [], local_caption: "", ...over });
 
 function memory(run: Partial<Run> = {}, facts = "Three rooms. ₹3,500 a night with breakfast.") {
   const r: Run = {
@@ -20,7 +21,7 @@ function memory(run: Partial<Run> = {}, facts = "Three rooms. ₹3,500 a night w
     mode: "quick", channels: ["instagram"], formats: ["post", "reel_script"], language: "",
     status: "running", pause_reason: null, pause_message: null, epoch: 0, direction: null, calls_used: 0, call_limit: 50, tokens_used: 0, token_limit: 160000, created_at: "", ...run,
   };
-  const s = { run: r, steps: [] as Step[], items: [] as (Item & { epoch: number; version: number; issues?: Issue[]; time?: string })[], said: [] as string[], comments: [] as string[], answers: [] as string[], ran: new Set<string>(), locked: false, failSave: false };
+  const s = { run: r, steps: [] as Step[], items: [] as (Item & { epoch: number; version: number; issues?: Issue[]; time?: string })[], said: [] as string[], comments: [] as string[], photos: [] as string[], answers: [] as string[], ran: new Set<string>(), locked: false, failSave: false };
   const store: Store = {
     claim: async () => (s.locked || r.status !== "running" ? null : ((s.locked = true), structuredClone(r))),
     release: async () => void (s.locked = false),
@@ -31,6 +32,7 @@ function memory(run: Partial<Run> = {}, facts = "Three rooms. ₹3,500 a night w
     industry: async () => industries[0],
     comments: async () => s.comments,
     answers: async () => s.answers,
+    photos: async () => s.photos,
     items: async (_, epoch) => structuredClone(s.items.filter((i) => i.epoch === epoch).sort((a, b) => a.item_key.localeCompare(b.item_key))),
     startStep: async (run, p) => {
       let st = s.steps.find((x) => x.epoch === run.epoch && x.step_key === p.key);
@@ -207,6 +209,39 @@ describe("a run", () => {
   });
 });
 
+describe("the owner's goal", () => {
+  it("fails drafts that never mention it, even when every agent passes them", async () => {
+    const { s, store } = memory();
+    expect(await runAll(store, fakeAi({ draft: { hook: "Wake up by the river" } }))).toBe("completed");
+    expect(s.items.map((i) => i.issues?.map((x) => x.problem))).toEqual(Array(3).fill(["This draft ignores your goal. It never mentions Diwali."]));
+    expect(s.said.join("\n")).toContain("Drafts that need a change before use: 3 of 3.");
+  });
+  it("tells the planner, the writers and the chief editor to name it", async () => {
+    const { store } = memory();
+    await runAll(store, fakeAi({ fixes: { "fact-checker": [{ quote: "Diwali", problem: "p", fix: "Write it shorter." }] } }));
+    for (const a of ["chair", "instagram-writer", "reel-scriptwriter", "chief-editor"]) expect(seen.find((x) => x.agent === a)!.prompt, a).toContain("Every item must be about Diwali.");
+  });
+  it("gives writers the owner's words about the chosen photos, and other agents nothing", async () => {
+    const { s, store } = memory();
+    s.photos.push("Porch at sunset");
+    await runAll(store, fakeAi());
+    expect(seen.filter((x) => x.prompt.includes("Porch at sunset")).map((x) => x.agent)).toEqual(["instagram-writer", "reel-scriptwriter"]);
+  });
+  it("asks about stay dates only for places to stay", async () => {
+    const booking = { wants_bookings: true, stay_from: "" };
+    const inn = memory(), cafe = memory();
+    cafe.r.brand_snapshot.industry_slug = "restaurant";
+    expect(await runAll(inn.store, fakeAi({ booking }))).toBe("stopped");
+    expect(await runAll(cafe.store, fakeAi({ booking }))).toBe("completed");
+  });
+  it("still fits the backup AI's limit with the most facts an owner can give", async () => {
+    const { s, store } = memory({ mode: "full", goal: `Plan Diwali. ${"g".repeat(480)}` }, "f".repeat(FACTS_LIMIT));
+    s.photos.push(...Array.from({ length: 12 }, (_, i) => `${i} ${"p".repeat(98)}`));
+    await runAll(store, fakeAi({ draft: { caption: "word ".repeat(120) } }));
+    for (const x of seen) expect(estimateTokens(x.system + x.prompt), x.agent).toBeLessThan(5000);
+  });
+});
+
 describe("reviewers and the chief editor", () => {
   const fix = (f: string, quote = "word") => [{ quote, problem: "Weak", fix: f }];
   it("does not call the chief editor when there is nothing to fix", async () => {
@@ -228,12 +263,12 @@ describe("reviewers and the chief editor", () => {
   });
   it("keeps a warning when words the fact checker rejected are still there", async () => {
     const { s, store } = memory();
-    await runAll(store, fakeAi({ draft: { hook: "The finest stay" }, fixes: { "fact-checker": fix("Remove finest.", "The finest stay") } }));
+    await runAll(store, fakeAi({ draft: { hook: "The finest stay this Diwali" }, fixes: { "fact-checker": fix("Remove finest.", "The finest stay") } }));
     expect(s.items.find((i) => i.item_key === "item-1")!.issues).toMatchObject([{ quote: "The finest stay", source: "agent" }]);
   });
   it("drops the warning once the words are gone", async () => {
     const { s, store } = memory();
-    await runAll(store, fakeAi({ draft: { hook: "The finest stay" }, edited: { hook: "Three rooms" }, fixes: { "fact-checker": fix("Remove finest.", "The finest stay") } }));
+    await runAll(store, fakeAi({ draft: { hook: "The finest stay this Diwali" }, edited: { hook: "Three rooms for Diwali" }, fixes: { "fact-checker": fix("Remove finest.", "The finest stay") } }));
     expect(s.items.find((i) => i.item_key === "item-1")!.issues).toEqual([]);
   });
   it("flags invented prices and blocked wording even when every agent passes them", async () => {

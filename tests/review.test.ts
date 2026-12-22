@@ -8,7 +8,7 @@ const body = (over: Partial<Body> = {}): Body => ({ title: "T", hook: "H", capti
 
 function memory(over: Partial<ItemState> = {}) {
   const s = {
-    item: { id: "i", workspace_id: "w", format: "post", status: "ready", current_version: 1, run: { status: "completed", pause_reason: null, facts: "₹3,500 a night", blocked: ["guaranteed"] }, ...over } as ItemState,
+    item: { id: "i", workspace_id: "w", format: "post", status: "ready", current_version: 1, run: { status: "completed", pause_reason: null, facts: "₹3,500 a night", blocked: ["guaranteed"], goal: "More guests", direction: null, brand_snapshot: { name: "N", location: "L" } }, ...over } as ItemState,
     body: body(), issues: 0, versions: [{ version: 1, body: body() }], log: [] as string[], at: null as string | null, raceTo: 0,
   };
   const store: ItemStore = {
@@ -54,6 +54,14 @@ describe("the owner's changes to a draft", () => {
     await m.act({ action: "edit", version: 1, body: body({ caption: "Only ₹999, guaranteed" }) });
     expect(m.s.item.status).toBe("needs_changes");
     expect(m.s.issues).toBe(2);
+  });
+
+  it("checks an edit against the goal again", async () => {
+    m.s.item.run.goal = "Plan New Year";
+    await m.act({ action: "edit", version: 1, body: body({ caption: "Three quiet rooms" }) });
+    expect(m.s.item.status).toBe("needs_changes");
+    await m.act({ action: "edit", version: 2, body: body({ caption: "Three quiet rooms for New Year" }) });
+    expect(m.s.item.status).toBe("draft");
   });
 
   it("records approve and reject once each, with the version and reason", async () => {

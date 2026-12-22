@@ -13,8 +13,8 @@ export function supabaseItemStore(db: SupabaseClient): ItemStore {
   return {
     async load(id) {
       const row = (await must(
-        db.from("content_items").select("id, workspace_id, run_id, format, status, current_version, runs(status, pause_reason, brand_snapshot)").eq("id", id).single(),
-      )) as unknown as Omit<ItemState, "run"> & { run_id: string; runs: { status: string; pause_reason: string | null; brand_snapshot: Brand } };
+        db.from("content_items").select("id, workspace_id, run_id, format, status, current_version, runs(status, pause_reason, goal, direction, brand_snapshot)").eq("id", id).single(),
+      )) as unknown as Omit<ItemState, "run"> & { run_id: string; runs: { status: string; pause_reason: string | null; goal: string; direction: string | null; brand_snapshot: Brand } };
       const brand = row.runs.brand_snapshot;
       const [industry, comments] = await Promise.all([
         must(db.from("industries").select("blocked_phrases").eq("slug", brand.industry_slug).single()),
@@ -23,7 +23,7 @@ export function supabaseItemStore(db: SupabaseClient): ItemStore {
       const facts = [brand.facts, brand.contact, ...(comments as { body: string; kind: string }[]).map((c) => (c.kind === "note" ? answeredText([c.body]) : c.body))].join("\n");
       return {
         id: row.id, workspace_id: row.workspace_id, format: row.format, status: row.status, current_version: row.current_version,
-        run: { status: row.runs.status, pause_reason: row.runs.pause_reason, facts, blocked: (industry as { blocked_phrases: string[] }).blocked_phrases },
+        run: { status: row.runs.status, pause_reason: row.runs.pause_reason, facts, blocked: (industry as { blocked_phrases: string[] }).blocked_phrases, goal: row.runs.goal, direction: row.runs.direction, brand_snapshot: brand },
       };
     },
     versions: async (id) => (await must(db.from("content_versions").select("version, body").eq("content_item_id", id))) as { version: number; body: Body }[],

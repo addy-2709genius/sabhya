@@ -96,6 +96,7 @@ const Goal = z
     mode: z.enum(["quick", "full"], "Choose a quick or a full run."),
     channels: z.array(z.string()).min(1, "Choose at least one place to post."),
     formats: z.array(z.string()).min(1, "Choose at least one thing to make."),
+    media_ids: z.array(z.uuid()).max(12, "Choose up to 12 photos."),
     language: z.string().trim().max(40, "Keep the language name under 40 characters."),
   })
   .refine((v) => v.post_until >= v.post_from, "The last posting day must be on or after the first.")
@@ -110,9 +111,15 @@ export async function startRun(_: FormState, form: FormData): Promise<FormState>
     ...values,
     channels: ticked("channel", ["instagram", "facebook", "linkedin"]),
     formats: ticked("format", ["post", "carousel", "reel_script"]),
+    media_ids: (values.photos ?? "").split(",").filter(Boolean),
     language: values.mode === "full" ? (values.language ?? "") : "",
   });
   if (!p.success) return { error: p.error.issues[0].message, values };
+  if (p.data.media_ids.length) {
+    // Read as the signed-in user, so nobody can attach another company's photo.
+    const own = await (await userClient()).from("media").select("id").eq("workspace_id", brand.workspace_id).eq("kind", "image").in("id", p.data.media_ids);
+    if (own.error || own.data.length !== new Set(p.data.media_ids).size) return { error: "One of the photos is no longer in Media Corner. Choose the photos again.", values };
+  }
   const { facts, location, contact } = agentFacts(await loadFacts(brand.workspace_id));
   if (!facts) return { error: "The agents have no confirmed facts to work with. Open Business, then confirm at least one.", values };
   const voice = readProfile(brand.profile).voice;
@@ -121,6 +128,6 @@ export async function startRun(_: FormState, form: FormData): Promise<FormState>
     .insert({ workspace_id: brand.workspace_id, created_by: await getUserId(), ...p.data, ...LIMITS[p.data.mode], brand_snapshot: { name: brand.name, industry_slug: brand.industry_slug, location, facts, contact, voice } })
     .select("id")
     .single();
-  if (error) return { error: "The run could not be started. Try again.", values };
+  if (error) return { error: "The campaign could not be started. Try again.", values };
   redirect(`/runs/${data.id}`);
 }

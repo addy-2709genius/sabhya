@@ -3,7 +3,8 @@ import { canDecide } from "./can-decide";
 import { isTime, toInstant } from "./calendar";
 import { isDate } from "./dates";
 import { ruleIssues } from "./engine/claims";
-import type { Body, Format, Issue } from "./engine/types";
+import { goalIssues } from "./engine/goal";
+import type { Body, Brand, Format, Issue } from "./engine/types";
 
 /** What the owner can do to one draft. Every change is checked here, whoever calls it. */
 
@@ -34,7 +35,7 @@ export type ItemAction = z.infer<typeof actionSchema>;
 
 export type ItemState = {
   id: string; workspace_id: string; format: Format; status: string; current_version: number;
-  run: { status: string; pause_reason: string | null; facts: string; blocked: string[] };
+  run: { status: string; pause_reason: string | null; facts: string; blocked: string[]; goal: string; direction: string | null; brand_snapshot: Pick<Brand, "name" | "location"> };
 };
 
 export interface ItemStore {
@@ -68,7 +69,7 @@ export async function applyAction(id: string, a: ItemAction, userId: string, sto
       const body = { ...next, scenes: item.format === "reel_script" ? next.scenes : [], ...(next.slides && { slides: item.format === "carousel" ? next.slides : [] }) };
       const number = Math.max(item.current_version, ...versions.map((v) => v.version)) + 1;
       await store.addVersion(item, number, body);
-      const issues = ruleIssues(body, item.run.facts, item.run.blocked);
+      const issues = [...goalIssues(body, item.run), ...ruleIssues(body, item.run.facts, item.run.blocked)];
       const saved = await store.update(id, item.current_version, {
         current_version: number, body, check_result: { issues }, status: issues.length ? "needs_changes" : "draft",
       });

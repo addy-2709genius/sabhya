@@ -1,5 +1,6 @@
 import "server-only";
-import { generate, type LlmRequest } from "./llm";
+import { fail } from "./api";
+import { generate, LlmUnavailable, type LlmRequest } from "./llm";
 import { adminClient } from "./supabase/server";
 
 /** AI calls outside a run. Each account has a daily limit, because everyone shares one free quota. */
@@ -28,4 +29,12 @@ export async function askHelper<T>(workspace: string, kind: keyof typeof HELPER_
       onWait: async () => {},
     },
   });
+}
+
+/** The answer to give the browser when an AI request outside a run did not work. */
+export function helperError(e: unknown, otherwise: string) {
+  if (e instanceof HelperLimit) return fail(e.message, 429);
+  if (e instanceof LlmUnavailable) return fail(e.message.replace(/ Your work is saved\. .*$/, " Try again later."), 503);
+  console.error(otherwise, e);
+  return fail(otherwise, 500);
 }

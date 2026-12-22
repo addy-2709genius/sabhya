@@ -119,7 +119,7 @@ export function LiveRoom({ initial }: { initial: Snapshot }) {
     <main id="main" className="mx-auto max-w-[88rem] px-4 pb-20 sm:px-6">
       <div className="border-b border-line py-5 lg:flex lg:items-end lg:justify-between lg:gap-8">
         <div className="min-w-0">
-          <Link href="/home" className="link inline-flex min-h-11 items-center text-[0.9375rem] text-muted">All runs</Link>
+          <Link href="/campaigns" className="link inline-flex min-h-11 items-center text-[0.9375rem] text-muted">All campaigns</Link>
           <h1 className="break-words">{run.goal}</h1>
           <p className="mt-1 text-[0.9375rem] text-muted">Posting {formatDate(run.post_from)} to {formatDate(run.post_until, true)}</p>
         </div>
@@ -213,7 +213,7 @@ function RunNotice({ data, refresh }: { data: Snapshot; refresh: () => Promise<v
       </p>
       {run.status === "running" && <button className="btn" disabled={busy} onClick={() => act("pause")}>Pause</button>}
       {run.status === "paused" && !limit && !data.questions.length && <button className="btn btn-main" disabled={busy} onClick={() => act("resume")}>Resume</button>}
-      {(run.status === "completed" || limit) && <Link href="/home" className="btn">Start a new run</Link>}
+      {(run.status === "completed" || limit) && <Link href="/campaigns/new" className="btn">Start a new campaign</Link>}
     </div>
   );
 }

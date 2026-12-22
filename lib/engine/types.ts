@@ -30,6 +30,8 @@ export type Run = {
   tokens_used: number;
   token_limit: number;
   created_at: string;
+  /** Photos the owner chose for this campaign. Missing on older runs. */
+  media_ids?: string[];
 };
 
 export type Step = {
