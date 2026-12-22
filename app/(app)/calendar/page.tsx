@@ -47,7 +47,7 @@ function Item({ e }: { e: Entry }) {
 }
 
 export default async function Calendar({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  if (!(await requireBrand())) redirect("/setup");
+  if (!(await requireBrand())) redirect("/start");
   const q = await searchParams;
   const { view, date } = parseView(q.view, q.date);
   const days = visibleDays(view, date);

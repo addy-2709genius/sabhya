@@ -11,7 +11,22 @@ let runB = "";
 
 const WORKSPACE_TABLES = [
   "workspace_members", "brands", "runs", "run_steps", "messages", "content_items", "content_versions", "approvals", "calendar_events", "decision_log",
+  "media", "brand_facts", "helper_calls",
 ];
+
+/** Stand-ins for what Supabase itself provides. */
+const SUPABASE_PARTS = `
+    create role anon; create role authenticated; create role service_role bypassrls;
+    create schema auth; create table auth.users (id uuid primary key, email text);
+    create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.uid', true), '')::uuid $$;
+    grant usage on schema auth, public to anon, authenticated, service_role;
+    create publication supabase_realtime;
+    create schema storage; grant usage on schema storage to anon, authenticated, service_role;
+    create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
+    create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text);
+    alter table storage.objects enable row level security; grant select, insert, update, delete on storage.objects to anon, authenticated, service_role;
+    create function storage.foldername(name text) returns text[] language sql immutable as $$ select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1] $$;
+`;
 
 async function as<T = Record<string, unknown>>(role: string, uid: string | null, sql: string, params: unknown[] = []) {
   return db.transaction(async (tx) => {
@@ -20,17 +35,10 @@ async function as<T = Record<string, unknown>>(role: string, uid: string | null,
     return (await tx.query<T>(sql, params)).rows;
   });
 }
-const saveBrand = (uid: string, name: string) =>
-  as<{ save_brand: string }>("authenticated", uid, "select public.save_brand($1,'hospitality','Goa','Three rooms by the river','Call us','Warm')", [name]);
+const createSabha = (uid: string, name: string) => as<{ create_sabha: string }>("authenticated", uid, "select public.create_sabha($1,'hospitality')", [name]);
 
 beforeAll(async () => {
-  await db.exec(`
-    create role anon; create role authenticated; create role service_role bypassrls;
-    create schema auth; create table auth.users (id uuid primary key, email text);
-    create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.uid', true), '')::uuid $$;
-    grant usage on schema auth, public to anon, authenticated, service_role;
-    create publication supabase_realtime;
-  `);
+  await db.exec(SUPABASE_PARTS);
   // Supabase projects may grant everything on new tables by default. The migrations must undo that.
   await db.exec("alter default privileges in schema public grant all on tables to anon, authenticated, service_role");
   for (const f of readdirSync("supabase/migrations").sort()) await db.exec(readFileSync(`supabase/migrations/${f}`, "utf8"));
@@ -41,7 +49,7 @@ beforeAll(async () => {
   await db.exec(`insert into agent_skills values ('w','s')`);
   for (const [uid, name] of [[A, "A stays"], [B, "B stays"]]) {
     await db.query("insert into auth.users values ($1, $2)", [uid, `${name}@example.com`]);
-    const ws = (await saveBrand(uid, name))[0].save_brand;
+    const ws = (await createSabha(uid, name))[0].create_sabha;
     wsOf[uid] = ws;
     const run = (await db.query<{ id: string }>("insert into runs (workspace_id, goal, post_from, post_until, brand_snapshot) values ($1,'goal','2027-01-01','2027-01-07','{}') returning id", [ws])).rows[0].id;
     if (uid === B) runB = run;
@@ -51,15 +59,19 @@ beforeAll(async () => {
     await db.query("insert into content_versions (workspace_id, content_item_id, version, body, author) values ($1,$2,1,'{}','agent')", [ws, item]);
     await db.query("insert into approvals (workspace_id, content_item_id, version, decision) values ($1,$2,1,'approved')", [ws, item]);
     await db.query("insert into calendar_events (workspace_id, content_item_id, scheduled_for) values ($1,$2,now())", [ws, item]);
+    await db.query("insert into media (workspace_id, kind, album, name, path, mime, bytes, rights_confirmed_at) values ($1::uuid,'image','rooms','Room',$1 || '/room.webp','image/webp',10,now())", [ws]);
+    await db.query("insert into storage.objects (bucket_id, name) values ('media', $1 || '/room.webp')", [ws]);
+    await db.query("insert into brand_facts (workspace_id, key, section, text, source) values ($1,'k','about','Three rooms','owner')", [ws]);
+    await db.query("insert into helper_calls (workspace_id, kind) values ($1,'suggest')", [ws]);
     await db.query("insert into decision_log (workspace_id, run_id, decision, reason, decided_by) values ($1,$2,'d','r','x')", [ws, run]);
   }
 });
 
 describe("Row Level Security", () => {
-  it("is on for all 16 tables", async () => {
+  it("is on for all 19 tables", async () => {
     const { rows } = await db.query<{ relname: string; relrowsecurity: boolean }>(
       "select relname, relrowsecurity from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and relkind = 'r'");
-    expect(rows).toHaveLength(16);
+    expect(rows).toHaveLength(19);
     expect(rows.filter((r) => !r.relrowsecurity)).toEqual([]);
   });
 
@@ -72,6 +84,16 @@ describe("Row Level Security", () => {
   it("user A sees only their own workspace and profile", async () => {
     expect(await as("authenticated", A, "select id from workspaces")).toEqual([{ id: wsOf[A] }]);
     expect(await as("authenticated", A, "select id from profiles")).toEqual([{ id: A }]);
+  });
+
+  it("company A cannot see, add, change or delete company B's files", async () => {
+    expect(await as("authenticated", A, "select name from storage.objects")).toEqual([{ name: `${wsOf[A]}/room.webp` }]);
+    expect(await as("anon", null, "select name from storage.objects")).toEqual([]);
+    await expect(as("authenticated", A, "insert into storage.objects (bucket_id, name) values ('media', $1)", [`${wsOf[A]}/x.webp`])).rejects.toThrow(/row-level security/);
+    expect(await as("authenticated", A, "update storage.objects set name = 'x' returning id")).toEqual([]);
+    expect(await as("authenticated", A, "delete from storage.objects returning id")).toEqual([]);
+    const { rows } = await db.query("select public from storage.buckets where id = 'media'");
+    expect(rows).toEqual([{ public: false }]);
   });
 
   it("signed-out visitors can read nothing", async () => {
@@ -102,14 +124,31 @@ describe("Row Level Security", () => {
   });
 });
 
-describe("save_brand", () => {
-  it("updates the same workspace the second time and never touches another", async () => {
-    expect((await saveBrand(A, "A renamed"))[0].save_brand).toBe(wsOf[A]);
+describe("create_sabha", () => {
+  it("returns the same workspace the second time, changes nothing, and never touches another", async () => {
+    expect((await createSabha(A, "A renamed"))[0].create_sabha).toBe(wsOf[A]);
+    expect(await as("authenticated", A, "select name from brands")).toEqual([{ name: "A stays" }]);
     expect(await as("authenticated", B, "select name from brands")).toEqual([{ name: "B stays" }]);
   });
   it("refuses signed-out callers and industries that are not ready", async () => {
-    await expect(as("anon", null, "select public.save_brand('x','hospitality','','f','','')")).rejects.toThrow(/permission denied/);
-    await expect(as("authenticated", A, "select public.save_brand('x','fintech','','f','','')")).rejects.toThrow(/not ready/);
+    await expect(as("anon", null, "select public.create_sabha('x','hospitality')")).rejects.toThrow(/permission denied/);
+    await expect(as("authenticated", A, "select public.create_sabha('x','fintech')")).rejects.toThrow(/not ready/);
+  });
+});
+
+describe("the change from free-text facts", () => {
+  it("keeps what an owner wrote before, as confirmed facts", async () => {
+    const old = new PGlite();
+    await old.exec(SUPABASE_PARTS);
+    const files = readdirSync("supabase/migrations").sort();
+    for (const f of files.slice(0, 3)) await old.exec(readFileSync(`supabase/migrations/${f}`, "utf8"));
+    await old.exec(`insert into auth.users values ('${A}', 'a@example.com'); insert into industries (slug, name, is_ready) values ('hospitality','H',true);
+      insert into workspaces (id, name, created_by) values ('${B}', 'W', '${A}');
+      insert into brands (workspace_id, industry_slug, name, location, facts, contact, voice) values ('${B}','hospitality','W','Goa','Three rooms','Call us','Warm');`);
+    await old.exec(readFileSync(`supabase/migrations/${files[3]}`, "utf8"));
+    const { rows } = await old.query("select key, text, confirmed_at is not null ok from brand_facts order by key");
+    expect(rows).toEqual([{ key: "about", text: "Three rooms", ok: true }, { key: "contact", text: "How to book or ask: Call us", ok: true }, { key: "location", text: "Location: Goa", ok: true }]);
+    expect((await old.query("select profile from brands")).rows).toEqual([{ profile: { about: "Three rooms", location: "Goa", contact: "Call us", voice: "Warm" } }]);
   });
 });
 

@@ -121,6 +121,11 @@ describe("choosing agents", () => {
     expect(pick({})).toContain("local-business-guide");
     expect(pick({}).filter((s) => s.endsWith("-compliance"))).toEqual([]);
   });
+  it.each([["restaurant", "food-guide", "food-compliance"], ["retail", "retail-guide", "retail-compliance"], ["clinic", "care-educator", "health-compliance"], ["education", "learning-guide", "education-compliance"], ["property", "property-guide", "property-compliance"], ["agency", "agency-guide", "agency-compliance"]])("gives a %s its own guide and reviewer", (industry, guide, reviewer) => {
+    const team = pick({ industry });
+    expect(team.filter((s) => s.endsWith("-guide") || s === "care-educator")).toEqual([guide]);
+    expect(team.filter((s) => s.endsWith("-compliance"))).toEqual([reviewer]);
+  });
   it("adds language, channel and format agents only when they are wanted", () => {
     expect(pick({})).not.toContain("language-writer");
     expect(pick({ language: "Hindi" })).toEqual(expect.arrayContaining(["language-writer", "language-checker"]));

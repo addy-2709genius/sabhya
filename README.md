@@ -54,7 +54,14 @@ You need Node 22 or newer, a new Supabase project, and free Gemini and Groq API 
 5. `npm run test:live` checks on your project that one user cannot read another's data. It makes two temporary users and deletes them
 6. `npm run dev`, then open http://localhost:3000
 
-By default Supabase asks new users to confirm their email. For local testing you can turn that off under Authentication > Sign In / Providers > Email.
+### Email settings in Supabase
+
+Supabase's built-in email sends at most **2 emails an hour**, and only to people in your own Supabase organisation. Anyone else cannot confirm an account or reset a password until you add your own email service. (Source: [Supabase SMTP docs](https://supabase.com/docs/guides/auth/auth-smtp), read on 22 December 2026.)
+
+1. **Authentication > URL Configuration**: set Site URL to your site's address. Under Redirect URLs, add `http://localhost:3000/**` and `https://your-site/**`
+2. **Authentication > Emails > SMTP Settings**: before the public uses the site, add an email service. Supabase then allows 30 emails an hour, and you can raise that
+3. For local testing only, you can turn off "Confirm email" under **Authentication > Sign In / Providers > Email**
+4. When you deploy, set `NEXT_PUBLIC_SITE_URL` to the site's address
 
 ## Checks
 

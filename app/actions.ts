@@ -1,5 +1,6 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { daysBetween, isDate, MAX_WINDOW_DAYS } from "@/lib/dates";
@@ -11,6 +12,25 @@ export type FormState = { error?: string; notice?: string; values?: Record<strin
 
 const read = (form: FormData) => Object.fromEntries([...form].filter(([k, v]) => typeof v === "string" && !k.startsWith("$"))) as Record<string, string>;
 
+/** Supabase's own error codes, in words that say what to do. */
+function authError(e: { code?: string; message: string }) {
+  if (e.code === "over_email_send_rate_limit") return "Too many emails were sent in the last hour. Wait an hour, then try again.";
+  if (e.code === "email_address_not_authorized") return "This site cannot send email to that address yet. The person who runs it needs to add an email service in Supabase.";
+  if (e.code === "weak_password") return "Choose a harder password. Use at least 8 characters, and avoid common words.";
+  if (e.code === "same_password") return "That is your current password. Choose a new one.";
+  if (e.code === "email_not_confirmed") return "Confirm your email first, using the link we sent.";
+  if (e.code === "invalid_credentials") return "That email and password do not match.";
+  if (e.code === "over_request_rate_limit") return "Too many tries. Wait a few minutes, then try again.";
+  return "That did not work. Try again in a few minutes.";
+}
+
+/** Where the links in emails come back to. Supabase refuses any address that is not in its Redirect URLs. */
+async function siteUrl() {
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
+  return process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || `${h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https")}://${host}`;
+}
+
 export async function signIn(_: FormState, form: FormData): Promise<FormState> {
   if (!supabaseReady()) return { error: "Supabase is not connected yet. Fill in .env.local and restart the app." };
   const { email = "", password = "", mode } = read(form);
@@ -18,15 +38,21 @@ export async function signIn(_: FormState, form: FormData): Promise<FormState> {
   if (!z.email().safeParse(email).success) return { error: "Enter a valid email address.", values };
   const auth = (await userClient()).auth;
 
+  if (mode === "forgot") {
+    const { error } = await auth.resetPasswordForEmail(email, { redirectTo: `${await siteUrl()}/auth/confirm?next=/reset` });
+    if (error) return { error: authError(error), values };
+    // The same words whether or not the account exists, so nobody can test which emails have one.
+    return { notice: "If that email has an account, a link to choose a new password is on its way. Open it in this browser." };
+  }
   if (mode === "signup") {
     if (password.length < 8) return { error: "Use a password of at least 8 characters.", values };
-    const { data, error } = await auth.signUp({ email, password });
-    if (error) return { error: error.message, values };
-    if (!data.session) return { notice: "Check your email for a confirmation link, then sign in here.", values };
-    redirect("/setup");
+    const { data, error } = await auth.signUp({ email, password, options: { emailRedirectTo: `${await siteUrl()}/auth/confirm?next=/start` } });
+    if (error) return { error: authError(error), values };
+    if (!data.session) return { notice: "Check your email for a confirmation link. Open it in this browser to continue." };
+    redirect("/start");
   }
   const { error } = await auth.signInWithPassword({ email, password });
-  if (error) return { error: error.code === "email_not_confirmed" ? "Confirm your email first, using the link we sent." : "That email and password do not match.", values };
+  if (error) return { error: authError(error), values };
   redirect("/home");
 }
 
@@ -35,25 +61,28 @@ export async function signOut() {
   redirect("/");
 }
 
-const Brand = z.object({
-  name: z.string().trim().min(1, "Enter your business name.").max(120),
-  industry: z.string().min(1, "Choose an industry."),
-  location: z.string().trim().min(1, "Enter your location.").max(160),
-  facts: z.string().trim().min(40, "Add a little more about the business, at least 40 characters.").max(1500, "Keep the details under 1,500 characters."),
-  contact: z.string().trim().min(1, "Say how guests can book or ask a question.").max(300),
-  voice: z.string().trim().max(400, "Keep the brand voice under 400 characters."),
+export async function changePassword(_: FormState, form: FormData): Promise<FormState> {
+  const { password = "", again = "" } = read(form);
+  if (!(await getUserId())) return { error: "This link has expired. Ask for a new one." };
+  if (password.length < 8) return { error: "Use a password of at least 8 characters." };
+  if (password !== again) return { error: "The two passwords are different. Type them again." };
+  const { error } = await (await userClient()).auth.updateUser({ password });
+  if (error) return { error: authError(error) };
+  redirect("/home");
+}
+
+const Sabha = z.object({
+  name: z.string().trim().min(1, "Enter your business name.").max(120, "Keep the name under 120 characters."),
+  industry: z.string().min(1, "Choose the kind of business you run."),
 });
 
-export async function saveBrand(_: FormState, form: FormData): Promise<FormState> {
+export async function createSabha(_: FormState, form: FormData): Promise<FormState> {
   if (!(await getUserId())) redirect("/login");
   const values = read(form);
-  const p = Brand.safeParse(values);
+  const p = Sabha.safeParse({ name: values.name ?? "", industry: values.industry ?? "" });
   if (!p.success) return { error: p.error.issues[0].message, values };
-  const b = p.data;
-  const { error } = await (await userClient()).rpc("save_brand", {
-    p_name: b.name, p_industry: b.industry, p_location: b.location, p_facts: b.facts, p_contact: b.contact, p_voice: b.voice,
-  });
-  if (error) return { error: "Your details could not be saved. Try again.", values };
+  const { error } = await (await userClient()).rpc("create_sabha", { p_name: p.data.name, p_industry: p.data.industry });
+  if (error) return { error: "Your Sabha could not be created. Try again.", values };
   redirect("/home");
 }
 
@@ -72,7 +101,7 @@ const Goal = z
 
 export async function startRun(_: FormState, form: FormData): Promise<FormState> {
   const brand = await requireBrand();
-  if (!brand) redirect("/setup");
+  if (!brand) redirect("/start");
   const values = read(form);
   const ticked = (name: string, options: string[]) => options.filter((o) => values[`${name}_${o}`]);
   const p = Goal.safeParse({

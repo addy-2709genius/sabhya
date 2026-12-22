@@ -4,7 +4,10 @@ import { rulesOf } from "./when";
 /** Chooses agents from the file's own `when` and `core` rules. No AI is asked. */
 
 /** Our industries, by the names the agents file uses. It has no hospitality agents, so its general guide is used. */
-const INDUSTRY: Record<string, string> = { fintech: "Loans & finance", retail: "Retail & shop" };
+const INDUSTRY: Record<string, string> = {
+  fintech: "Loans & finance", retail: "Retail & shop", restaurant: "Restaurant & food", clinic: "Clinic & healthcare",
+  education: "Education & coaching", property: "Real estate", agency: "Marketing agency",
+};
 export const fileIndustry = (slug: string) => INDUSTRY[slug] ?? "Other";
 const fileFormat = (f: Format) => (f === "reel_script" ? "reel" : f);
 

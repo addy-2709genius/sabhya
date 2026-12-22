@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Home" };
 const STATUS: Record<string, string> = { running: "Not finished", paused: "Paused", completed: "Drafts ready" };
 
 export default async function Home() {
-  if (!(await requireBrand())) redirect("/setup");
+  if (!(await requireBrand())) redirect("/start");
   const db = await userClient();
   const [runs, agents, skills] = await Promise.all([
     db.from("runs").select("id, goal, status, post_from, post_until, created_at").order("created_at", { ascending: false }).limit(10),
