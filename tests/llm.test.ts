@@ -1,0 +1,105 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
+import { estimateTokens, generate, LlmUnavailable } from "@/lib/llm";
+
+const schema = z.object({ word: z.string() });
+const calls: { url: string; body: Record<string, any>; headers: Record<string, string> }[] = []; // eslint-disable-line @typescript-eslint/no-explicit-any
+let replies: (() => Response)[] = [];
+const count = { reserved: 0, refunded: 0, tokens: 0, waits: [] as string[] };
+const hooks = {
+  beforeCall: async () => void count.reserved++,
+  afterCall: async (r: { refund: boolean; tokens: number }) => {
+    if (r.refund) count.refunded++;
+    count.tokens += r.tokens;
+  },
+  onWait: async (s: number, p: string) => void count.waits.push(`${p} ${s}`),
+};
+const ask = (prompt = "Say a word") => generate({ system: "sys", prompt, schema, maxOutput: 1000, hooks });
+
+const gemini = (text: string) => () =>
+  Response.json({ status: "completed", usage: { total_tokens: 100 }, steps: [{ type: "thought", signature: "x" }, { type: "model_output", content: [{ type: "text", text }] }] });
+const groq = (content: string) => () => Response.json({ usage: { total_tokens: 80 }, choices: [{ finish_reason: "stop", message: { content } }] });
+const limit = (after: string, text = "rate limit") => () => new Response(text, { status: 429, headers: { "retry-after": after } });
+
+beforeEach(() => {
+  calls.length = 0;
+  replies = [];
+  Object.assign(count, { reserved: 0, refunded: 0, tokens: 0, waits: [] });
+  vi.stubEnv("LLM_PROVIDER", "gemini");
+  vi.stubEnv("GEMINI_API_KEY", "g-key");
+  vi.stubEnv("GROQ_API_KEY", "q-key");
+  vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+    calls.push({ url, body: JSON.parse(init.body as string), headers: init.headers as Record<string, string> });
+    const next = replies.shift();
+    if (!next) throw new Error("unexpected request");
+    return next();
+  });
+  vi.spyOn(globalThis, "setTimeout").mockImplementation(((fn: () => void) => (fn(), 0)) as never);
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+  vi.restoreAllMocks();
+});
+
+describe("generate", () => {
+  it("uses Gemini first, without storing the conversation", async () => {
+    replies = [gemini('{"word":"hi"}')];
+    expect(await ask()).toMatchObject({ value: { word: "hi" }, provider: "gemini", model: "gemini-3.8-flash", tokens: 100 });
+    expect(calls).toHaveLength(1);
+    expect(calls[0].body).toMatchObject({ store: false, generation_config: { thinking_level: "low" } });
+    expect(count).toMatchObject({ reserved: 1, refunded: 0, tokens: 100 });
+  });
+
+  it("waits and retries once on a 429, then switches to Groq", async () => {
+    replies = [limit("7"), limit("7"), groq('{"word":"yo"}')];
+    expect(await ask()).toMatchObject({ provider: "groq", model: "openai/gpt-oss-120b" });
+    expect(count.waits).toEqual(["Gemini 7"]);
+    expect(calls.map((c) => new URL(c.url).host)).toEqual(["generativelanguage.googleapis.com", "generativelanguage.googleapis.com", "api.groq.com"]);
+    expect(count.reserved - count.refunded).toBe(1);
+  });
+
+  it("does not wait for a daily limit", async () => {
+    replies = [limit("5", "Quota exceeded: GenerateRequestsPerDayPerProject"), groq('{"word":"yo"}')];
+    await ask();
+    expect(count.waits).toEqual([]);
+  });
+
+  it.each([
+    ["a server error", () => new Response("oops", { status: 503 })],
+    ["an unreadable reply", gemini("not json")],
+    ["the wrong format", gemini('{"other":1}')],
+  ])("switches to Groq after %s", async (_, first) => {
+    replies = [first, groq('{"word":"yo"}')];
+    expect((await ask()).provider).toBe("groq");
+  });
+
+  it("reports quota when both are out, and returns nothing", async () => {
+    replies = [limit("999"), limit("999")];
+    const err = await ask().catch((e) => e);
+    expect(err).toBeInstanceOf(LlmUnavailable);
+    expect(err.kind).toBe("quota");
+    expect(err.message).toMatch(/Gemini has reached its rate limit\. Groq has reached its rate limit/);
+    expect(count.reserved - count.refunded).toBe(0);
+  });
+
+  it("explains missing and rejected keys", async () => {
+    replies = [() => new Response("bad", { status: 401 }), () => new Response("bad", { status: 401 })];
+    expect(await ask().catch((e) => e)).toMatchObject({ kind: "config" });
+    vi.stubEnv("GEMINI_API_KEY", "");
+    vi.stubEnv("GROQ_API_KEY", "");
+    expect(await ask().catch((e) => e)).toMatchObject({ kind: "config", message: expect.stringMatching(/No AI key is set/) });
+  });
+
+  it("keeps every Groq request under 6,000 tokens and refuses longer ones", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "");
+    const prompt = "word ".repeat(2500);
+    replies = [groq('{"word":"yo"}')];
+    await ask(prompt);
+    const b = calls[0].body;
+    expect(estimateTokens(prompt + JSON.stringify(b.response_format)) + b.max_completion_tokens).toBeLessThan(6000);
+    expect(b.response_format.json_schema.strict).toBe(true);
+    await expect(ask("word ".repeat(5000))).rejects.toThrow(/cannot take a request this long/);
+    expect(calls).toHaveLength(1);
+  });
+});
