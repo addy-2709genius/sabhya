@@ -9,11 +9,13 @@ import type { Coordination } from "@/lib/engine/types";
 import type { Message, Snapshot } from "@/lib/runs";
 import { currentSteps } from "@/lib/engine/plan";
 import { browserClient } from "@/lib/supabase/browser";
+import { Sabha, type SeatState } from "@/components/sabha";
 import { Drafts } from "./drafts";
 import { Questions } from "./questions";
 
 type State = "waiting" | "working" | "done" | "stopped" | "unused";
 const STATE_LABEL: Record<State, string> = { waiting: "Waiting", working: "Working", done: "Done", stopped: "Did not finish", unused: "Not needed" };
+const SEAT: Record<State, SeatState> = { waiting: "waiting", working: "working", done: "done", stopped: "stopped", unused: "idle" };
 const TABS = ["Agents", "Conversation", "Drafts"] as const;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -114,11 +116,11 @@ export function LiveRoom({ initial }: { initial: Snapshot }) {
   const show = (t: (typeof TABS)[number]) => (tab === t ? "block" : "hidden lg:block");
 
   return (
-    <main className="mx-auto max-w-[88rem] px-4 sm:px-6">
+    <main id="main" className="mx-auto max-w-[88rem] px-4 pb-20 sm:px-6">
       <div className="border-b border-line py-5 lg:flex lg:items-end lg:justify-between lg:gap-8">
         <div className="min-w-0">
           <Link href="/home" className="link inline-flex min-h-11 items-center text-[0.9375rem] text-muted">All runs</Link>
-          <h1 className="break-words text-2xl">{run.goal}</h1>
+          <h1 className="break-words">{run.goal}</h1>
           <p className="mt-1 text-[0.9375rem] text-muted">Posting {formatDate(run.post_from)} to {formatDate(run.post_until, true)}</p>
         </div>
         <dl className="mt-4 flex shrink-0 flex-wrap gap-x-8 gap-y-2 text-[0.9375rem] tabular-nums lg:mt-0">
@@ -140,10 +142,13 @@ export function LiveRoom({ initial }: { initial: Snapshot }) {
         ))}
       </div>
 
-      <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)_minmax(0,1.15fr)] lg:divide-x lg:divide-line">
+      <div className="lg:grid lg:grid-cols-[17rem_minmax(0,1fr)_minmax(0,1.15fr)] lg:divide-x lg:divide-line">
         <section aria-labelledby="agents-h" className={`${show("Agents")} py-6 lg:pr-6`}>
           <h2 id="agents-h">Agents</h2>
-          <ul className="mt-4 space-y-5" aria-live="polite">
+          <Sabha className="mt-4 max-w-72 max-lg:mx-auto" people={team.slice(1).map((a) => ({ name: a.name, state: SEAT[a.state] }))}>
+            <p className="small leading-tight text-muted">{team.filter((a) => a.state === "done").length} of {team.length} finished</p>
+          </Sabha>
+          <ul className="mt-6 space-y-5" aria-live="polite">
             {team.map((a) => (
               <li key={a.key}>
                 <p className="font-medium leading-snug">{a.name}</p>

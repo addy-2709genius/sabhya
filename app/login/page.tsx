@@ -11,8 +11,8 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   const signup = (await searchParams).mode === "signup";
   if (supabaseReady() && (await getUserId())) redirect("/home");
   return (
-    <main className="mx-auto max-w-sm px-4 py-10 sm:py-20">
-      <Link href="/" className="flex min-h-11 items-center text-lg font-semibold tracking-tight">Sabhya</Link>
+    <main className="mx-auto max-w-sm px-4 py-10 sm:py-20" id="main">
+      <Link href="/" className="flex min-h-11 items-center font-heading text-2xl">Sabhya</Link>
       <h1 className="mt-6">{signup ? "Create an account" : "Sign in"}</h1>
       <LoginForm key={String(signup)} signup={signup} />
       <p className="mt-6 text-muted">

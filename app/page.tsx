@@ -16,7 +16,7 @@ export default async function Landing() {
   return (
     <>
       <header className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
-        <span className="text-lg font-semibold tracking-tight">Sabhya</span>
+        <span className="font-heading text-2xl">Sabhya</span>
         <Link href={signedIn ? "/home" : "/login"} className="link flex min-h-11 items-center">{signedIn ? "Open Sabhya" : "Sign in"}</Link>
       </header>
       <main className="mx-auto max-w-5xl px-4 pb-20 sm:px-6">

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { requireBrand, userClient } from "@/lib/supabase/server";
+import { Page } from "@/components/ui";
 import { SetupForm } from "./form";
 
 export const metadata: Metadata = { title: "Business details" };
@@ -9,7 +10,7 @@ export default async function Setup() {
   const { data: industries, error } = await (await userClient()).from("industries").select("slug, name, is_ready").order("is_ready", { ascending: false }).order("name");
   if (error) throw new Error(error.message);
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
+    <Page width="max-w-2xl">
       <h1>{brand ? "Business details" : "Tell us about your business"}</h1>
       <p className="mt-3 text-muted">
         The agents can only use what you write here. Clear details give better drafts and fewer warnings.
@@ -20,6 +21,6 @@ export default async function Setup() {
       ) : (
         <p role="alert" className="mt-8 border-l-2 border-alert pl-3 text-alert">The database has no industries yet. Run “npm run db:seed”, then reload this page.</p>
       )}
-    </main>
+    </Page>
   );
 }

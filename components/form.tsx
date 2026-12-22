@@ -2,10 +2,10 @@
 
 import { useFormStatus } from "react-dom";
 
-export function Submit({ children, busy }: { children: React.ReactNode; busy: string }) {
+export function Submit({ children, busy, className = "" }: { children: React.ReactNode; busy: string; className?: string }) {
   const { pending } = useFormStatus();
   return (
-    <button className="btn btn-main" disabled={pending} aria-live="polite">
+    <button className={`btn btn-main ${className}`} disabled={pending} aria-live="polite">
       {pending ? busy : children}
     </button>
   );
@@ -27,7 +27,7 @@ export function Field({ name, label, hint, rows, ...rest }: FieldProps) {
   return (
     <div>
       <label htmlFor={name} className="font-medium">{label}</label>
-      {hint && <p id={`${name}-hint`} className="text-[0.9375rem] text-muted">{hint}</p>}
+      {hint && <p id={`${name}-hint`} className="small text-muted">{hint}</p>}
       {rows ? <textarea rows={rows} {...props} /> : <input {...props} />}
     </div>
   );

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { formatDate } from "@/lib/dates";
 import { requireBrand, userClient } from "@/lib/supabase/server";
+import { Page } from "@/components/ui";
 import { GoalForm } from "./form";
 
 export const metadata: Metadata = { title: "Home" };
@@ -19,12 +20,12 @@ export default async function Home() {
   ]);
   if (runs.error) throw new Error(runs.error.message);
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
+    <Page width="max-w-3xl">
       <h1>What do you want to plan?</h1>
       {agents.count ? (
         <>
           <GoalForm />
-          <p className="mt-4 text-[0.9375rem] text-muted"><Link href="/library" className="link">{agents.count} agents and {skills.count} skills</Link> are available. Agents do not search the web or publish to social media.</p>
+          <p className="mt-4 small text-muted"><Link href="/library" className="link">{agents.count} agents and {skills.count} skills</Link> are available. Agents do not search the web or publish to social media.</p>
         </>
       ) : (
         <p role="alert" className="mt-6 border-l-2 border-alert pl-3 text-alert">The database has no agents yet. Run “npm run db:seed”, then reload this page.</p>
@@ -37,7 +38,7 @@ export default async function Home() {
               <li key={r.id}>
                 <Link href={`/runs/${r.id}`} className="block py-4 hover:text-green sm:flex sm:items-baseline sm:justify-between sm:gap-6">
                   <span className="block min-w-0 break-words font-medium">{r.goal}</span>
-                  <span className="block shrink-0 text-[0.9375rem] text-muted">{STATUS[r.status]}, {formatDate(r.post_from)} to {formatDate(r.post_until)}</span>
+                  <span className="block shrink-0 small text-muted">{STATUS[r.status]}, {formatDate(r.post_from)} to {formatDate(r.post_until)}</span>
                 </Link>
               </li>
             ))}
@@ -46,6 +47,6 @@ export default async function Home() {
           <p className="mt-3 border-t border-line pt-4 text-muted">No runs yet. Your first one will appear here and stay saved.</p>
         )}
       </section>
-    </main>
+    </Page>
   );
 }

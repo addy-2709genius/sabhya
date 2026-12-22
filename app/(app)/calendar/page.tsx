@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { addDays, heading, parseView, shift, today, toIndia, toInstant, visibleDays } from "@/lib/calendar";
 import { formatDate } from "@/lib/dates";
 import type { Body } from "@/lib/engine/types";
+import { Page } from "@/components/ui";
 import { requireBrand, userClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Calendar" };
@@ -58,15 +59,15 @@ export default async function Calendar({ searchParams }: { searchParams: Promise
   const busyDays = days.filter((d) => on(d).length);
 
   return (
-    <main className="mx-auto max-w-[88rem] px-4 py-8 sm:px-6">
+    <Page width="max-w-[88rem]">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h1>{heading(view, date)}</h1>
         <nav aria-label="Calendar" className="flex flex-wrap gap-3">
           <Link className="btn" href={url(view, shift(view, date, -1))}>Previous</Link>
           <Link className="btn" href={url(view, now)}>Today</Link>
           <Link className="btn" href={url(view, shift(view, date, 1))}>Next</Link>
-          <Link className={`btn ${view === "month" ? "border-green text-green" : ""}`} aria-current={view === "month" ? "true" : undefined} href={url("month", date)}>Month</Link>
-          <Link className={`btn ${view === "week" ? "border-green text-green" : ""}`} aria-current={view === "week" ? "true" : undefined} href={url("week", date)}>Week</Link>
+          <Link className={`btn ${view === "month" ? "btn-on" : ""}`} aria-current={view === "month" ? "true" : undefined} href={url("month", date)}>Month</Link>
+          <Link className={`btn ${view === "week" ? "btn-on" : ""}`} aria-current={view === "week" ? "true" : undefined} href={url("week", date)}>Week</Link>
         </nav>
       </div>
       <p className="mt-3 text-[0.9375rem] text-muted">Times are in India time. A dashed border means the agents suggested it and you have not set a time. They reason from your dates, not from your account’s figures. Sabhya does not post for you.</p>
@@ -97,6 +98,6 @@ export default async function Calendar({ searchParams }: { searchParams: Promise
           ))}
         </ol>
       </div>
-    </main>
+    </Page>
   );
 }

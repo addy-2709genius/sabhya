@@ -1,21 +1,18 @@
 import Link from "next/link";
 import { signOut } from "@/app/actions";
+import { NavLinks } from "./nav-links";
 
 export function Header({ business }: { business?: string }) {
   return (
     <header className="border-b border-line">
-      <div className="mx-auto flex max-w-[88rem] items-center justify-between gap-4 px-4 py-2 sm:px-6">
-        <Link href="/home" className="flex min-h-11 items-center text-lg font-semibold tracking-tight">Sabhya</Link>
-        <nav aria-label="Main" className="flex min-w-0 items-center gap-3 text-sm sm:gap-4 sm:text-[0.9375rem]">
-          {business && <Link href="/library" className="link flex min-h-11 items-center">Agents</Link>}
-          {business && <Link href="/calendar" className="link flex min-h-11 items-center">Calendar</Link>}
-          {business && (
-            <Link href="/setup" className="link flex min-h-11 min-w-0 items-center" title="Edit business details">
-              <span className="max-w-[4.5rem] truncate sm:max-w-xs">{business}</span>
-            </Link>
-          )}
-          <form action={signOut}><button className="link min-h-11 whitespace-nowrap">Sign out</button></form>
-        </nav>
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-40 focus:m-2 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2">Skip to the page</a>
+      <div className="mx-auto flex max-w-[88rem] items-center gap-4 px-4 py-2 sm:px-6 lg:gap-8">
+        <Link href="/home" className="mr-auto flex min-h-11 min-w-0 items-baseline gap-3 self-center lg:mr-0">
+          <span className="self-center font-heading text-2xl">Sabhya</span>
+          {business && <span className="small max-w-40 self-center truncate text-muted max-sm:hidden">{business}</span>}
+        </Link>
+        {business && <NavLinks />}
+        <form action={signOut} className="lg:ml-auto"><button className="link small min-h-11 whitespace-nowrap">Log out</button></form>
       </div>
     </header>
   );

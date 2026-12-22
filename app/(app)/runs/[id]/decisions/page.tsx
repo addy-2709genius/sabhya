@@ -5,6 +5,7 @@ import { toIndia } from "@/lib/calendar";
 import { formatDate } from "@/lib/dates";
 import { decisions } from "@/lib/decisions";
 import type { Body } from "@/lib/engine/types";
+import { Page } from "@/components/ui";
 import { loadSnapshot } from "@/lib/runs";
 import { userClient } from "@/lib/supabase/server";
 
@@ -26,7 +27,7 @@ export default async function DecisionLog({ params }: { params: Promise<{ id: st
     approvals: (items as unknown as Reviewed[]).flatMap((i) => i.approvals.map((a) => ({ ...a, title: i.content_versions.find((v) => v.version === a.version)?.body.title ?? "a draft" }))),
   });
   return (
-    <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+    <Page width="max-w-3xl">
       <Link href={`/runs/${id}`} className="link inline-flex min-h-11 items-center text-[0.9375rem] text-muted">Back to the run</Link>
       <h1 className="mt-1">Decision log</h1>
       <p className="mt-2 break-words text-muted">What was chosen for “{data.run.goal}”, and why. Reasons are the agents’ own words. Agents marked “by rule” were chosen by the rules in the agents file.</p>
@@ -47,6 +48,6 @@ export default async function DecisionLog({ params }: { params: Promise<{ id: st
       ) : (
         <p className="mt-6 border-t border-line pt-4 text-muted">No decisions yet. They appear here as the agents finish each step.</p>
       )}
-    </main>
+    </Page>
   );
 }

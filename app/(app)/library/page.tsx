@@ -3,6 +3,7 @@ import Link from "next/link";
 import { whenText } from "@/lib/engine/select";
 import type { Agent } from "@/lib/engine/types";
 import { filterAgents, STAGE_NAMES, WHEN_KINDS } from "@/lib/library";
+import { Page } from "@/components/ui";
 import { userClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Agents and skills" };
@@ -26,7 +27,7 @@ export default async function Library({ searchParams }: { searchParams: Promise<
   const filtered = Object.values(f).some(Boolean);
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+    <Page width="max-w-4xl">
       <h1>Agents and skills</h1>
       <p className="mt-2 text-muted">{agentCount.count} agents with {skillCount.count} skills. Each agent is given only its own skills.</p>
 
@@ -71,7 +72,7 @@ export default async function Library({ searchParams }: { searchParams: Promise<
       ) : (
         <p className="mt-3 border-t border-line pt-4 text-muted">{all.length ? "No agent or skill matches. Try a shorter word or clear the filters." : "The database has no agents yet. Run “npm run db:seed”, then reload this page."}</p>
       )}
-    </main>
+    </Page>
   );
 }
 
