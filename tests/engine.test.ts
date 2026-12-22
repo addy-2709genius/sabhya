@@ -53,9 +53,9 @@ function memory(run: Partial<Run> = {}) {
 }
 
 const seen: { stage: string; system: string; prompt: string }[] = [];
-type Opts = { revise?: number; draft?: Partial<Body>; onStage?: (stage: string) => void };
+type Opts = { revise?: number; draft?: Partial<Body>; switched?: string | null; onStage?: (stage: string) => void };
 /** Stands in for the AI in tests only. It replies in the right format for each step. */
-function fakeAi({ revise = 0, draft = {}, onStage }: Opts = {}) {
+function fakeAi({ revise = 0, draft = {}, switched = null, onStage }: Opts = {}) {
   let critiques = 0;
   return (async (q: { system: string; prompt: string; hooks: { beforeCall(): Promise<void>; afterCall(r: object): Promise<void> }; schema: { parse(v: unknown): unknown }; check?: (v: never) => string | null }) => {
     await q.hooks.beforeCall();
@@ -76,7 +76,7 @@ function fakeAi({ revise = 0, draft = {}, onStage }: Opts = {}) {
     const value = q.schema.parse(reply);
     expect(q.check?.(value as never) ?? null).toBeNull();
     await q.hooks.afterCall({ refund: false, tokens: 1000 });
-    return { value, provider: "gemini", model: "m", tokens: 1000 };
+    return { value, provider: "gemini", model: "m", tokens: 1000, switched };
   }) as never;
 }
 async function runAll(store: Store, ai: never, max = 20) {
@@ -98,6 +98,13 @@ describe("a full run", () => {
     expect(s.items.map((i) => i.issues)).toEqual([[], []]);
     expect(s.items[0].body.scenes).toEqual([]);
     expect(s.steps.every((x) => x.status === "done")).toBe(true);
+  });
+
+  it("keeps the reason for a switch of AI on the finished step", async () => {
+    const { s, store } = memory();
+    await advance("r", store, fakeAi({ switched: "Gemini limit reached" }));
+    await advance("r", store, fakeAi());
+    expect(s.steps.map((x) => [x.status, x.status_note])).toEqual([["done", "Gemini limit reached"], ["done", null]]);
   });
 
   it("drops a planned date outside the posting window", async () => {

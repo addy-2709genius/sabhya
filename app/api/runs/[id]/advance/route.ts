@@ -3,7 +3,7 @@ import { supabaseStore } from "@/lib/engine/store";
 import { canSeeRun } from "@/lib/runs";
 import { adminClient } from "@/lib/supabase/server";
 
-// One step can include two rate-limit waits and up to four provider requests.
+// One step can try three models, with one short wait and retry each.
 export const maxDuration = 300;
 
 export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {

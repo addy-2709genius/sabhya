@@ -12,6 +12,14 @@ const STATE_LABEL: Record<State, string> = { waiting: "Waiting", working: "Worki
 const TABS = ["Agents", "Conversation", "Drafts"] as const;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/** Names the AI that finished a step and, if it was not the main one, why. */
+function usedAi(s: Snapshot["steps"][number]) {
+  if (!s.provider) return null;
+  const name = s.provider === "groq" ? "Groq" : s.model?.includes("lite") ? "Gemini Lite" : "Gemini";
+  if (!s.status_note) return name === "Groq" ? "Used the backup AI, Groq" : `Used ${name}`;
+  return `Used ${name === "Groq" ? "the backup AI, Groq" : name}. Reason: ${s.status_note}`;
+}
+
 function teamState(s: Snapshot) {
   const { run, steps, agents } = s;
   const now = steps.filter((x) => x.epoch === run.epoch || x.stage === "coordinate" || x.stage === "research");
@@ -21,7 +29,7 @@ function teamState(s: Snapshot) {
     const last = mine.at(-1);
     const st: State =
       !last || last.status === "waiting" ? "waiting" : last.status === "failed" ? "stopped" : last.status === "working" ? "working" : "done";
-    return { state: st, note: last && last.status !== "done" ? last.status_note : null, provider: last?.provider ?? null };
+    return { state: st, note: last && last.status !== "done" ? last.status_note : null, usedAi: last?.status === "done" ? usedAi(last) : null };
   };
   return [
     { key: "coordinator", name: "Coordinator", reason: "Chooses the agents for your goal.", ...state(null) },
@@ -135,9 +143,9 @@ export function LiveRoom({ initial }: { initial: Snapshot }) {
                 <p className={`flex items-center gap-2 text-[0.9375rem] ${a.state === "stopped" ? "text-alert" : a.state === "waiting" ? "text-muted" : "text-green"}`}>
                   <span aria-hidden className={`size-2 rounded-full border border-current ${a.state === "working" ? "working-dot bg-current" : a.state === "done" ? "bg-current" : ""}`} />
                   {STATE_LABEL[a.state]}
-                  {a.provider === "groq" && a.state === "done" && <span className="text-muted">(backup AI)</span>}
                 </p>
                 <p className="mt-0.5 text-[0.9375rem] leading-snug text-muted">{a.note ?? a.reason}</p>
+                {a.usedAi && <p className="mt-0.5 text-[0.9375rem] leading-snug text-muted">{a.usedAi}</p>}
               </li>
             ))}
           </ul>

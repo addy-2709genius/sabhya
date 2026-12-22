@@ -96,22 +96,26 @@ async function perform(run: Run, token: string, p: Planned, step: Step, agents: 
       await store.updateStep(step.id, { status: "working", status_note: null });
     },
     afterCall: (r: { refund: boolean; tokens: number }) => store.settleCall(run.id, r.refund, r.tokens),
-    onWait: (seconds: number, provider: string) =>
-      store.updateStep(step.id, { status: "waiting", status_note: `${provider} is at its rate limit. Trying again in ${seconds} seconds.` }),
+    onWait: (seconds: number, provider: string, why: "limit" | "busy") =>
+      store.updateStep(step.id, { status: "waiting", status_note: `${provider} is ${why === "busy" ? "busy" : "at its rate limit"}. Trying again in ${seconds} seconds.` }),
   };
+
+  /** Why the main AI was not used for this step. Kept on the finished step for the live room. */
+  let switched: string | null = null;
 
   /** Asks the AI once and saves the reply at once, or reuses the reply an earlier try saved. */
   async function ask<T, O>(r: Omit<LlmRequest<T>, "hooks">, skills: string[], tidy: (v: T) => O): Promise<O> {
     if (step.output) return step.output as O;
     const res = await llm({ ...r, hooks });
+    switched = res.switched;
     const out = tidy(res.value);
     await store.updateStep(step.id, { output: out, provider: res.provider, model: res.model, tokens: res.tokens, skills_used: skills });
     return out;
   }
-  const same = <T>(v: T) => v;
+  const same = <T,>(v: T) => v;
   const finish = async (message: string) => {
     await store.say(run, step, message);
-    await store.updateStep(step.id, { status: "done", status_note: null, finished_at: new Date().toISOString() });
+    await store.updateStep(step.id, { status: "done", status_note: switched, finished_at: new Date().toISOString() });
   };
 
   if (p.stage === "coordinate") {

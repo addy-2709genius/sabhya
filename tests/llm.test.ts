@@ -21,7 +21,10 @@ const gemini = (text: string) => () =>
 const groq = (content: string) => () => Response.json({ usage: { total_tokens: 80 }, choices: [{ finish_reason: "stop", message: { content } }] });
 const limit = (after: string, text = "rate limit") => () => new Response(text, { status: 429, headers: { "retry-after": after } });
 
+const busy = () => Response.json({ error: { message: "high demand", code: "service_unavailable" } }, { status: 503, headers: { "retry-after": "30" } });
+
 beforeEach(() => {
+  vi.spyOn(console, "warn").mockImplementation(() => {});
   calls.length = 0;
   replies = [];
   Object.assign(count, { reserved: 0, refunded: 0, tokens: 0, waits: [] });
@@ -51,22 +54,50 @@ describe("generate", () => {
     expect(count).toMatchObject({ reserved: 1, refunded: 0, tokens: 100 });
   });
 
-  it("waits and retries once on a 429, then switches to Groq", async () => {
-    replies = [limit("7"), limit("7"), groq('{"word":"yo"}')];
-    expect(await ask()).toMatchObject({ provider: "groq", model: "openai/gpt-oss-120b" });
+  it("waits and retries once on a 429, then tries the lighter Gemini model, then Groq", async () => {
+    replies = [limit("7"), limit("7"), limit("99"), groq('{"word":"yo"}')];
+    expect(await ask()).toMatchObject({ provider: "groq", model: "openai/gpt-oss-120b", switched: "Gemini limit reached, Gemini Lite limit reached" });
     expect(count.waits).toEqual(["Gemini 7"]);
-    expect(calls.map((c) => new URL(c.url).host)).toEqual(["generativelanguage.googleapis.com", "generativelanguage.googleapis.com", "api.groq.com"]);
+    expect(calls.map((c) => c.body.model)).toEqual(["gemini-3.8-flash", "gemini-3.8-flash", "gemini-3.5-flash-lite", "openai/gpt-oss-120b"]);
     expect(count.reserved - count.refunded).toBe(1);
   });
 
-  it("does not wait for a daily limit", async () => {
-    replies = [limit("5", "Quota exceeded: GenerateRequestsPerDayPerProject"), groq('{"word":"yo"}')];
+  it("retries an overloaded Gemini once, then stays on Gemini with the lighter model", async () => {
+    replies = [busy, busy, gemini('{"word":"hi"}')];
+    expect(await ask()).toMatchObject({ provider: "gemini", model: "gemini-3.5-flash-lite", switched: "Gemini busy" });
+    expect(calls.map((c) => c.body.model)).toEqual(["gemini-3.8-flash", "gemini-3.8-flash", "gemini-3.5-flash-lite"]);
+    expect(count.reserved - count.refunded).toBe(1);
+  });
+
+  it("does not report a switch when a retry of the main model works", async () => {
+    replies = [busy, gemini('{"word":"hi"}')];
+    expect(await ask()).toMatchObject({ model: "gemini-3.8-flash", switched: null });
+  });
+
+  it("does not try the lighter model with a key Gemini has rejected", async () => {
+    replies = [() => new Response("bad", { status: 401 }), groq('{"word":"yo"}')];
+    expect(await ask()).toMatchObject({ provider: "groq", switched: "Gemini key not accepted" });
+    expect(calls).toHaveLength(2);
+  });
+
+  it("logs the provider's own error, without the key", async () => {
+    replies = [() => Response.json({ error: { message: "Bad thing with g-key" } }, { status: 400 }), groq('{"word":"yo"}')];
     await ask();
+    const logged = JSON.stringify(vi.mocked(console.warn).mock.calls);
+    expect(logged).toContain("gemini-3.8-flash");
+    expect(logged).toContain("400");
+    expect(logged).toContain("Bad thing with ***");
+    expect(logged).not.toContain("g-key");
+  });
+
+  it("does not wait for a daily limit", async () => {
+    replies = [limit("5", "Quota exceeded: GenerateRequestsPerDayPerProject"), limit("5", "per day"), groq('{"word":"yo"}')];
+    expect((await ask()).switched).toBe("Gemini daily limit reached, Gemini Lite daily limit reached");
     expect(count.waits).toEqual([]);
   });
 
   it.each([
-    ["a server error", () => new Response("oops", { status: 503 })],
+    ["a refused request", () => new Response("oops", { status: 400 })],
     ["an unreadable reply", gemini("not json")],
     ["the wrong format", gemini('{"other":1}')],
   ])("switches to Groq after %s", async (_, first) => {
@@ -75,11 +106,11 @@ describe("generate", () => {
   });
 
   it("reports quota when both are out, and returns nothing", async () => {
-    replies = [limit("999"), limit("999")];
+    replies = [limit("999"), limit("999"), limit("999")];
     const err = await ask().catch((e) => e);
     expect(err).toBeInstanceOf(LlmUnavailable);
     expect(err.kind).toBe("quota");
-    expect(err.message).toMatch(/Gemini has reached its rate limit\. Groq has reached its rate limit/);
+    expect(err.message).toMatch(/Gemini has reached its rate limit\. Gemini Lite has reached its rate limit\. Groq has reached its rate limit/);
     expect(count.reserved - count.refunded).toBe(0);
   });
 
