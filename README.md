@@ -2,7 +2,7 @@
 
 A small team of AI agents that plans and drafts marketing for a business while the owner watches, comments and redirects.
 
-Work started: 22 December 2026. Phases 1, 2 and 5 of 7 are built. Phases 3 and 4 were skipped for now.
+Built with Claude Code, starting on 22 December 2026. Phases 1, 2 and 5 of 7 are built. Phases 3 and 4 were skipped for now.
 
 ## What works
 
@@ -80,3 +80,11 @@ By default Supabase asks new users to confirm their email. For local testing you
 - All users share the same free AI quota. Limit who can sign up before putting this online
 - Groq's published limit for this model is about 8,000 tokens a minute, so backup steps may wait
 - The claims check helps the owner. It is not legal advice
+
+## Credits
+
+Inspired by [Sabhaa](https://github.com/AnuragSinghParihar/sabhaa) by Anurag Singh Parihar, a council of AI agents for small-business marketing. Sabhya's code was written separately, with [Claude Code](https://claude.com/claude-code).
+
+## Licence
+
+[MIT](LICENSE)

@@ -17,7 +17,7 @@ const ground = (fix: string, facts = FACTS, asked: string[] = [], strict = false
 
 describe("the critic and every other reviewer", () => {
   it("cannot ask for pricing transparency when no price was given, and asks the owner instead", () => {
-    expect(ground("Change the hook to mention pricing transparency at The Mansion Kasauli for the New Year.")).toEqual({ fixes: [], questions: ["What are your prices, and what do they include?"] });
+    expect(ground("Change the hook to mention pricing transparency at Pine View Homestay for the New Year.")).toEqual({ fixes: [], questions: ["What are your prices, and what do they include?"] });
   });
   it("can ask for the price when the owner gave one", () => {
     expect(ground("Mention the price.", `${FACTS} ₹40,000 a night.`)).toEqual({ fixes: ["Mention the price."], questions: [] });
