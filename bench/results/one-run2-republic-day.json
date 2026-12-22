@@ -1,0 +1,135 @@
+{
+  "label": "one-run2",
+  "brief": "republic-day",
+  "goal": "Fill our rooms for the Republic Day weekend",
+  "model": "gemini-3.5-flash-lite",
+  "ran_at": "2026-12-22T20:38:36.385Z",
+  "status": "completed",
+  "seconds": 5,
+  "pauses": [],
+  "calls": 1,
+  "tokens": 2124,
+  "prompts": [
+    1427
+  ],
+  "questions": [],
+  "steps": [],
+  "items": [
+    {
+      "item_key": "item-1",
+      "format": "post",
+      "suggested_date": "2026-12-28",
+      "time": "09:00",
+      "body": {
+        "title": "Republic Day Post",
+        "hook": "Spend Republic Day weekend at Pine Veranda in Mukteshwar.",
+        "caption": "We have three rooms, each with its own bathroom. The Garden Room is ₹3,200 a night for two people with breakfast. The Attic Room is ₹4,100 a night for two people with breakfast. WhatsApp us to book your stay.\n\nHalf the price is paid to book. It is returned if you cancel 7 days before the stay.",
+        "hashtags": [
+          "Mukteshwar",
+          "PineVeranda",
+          "RepublicDay"
+        ],
+        "image_idea": "Photo of the sitting room with the shared fireplace.",
+        "scenes": [],
+        "slides": [],
+        "local_caption": "",
+        "format": "post",
+        "date": "2026-12-28",
+        "time": "09:00"
+      },
+      "issues": []
+    },
+    {
+      "item_key": "item-2",
+      "format": "carousel",
+      "suggested_date": "2027-01-05",
+      "time": "10:00",
+      "body": {
+        "title": "Republic Day Carousel",
+        "hook": "Plan your Republic Day weekend stay with our guide.",
+        "caption": "Take a look at what we offer for your trip to Mukteshwar. WhatsApp us to check availability.\n\nPlease have your preferred dates ready before you get in touch.",
+        "hashtags": [
+          "Mukteshwar",
+          "PineVeranda"
+        ],
+        "image_idea": "Cover photo of the outside of the building.",
+        "scenes": [],
+        "slides": [
+          "In this carousel, you will learn about staying with us for Republic Day.",
+          "Pine Veranda has three rooms, each with its own bathroom.",
+          "The Garden Room costs ₹3,200 a night for two people with breakfast included.",
+          "The Attic Room costs ₹4,100 a night for two people with breakfast included.",
+          "WhatsApp us to book your stay for the Republic Day weekend."
+        ],
+        "local_caption": "",
+        "format": "carousel",
+        "date": "2027-01-05",
+        "time": "10:00"
+      },
+      "issues": []
+    },
+    {
+      "item_key": "item-3",
+      "format": "reel_script",
+      "suggested_date": "2027-01-12",
+      "time": "11:00",
+      "body": {
+        "title": "Republic Day Reel",
+        "hook": "A quiet Republic Day weekend in Mukteshwar.",
+        "caption": "Enjoy a simple getaway at Pine Veranda for Republic Day. We offer three rooms with their own bathrooms, home-cooked breakfast served from 8 to 10 in the morning, and free parking for three cars. Dinner is ₹350 a person and must be ordered by 4 pm. WhatsApp us to book. Half the price is paid to book and is returned if you cancel 7 days before the stay.\n\nPineVeranda Mukteshwar RepublicDay",
+        "hashtags": [
+          "Mukteshwar",
+          "PineVeranda",
+          "RepublicDay"
+        ],
+        "image_idea": "Wide shot near a window showing the indoor seating area.",
+        "scenes": [
+          {
+            "seconds": 4,
+            "shot": "Wide shot",
+            "voice": "Looking for a place to stay this Republic Day?",
+            "on_screen": "Republic Day weekend"
+          },
+          {
+            "seconds": 4,
+            "shot": "Close shot",
+            "voice": "We have three rooms, each with its own bathroom.",
+            "on_screen": "Three rooms available"
+          },
+          {
+            "seconds": 4,
+            "shot": "Wide shot",
+            "voice": "Breakfast is home-cooked and served from 8 to 10.",
+            "on_screen": "Home-cooked breakfast"
+          },
+          {
+            "seconds": 4,
+            "shot": "Close shot",
+            "voice": "WhatsApp us to book your Republic Day stay.",
+            "on_screen": "WhatsApp to book"
+          }
+        ],
+        "slides": [],
+        "local_caption": "",
+        "format": "reel_script",
+        "date": "2027-01-12",
+        "time": "11:00"
+      },
+      "issues": []
+    }
+  ],
+  "mixed": [],
+  "score": {
+    "agents_that_worked": 0,
+    "calls": 1,
+    "tokens": 2124,
+    "seconds": 5,
+    "prompt_tokens_per_call": 1427,
+    "questions_asked": 0,
+    "repeated_facts": 0,
+    "drafts": 3,
+    "drafts_that_pass": 3,
+    "drafts_off_goal": 0,
+    "problems_left": 0
+  }
+}

@@ -1,0 +1,905 @@
+{
+  "label": "44-run1",
+  "brief": "dinner",
+  "goal": "Get more of our guests to order the home-cooked dinner",
+  "model": "gemini-3.5-flash-lite",
+  "ran_at": "2026-12-22T20:07:44.071Z",
+  "status": "completed",
+  "stopped_because": null,
+  "seconds": 28,
+  "pauses": [],
+  "calls": 13,
+  "tokens": 13058,
+  "prompts": [
+    738,
+    705,
+    721,
+    709,
+    1081,
+    1215,
+    1401,
+    695,
+    718,
+    755,
+    1497,
+    1053,
+    697
+  ],
+  "questions": [
+    "How many posts will be made during the campaign?",
+    "What is on the menu for the home-cooked dinner?",
+    "What is on the home-cooked dinner menu?"
+  ],
+  "steps": [
+    {
+      "id": "coordinate",
+      "epoch": 0,
+      "step_key": "coordinate",
+      "stage": "coordinate",
+      "round": 0,
+      "agent_slug": null,
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "picks": [
+          {
+            "agent": "brief-reader",
+            "reason": "Turns the owner's goal into one clear, measurable request.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "fact-keeper",
+            "reason": "Decides which company facts are strong enough to build posts on.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "audience-analyst",
+            "reason": "Describes who will read the posts and what they are thinking.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "local-business-guide",
+            "reason": "Helps any local business explain its service when no specialist fits.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "campaign-planner",
+            "reason": "Proposes the sequence of posts from first notice to action.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "idea-generator",
+            "reason": "Suggests several clearly different post ideas for others to challenge.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "chair",
+            "reason": "Listens to everyone and makes the final plan.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "instagram-writer",
+            "reason": "Writes single-image Instagram captions.",
+            "added_by": "writer"
+          },
+          {
+            "agent": "carousel-writer",
+            "reason": "Writes swipeable posts of four to seven slides.",
+            "added_by": "writer"
+          },
+          {
+            "agent": "reel-scriptwriter",
+            "reason": "Writes short vertical video scripts scene by scene.",
+            "added_by": "writer"
+          },
+          {
+            "agent": "fact-checker",
+            "reason": "Compares each claim with the supplied facts.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "chief-editor",
+            "reason": "Applies the fixes and returns finished copy.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "calendar-planner",
+            "reason": "Proposes a day and time for each post.",
+            "added_by": "rule"
+          }
+        ]
+      },
+      "provider": null,
+      "model": null,
+      "skills_used": [],
+      "tokens": 0,
+      "started_at": "2026-12-22T20:07:44.072Z",
+      "finished_at": "2026-12-22T20:07:44.072Z"
+    },
+    {
+      "id": "discover:brief-reader",
+      "epoch": 0,
+      "step_key": "discover:brief-reader",
+      "stage": "discover",
+      "round": 0,
+      "agent_slug": "brief-reader",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "The goal is to get current guests to order the home-cooked dinner by messaging on WhatsApp before 4 pm.",
+        "points": [
+          "Get current guests to order the home-cooked dinner on WhatsApp by 4 pm.",
+          "The goal takes for granted that guests know dinner is available and how to order it.",
+          "The number of posts is missing from the request.",
+          "Dinner costs 350 rupees a person."
+        ],
+        "questions": [
+          "How many posts will be made during the campaign?"
+        ],
+        "booking": {
+          "wants_bookings": false,
+          "stay_from": ""
+        }
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "name-the-action",
+        "separate-goal-from-wish",
+        "find-the-deadline",
+        "spot-the-impossible-ask",
+        "one-sentence-brief",
+        "rank-the-readers",
+        "success-signal",
+        "scope-check",
+        "hidden-assumption",
+        "plain-words"
+      ],
+      "tokens": 824,
+      "started_at": "2026-12-22T20:07:44.072Z",
+      "finished_at": "2026-12-22T20:07:48.145Z"
+    },
+    {
+      "id": "discover:fact-keeper",
+      "epoch": 0,
+      "step_key": "discover:fact-keeper",
+      "stage": "discover",
+      "round": 0,
+      "agent_slug": "fact-keeper",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "To sell the home-cooked dinner, highlight its ₹350 per person price alongside the 4 pm deadline, but note that the menu details are missing.",
+        "points": [
+          "Dinner costs ₹350 a person and must be ordered by 4 pm, which lets guests secure an evening meal if they plan ahead.",
+          "The specific dishes included in the home-cooked dinner are missing."
+        ],
+        "questions": [
+          "What is on the menu for the home-cooked dinner?"
+        ]
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "sort-by-checkability",
+        "keep-exact-numbers",
+        "attach-conditions",
+        "detect-conflicts",
+        "date-sensitivity",
+        "fact-to-benefit",
+        "drop-the-filler",
+        "combine-two-facts",
+        "proof-ladder",
+        "never-fill-gaps"
+      ],
+      "tokens": 779,
+      "started_at": "2026-12-22T20:07:48.145Z",
+      "finished_at": "2026-12-22T20:07:49.727Z"
+    },
+    {
+      "id": "discover:audience-analyst",
+      "epoch": 0,
+      "step_key": "discover:audience-analyst",
+      "stage": "discover",
+      "round": 0,
+      "agent_slug": "audience-analyst",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "Readers are current guests at Pine Veranda deciding whether to order the home-cooked dinner for 350 rupees before the 4 pm deadline.",
+        "points": [
+          "The person who uses the service and the person who pays are likely the same guest staying in one of the three rooms.",
+          "The customer asks aloud: Can we order the home-cooked dinner for today?",
+          "Instead of buying, guests currently go out or eat elsewhere.",
+          "We must explain the 4 pm ordering deadline clearly without sounding patronising.",
+          "Any statements about travel means or distance are assumptions because they are not in the facts.",
+          "This purchase requires very little proof beyond knowing the price and deadline."
+        ],
+        "questions": []
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "moment-of-need",
+        "decider-and-user",
+        "words-they-use",
+        "current-workaround",
+        "knowledge-level",
+        "family-influence",
+        "distance-and-access",
+        "trust-threshold",
+        "who-it-is-not-for",
+        "mark-as-assumption"
+      ],
+      "tokens": 849,
+      "started_at": "2026-12-22T20:07:49.728Z",
+      "finished_at": "2026-12-22T20:07:50.880Z"
+    },
+    {
+      "id": "discover:local-business-guide",
+      "epoch": 0,
+      "step_key": "discover:local-business-guide",
+      "stage": "discover",
+      "round": 0,
+      "agent_slug": "local-business-guide",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "Pine Veranda in Mukteshwar offers three rooms with home-cooked dinners available for ₹350 per person when ordered by 4 pm.",
+        "points": [
+          "Pine Veranda offers home-cooked dinners for ₹350 a person.",
+          "Dinner must be ordered by 4 pm.",
+          "Guests should have their dinner choice ready and WhatsApp Pine Veranda before 4 pm to book.",
+          "Pine Veranda is located in Mukteshwar, Uttarakhand.",
+          "Guests must book or ask questions via WhatsApp only."
+        ],
+        "questions": [
+          "What is on the home-cooked dinner menu?"
+        ]
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "service-in-one-line",
+        "before-you-call",
+        "area-served",
+        "job-walkthrough",
+        "quote-explainer",
+        "repair-or-replace",
+        "who-comes",
+        "upkeep-tip",
+        "busy-season-notice",
+        "ask-for-specialist-rules"
+      ],
+      "tokens": 826,
+      "started_at": "2026-12-22T20:07:50.881Z",
+      "finished_at": "2026-12-22T20:07:52.122Z"
+    },
+    {
+      "id": "strategy:campaign-planner",
+      "epoch": 0,
+      "step_key": "strategy:campaign-planner",
+      "stage": "strategy",
+      "round": 0,
+      "agent_slug": "campaign-planner",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "Proposed three-part Instagram campaign to encourage current guests at Pine Veranda to order the home-cooked dinner by the 4 pm WhatsApp deadline.",
+        "points": [
+          "Instagram post explaining the home-cooked dinner option for guests staying at Pine Veranda.",
+          "Instagram carousel highlighting the ₹350 price per person and the 4 pm daily WhatsApp ordering deadline.",
+          "Instagram reel script removing practical barriers by showing how simple it is to message on WhatsApp to secure the evening meal."
+        ]
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "teach-then-ask",
+        "one-job-each",
+        "open-strong",
+        "link-the-posts",
+        "vary-the-format",
+        "balance-channels",
+        "reminder-with-news",
+        "end-with-ease",
+        "cut-the-weakest",
+        "no-repeat-hook"
+      ],
+      "tokens": 1001,
+      "started_at": "2026-12-22T20:07:52.123Z",
+      "finished_at": "2026-12-22T20:07:53.134Z"
+    },
+    {
+      "id": "strategy:idea-generator",
+      "epoch": 0,
+      "step_key": "strategy:idea-generator",
+      "stage": "strategy",
+      "round": 0,
+      "agent_slug": "idea-generator",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "Three post ideas to help Pine Veranda guests order the home-cooked dinner via WhatsApp before the four pm deadline.",
+        "points": [
+          "Post an Instagram photo reminding guests staying at Pine Veranda to order their home-cooked dinner via WhatsApp by four pm.",
+          "Share a carousel detailing the home-cooked dinner price and the four pm WhatsApp ordering deadline for guests.",
+          "Publish an Instagram reel script showing how easily guests can message on WhatsApp to secure their home-cooked dinner."
+        ]
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "start-from-a-scene",
+        "behind-the-counter",
+        "myth-and-fact",
+        "before-you-decide",
+        "tiny-detail",
+        "a-day-with",
+        "compare-choices",
+        "first-visit-walkthrough",
+        "question-from-the-street",
+        "quantity-then-variety"
+      ],
+      "tokens": 1082,
+      "started_at": "2026-12-22T20:07:53.134Z",
+      "finished_at": "2026-12-22T20:07:54.009Z"
+    },
+    {
+      "id": "strategy:chair",
+      "epoch": 0,
+      "step_key": "strategy:chair",
+      "stage": "strategy",
+      "round": 0,
+      "agent_slug": "chair",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "A three-part Instagram campaign reminding current guests at Pine Veranda to order their home-cooked dinner for ₹350 per person via WhatsApp by the 4 pm deadline.",
+        "brief": "Encourage current guests to order the home-cooked dinner by messaging on WhatsApp before 4 pm.",
+        "theme": "Enjoy a home-cooked dinner by ordering on WhatsApp before 4 pm.",
+        "items": [
+          {
+            "channel": "instagram",
+            "format": "post",
+            "purpose": "Remind guests to order dinner",
+            "angle": "Guests can order a home-cooked dinner for the evening.",
+            "asks_to_book": true,
+            "date": "2027-01-04",
+            "key": "item-1"
+          },
+          {
+            "channel": "instagram",
+            "format": "carousel",
+            "purpose": "Highlight dinner price and deadline",
+            "angle": "Dinner costs ₹350 a person and must be ordered by 4 pm.",
+            "asks_to_book": true,
+            "date": "2027-01-11",
+            "key": "item-2"
+          },
+          {
+            "channel": "instagram",
+            "format": "reel_script",
+            "purpose": "Show how to order via WhatsApp",
+            "angle": "Guests should WhatsApp Pine Veranda to secure the home-cooked dinner.",
+            "asks_to_book": true,
+            "date": "2027-01-18",
+            "key": "item-3"
+          }
+        ]
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "decide-not-average",
+        "facts-outrank-opinions",
+        "compliance-has-veto",
+        "one-theme",
+        "give-credit",
+        "fill-the-brief",
+        "specific-angles",
+        "mark-offers-correctly",
+        "avoid-the-gaps",
+        "protect-variety"
+      ],
+      "tokens": 1363,
+      "started_at": "2026-12-22T20:07:54.009Z",
+      "finished_at": "2026-12-22T20:07:56.900Z"
+    },
+    {
+      "id": "create:instagram-writer",
+      "epoch": 0,
+      "step_key": "create:instagram-writer",
+      "stage": "create",
+      "round": 0,
+      "agent_slug": "instagram-writer",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "An Instagram caption reminding current guests at Pine Veranda to order their home-cooked dinner on WhatsApp before 4 pm.",
+        "items": [
+          {
+            "title": "Home-cooked dinner reminder",
+            "hook": "Settle in for a warm home-cooked dinner tonight.",
+            "caption": "You can still order your evening meal for just ₹350 a person. Simply send a message on WhatsApp by 4 pm to reserve your plates.",
+            "hashtags": [
+              "PineVeranda",
+              "Mukteshwar"
+            ],
+            "image_idea": "A steaming plate of home-cooked dinner on the dining table.",
+            "scenes": [],
+            "slides": [],
+            "local_caption": "",
+            "key": "item-1"
+          }
+        ]
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "point-before-the-fold",
+        "one-visible-idea",
+        "short-paragraphs",
+        "single-action",
+        "place-hashtags",
+        "caption-adds",
+        "speak-to-one",
+        "save-worthy-line",
+        "emoji-restraint",
+        "fresh-opening"
+      ],
+      "tokens": 770,
+      "started_at": "2026-12-22T20:07:56.900Z",
+      "finished_at": "2026-12-22T20:07:57.921Z"
+    },
+    {
+      "id": "create:carousel-writer",
+      "epoch": 0,
+      "step_key": "create:carousel-writer",
+      "stage": "create",
+      "round": 0,
+      "agent_slug": "carousel-writer",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "A carousel post highlighting the dinner price and deadline for guests at Pine Veranda.",
+        "items": [
+          {
+            "title": "Dinner Price and Deadline",
+            "hook": "Want a home-cooked dinner tonight? Here is how to order.",
+            "caption": "Enjoy a warm meal during your stay by planning ahead.",
+            "hashtags": [
+              "PineVeranda",
+              "Mukteshwar",
+              "HomeCooked",
+              "Dinner"
+            ],
+            "image_idea": "A photo of the dining area prepared for the evening.",
+            "scenes": [],
+            "slides": [
+              "By the end of this, you will know how to order our home-cooked dinner.",
+              "Our home-cooked dinner is available for all guests during your stay.",
+              "Each dinner costs ₹350 a person.",
+              "You must place your order by 4 pm every day.",
+              "Send us a WhatsApp message to book your dinner now."
+            ],
+            "local_caption": "",
+            "key": "item-2"
+          }
+        ]
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "cover-promise",
+        "one-point-per-slide",
+        "twenty-word-limit",
+        "pull-forward",
+        "logical-order",
+        "payoff-before-ask",
+        "stand-alone-slide",
+        "caption-not-repeat",
+        "number-honestly",
+        "last-slide-one-action"
+      ],
+      "tokens": 847,
+      "started_at": "2026-12-22T20:07:57.921Z",
+      "finished_at": "2026-12-22T20:07:59.795Z"
+    },
+    {
+      "id": "create:reel-scriptwriter",
+      "epoch": 0,
+      "step_key": "create:reel-scriptwriter",
+      "stage": "create",
+      "round": 0,
+      "agent_slug": "reel-scriptwriter",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "A short reel script showing guests how to order the home-cooked dinner via WhatsApp before 4 pm at Pine Veranda.",
+        "items": [
+          {
+            "title": "Order Dinner on WhatsApp",
+            "hook": "Want a home-cooked dinner tonight?",
+            "caption": "Enjoy a warm, home-cooked dinner during your stay at Pine Veranda in Mukteshwar. Just send us a message on WhatsApp to place your order. Remember to order by 4 pm so we can prepare everything fresh for you. It is simple, quick, and the best way to end a cool mountain evening by our shared fireplace. WhatsApp us now to reserve your meal for tonight. #PineVeranda #Mukteshwar #HomeCooked #Dinner #WhatsAppBooking",
+            "hashtags": [
+              "PineVeranda",
+              "Mukteshwar",
+              "HomeCooked",
+              "Dinner",
+              "WhatsAppBooking"
+            ],
+            "image_idea": "Phone showing a WhatsApp chat open with Pine Veranda.",
+            "scenes": [
+              {
+                "seconds": 4,
+                "shot": "Owner holding a phone showing WhatsApp.",
+                "voice": "Want a home-cooked dinner tonight?",
+                "on_screen": "Home-cooked dinner tonight?"
+              },
+              {
+                "seconds": 4,
+                "shot": "Close up of typing a message on the phone.",
+                "voice": "Just send us a WhatsApp message.",
+                "on_screen": "Message us on WhatsApp"
+              },
+              {
+                "seconds": 4,
+                "shot": "Owner looking up from the phone and smiling.",
+                "voice": "Please order by 4 pm.",
+                "on_screen": "Order by 4 pm"
+              },
+              {
+                "seconds": 4,
+                "shot": "View of the sitting room with the fireplace.",
+                "voice": "Then enjoy your meal.",
+                "on_screen": "Enjoy your meal"
+              }
+            ],
+            "slides": [],
+            "local_caption": "",
+            "key": "item-3"
+          }
+        ]
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "first-two-seconds",
+        "spoken-language",
+        "three-to-six-scenes",
+        "sound-off-version",
+        "one-change-per-scene",
+        "time-the-voice",
+        "no-actors-needed",
+        "close-the-loop",
+        "no-fake-testimony",
+        "under-forty-seconds"
+      ],
+      "tokens": 1126,
+      "started_at": "2026-12-22T20:07:59.795Z",
+      "finished_at": "2026-12-22T20:08:05.843Z"
+    },
+    {
+      "id": "refine:fact-checker",
+      "epoch": 0,
+      "step_key": "refine:fact-checker",
+      "stage": "refine",
+      "round": 0,
+      "agent_slug": "fact-checker",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "Reviewed three drafts for Pine Veranda. Item 1 is fully accurate. Item 2 is accurate. Item 3 includes unsupported claims like 'quick' and mountain evening/weather.",
+        "reviews": [
+          {
+            "key": "item-1",
+            "fixes": []
+          },
+          {
+            "key": "item-2",
+            "fixes": []
+          },
+          {
+            "key": "item-3",
+            "fixes": [
+              {
+                "quote": "quick",
+                "problem": "Treated as a claim not supported by facts.",
+                "fix": "Remove 'quick'."
+              },
+              {
+                "quote": "cool mountain evening",
+                "problem": "Weather and views are not supported by the facts.",
+                "fix": "Remove the weather claim."
+              }
+            ]
+          }
+        ],
+        "questions": []
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "claim-by-claim",
+        "quote-the-words",
+        "soft-claims-count",
+        "number-and-unit",
+        "implied-claims",
+        "cause-and-effect",
+        "fact-not-stretched",
+        "scene-check",
+        "suggest-supported-words",
+        "pass-when-clean"
+      ],
+      "tokens": 1441,
+      "started_at": "2026-12-22T20:08:05.844Z",
+      "finished_at": "2026-12-22T20:08:07.719Z"
+    },
+    {
+      "id": "refine:chief-editor",
+      "epoch": 0,
+      "step_key": "refine:chief-editor",
+      "stage": "refine",
+      "round": 0,
+      "agent_slug": "chief-editor",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "Updated item-3 to remove the word quick and the weather claim.",
+        "items": [
+          {
+            "title": "Order Dinner",
+            "hook": "Want a home-cooked dinner tonight?",
+            "caption": "Enjoy a warm, home-cooked dinner during your stay at Pine Veranda in Mukteshwar. Just send us a message on WhatsApp to place your order. Remember to order by 4 pm so we can prepare everything fresh for you. It is simple, and the best way to end your evening by our shared fireplace. WhatsApp us now to reserve your meal for tonight.",
+            "hashtags": [
+              "PineVeranda",
+              "Mukteshwar",
+              "HomeCooked",
+              "Dinner",
+              "WhatsAppBooking"
+            ],
+            "image_idea": "Phone showing a WhatsApp chat open with Pine Veranda.",
+            "scenes": [
+              {
+                "seconds": 4,
+                "shot": "Owner holding a phone showing WhatsApp.",
+                "voice": "Want a home-cooked dinner tonight?",
+                "on_screen": "Home-cooked dinner tonight?"
+              },
+              {
+                "seconds": 4,
+                "shot": "Close up of typing a message on the phone.",
+                "voice": "Just send us a WhatsApp message.",
+                "on_screen": "Message us on WhatsApp"
+              },
+              {
+                "seconds": 4,
+                "shot": "Owner looking up from the phone and smiling.",
+                "voice": "Please order by 4 pm.",
+                "on_screen": "Order by 4 pm"
+              },
+              {
+                "seconds": 4,
+                "shot": "View of the sitting room with the fireplace.",
+                "voice": "Then enjoy your meal.",
+                "on_screen": "Enjoy your meal"
+              }
+            ],
+            "slides": [],
+            "local_caption": "",
+            "key": "item-3"
+          }
+        ]
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "law-then-truth-then-style",
+        "smallest-change",
+        "resolve-conflicts",
+        "both-languages",
+        "keep-required-line",
+        "no-new-claims",
+        "recheck-numbers",
+        "keep-the-hook-short",
+        "repair-scenes-too",
+        "finish-the-set"
+      ],
+      "tokens": 1340,
+      "started_at": "2026-12-22T20:08:07.719Z",
+      "finished_at": "2026-12-22T20:08:09.444Z"
+    },
+    {
+      "id": "check",
+      "epoch": 0,
+      "step_key": "check",
+      "stage": "check",
+      "round": 0,
+      "agent_slug": null,
+      "status": "done",
+      "status_note": null,
+      "output": null,
+      "provider": null,
+      "model": null,
+      "skills_used": [],
+      "tokens": 0,
+      "started_at": "2026-12-22T20:08:09.445Z",
+      "finished_at": "2026-12-22T20:08:09.449Z"
+    },
+    {
+      "id": "publish:calendar-planner",
+      "epoch": 0,
+      "step_key": "publish:calendar-planner",
+      "stage": "publish",
+      "round": 0,
+      "agent_slug": "calendar-planner",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "Proposed dates and times for Pine Veranda dinner posts based on working days and audience habits. Times come from reasoning and not analytics.",
+        "times": [
+          {
+            "key": "item-1",
+            "date": "2027-01-04",
+            "time": "10:00",
+            "reason": "Explaining post at a calmer time of day before the first offer."
+          },
+          {
+            "key": "item-2",
+            "date": "2027-01-11",
+            "time": "14:00",
+            "reason": "Post asking for a call placed when the business is likely to answer."
+          },
+          {
+            "key": "item-3",
+            "date": "2027-01-18",
+            "time": "19:00",
+            "reason": "Evening reel for an audience that works in the day."
+          }
+        ]
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "inside-the-window",
+        "act-when-open",
+        "teach-in-quiet-hours",
+        "explain-before-offer",
+        "leave-room",
+        "reel-in-the-evening",
+        "deadline-buffer",
+        "say-it-is-a-guess",
+        "office-hours-for-linkedin",
+        "one-reason-each"
+      ],
+      "tokens": 810,
+      "started_at": "2026-12-22T20:08:09.449Z",
+      "finished_at": "2026-12-22T20:08:12.523Z"
+    }
+  ],
+  "items": [
+    {
+      "id": "item-1",
+      "item_key": "item-1",
+      "channel": "instagram",
+      "format": "post",
+      "purpose": "Remind guests to order dinner",
+      "suggested_date": "2027-01-04",
+      "body": {
+        "title": "Home-cooked dinner reminder",
+        "hook": "Settle in for a warm home-cooked dinner tonight.",
+        "caption": "You can still order your evening meal for just ₹350 a person. Simply send a message on WhatsApp by 4 pm to reserve your plates.",
+        "hashtags": [
+          "PineVeranda",
+          "Mukteshwar"
+        ],
+        "image_idea": "A steaming plate of home-cooked dinner on the dining table.",
+        "scenes": [],
+        "slides": [],
+        "local_caption": ""
+      },
+      "version": 1,
+      "issues": [],
+      "time": "10:00"
+    },
+    {
+      "id": "item-2",
+      "item_key": "item-2",
+      "channel": "instagram",
+      "format": "carousel",
+      "purpose": "Highlight dinner price and deadline",
+      "suggested_date": "2027-01-11",
+      "body": {
+        "title": "Dinner Price and Deadline",
+        "hook": "Want a home-cooked dinner tonight? Here is how to order.",
+        "caption": "Enjoy a warm meal during your stay by planning ahead.",
+        "hashtags": [
+          "PineVeranda",
+          "Mukteshwar",
+          "HomeCooked",
+          "Dinner"
+        ],
+        "image_idea": "A photo of the dining area prepared for the evening.",
+        "scenes": [],
+        "slides": [
+          "By the end of this, you will know how to order our home-cooked dinner.",
+          "Our home-cooked dinner is available for all guests during your stay.",
+          "Each dinner costs ₹350 a person.",
+          "You must place your order by 4 pm every day.",
+          "Send us a WhatsApp message to book your dinner now."
+        ],
+        "local_caption": ""
+      },
+      "version": 1,
+      "issues": [],
+      "time": "14:00"
+    },
+    {
+      "id": "item-3",
+      "item_key": "item-3",
+      "channel": "instagram",
+      "format": "reel_script",
+      "purpose": "Show how to order via WhatsApp",
+      "suggested_date": "2027-01-18",
+      "body": {
+        "title": "Order Dinner",
+        "hook": "Want a home-cooked dinner tonight?",
+        "caption": "Enjoy a warm, home-cooked dinner during your stay at Pine Veranda in Mukteshwar. Just send us a message on WhatsApp to place your order. Remember to order by 4 pm so we can prepare everything fresh for you. It is simple, and the best way to end your evening by our shared fireplace. WhatsApp us now to reserve your meal for tonight.",
+        "hashtags": [
+          "PineVeranda",
+          "Mukteshwar",
+          "HomeCooked",
+          "Dinner",
+          "WhatsAppBooking"
+        ],
+        "image_idea": "Phone showing a WhatsApp chat open with Pine Veranda.",
+        "scenes": [
+          {
+            "seconds": 4,
+            "shot": "Owner holding a phone showing WhatsApp.",
+            "voice": "Want a home-cooked dinner tonight?",
+            "on_screen": "Home-cooked dinner tonight?"
+          },
+          {
+            "seconds": 4,
+            "shot": "Close up of typing a message on the phone.",
+            "voice": "Just send us a WhatsApp message.",
+            "on_screen": "Message us on WhatsApp"
+          },
+          {
+            "seconds": 4,
+            "shot": "Owner looking up from the phone and smiling.",
+            "voice": "Please order by 4 pm.",
+            "on_screen": "Order by 4 pm"
+          },
+          {
+            "seconds": 4,
+            "shot": "View of the sitting room with the fireplace.",
+            "voice": "Then enjoy your meal.",
+            "on_screen": "Enjoy your meal"
+          }
+        ],
+        "slides": [],
+        "local_caption": ""
+      },
+      "version": 2,
+      "issues": [],
+      "time": "19:00"
+    }
+  ],
+  "mixed": [],
+  "score": {
+    "agents_that_worked": 13,
+    "calls": 13,
+    "tokens": 13058,
+    "seconds": 28,
+    "prompt_tokens_per_call": 922,
+    "questions_asked": 3,
+    "repeated_facts": 1,
+    "drafts": 3,
+    "drafts_that_pass": 3,
+    "drafts_off_goal": 0,
+    "problems_left": 0
+  }
+}

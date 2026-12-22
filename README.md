@@ -20,14 +20,15 @@ Built with Claude Code, starting on 22 December 2026. More screens are in [docs/
 
 **Campaigns**
 - Type a goal, or ask for three suggestions made from your facts and coming dates
-- Code picks the team from 44 agents with 10 skills each. This costs no AI call
-- Agents work in five stages: discover, strategy, create, refine, publish. You can pause, comment and change direction
+- Five agents work one after another: Researcher, Strategist, Writer, Editor, Scheduler. Each has 8 skills
+- Code picks the playbooks for the business, channels and formats. This costs no AI call
+- The Editor checks the drafts, the Writer corrects them once, and code makes the final check. You can pause, comment and change direction
 - The run stops to ask if a fact is missing. You can answer or skip
 - A draft fails the check if its public words do not mention what the goal is about
 - Code flags prices, percentages, deadlines and risky phrases that your facts do not support, whatever the AI says
 - Posts that ask for bookings are dated at least 14 days before the stay. If that is too late, you are told. The 14 days is our own rule of thumb
 - A decision log shows what was chosen, by whom, why, and with which AI model
-- Limits per run: 26 AI calls and 80,000 tokens for a quick run, 50 calls and 160,000 tokens for a full run
+- Limits per run: 14 AI calls and 60,000 tokens for three drafts, 16 calls and 80,000 tokens for four
 
 **Finished files**
 - Images from your real photos in five layouts and three sizes. Code only crops a photo and puts words, a shade or a colour over or beside it
@@ -43,21 +44,19 @@ Built with Claude Code, starting on 22 December 2026. More screens are in [docs/
 ## What does not work yet
 
 - Publishing to social media, sound in reels, and AI video. They are not built
-- Some of the 44 agents have not worked in a real run yet. The library page marks the ones that have
-- The agents file has no hospitality agents, so a hotel uses the local business guide
+- There is no hospitality playbook yet, so a hotel uses the general one
 - Making a reel needs a browser that can encode H.264. It was tested in Chrome only
 - Web research. Agents use what the owner gives, plus the model's general knowledge
 - Runs with the page closed. A run moves forward only while its live room is open, and continues when reopened
-- Quality scoring. There is no evidence yet that this beats one good prompt
-- Agents repeat parts of the plan and some questions
+- Scoring how good a post is to read. The benchmark counts only what code can check
 
 ## Tested so far
 
-On 22 December 2026, with a made-up homestay in desktop Chrome: sign-up form, confirmation link, onboarding, uploads, PDF reading, suggestions, a quick campaign, images, a carousel, a reel, and the calendar. All 27 pages were opened at computer and phone widths.
+The first version, with 44 agents, was built on 22 December 2026 and is kept at the tag `v1-44-agents`. It was tested that day with a made-up homestay in desktop Chrome: sign-up form, confirmation link, onboarding, uploads, PDF reading, suggestions, a quick campaign, images, a carousel, a reel, and the calendar. All 27 pages were opened at computer and phone widths.
 
-Two quick campaigns finished with real AI on the current version. Each used 13 calls and under 18,000 tokens, mostly on Gemini Lite because the main model's daily limit was used up. 13 of the 44 agents have worked with real AI.
+On 23 December 2026 the team was cut to 5 agents. [decision_cut.md](decision_cut.md) says how and why, [skills_cut.md](skills_cut.md) lists what happened to all 440 skills, and `bench/results` holds the real runs. The cut missed its own target: it used 36% fewer tokens, not 40%. The screens in docs/screenshots still show the first version.
 
-Not tested: a full run with real AI, any business other than hospitality with real AI, the delivery of confirmation and reset emails, Safari, Firefox, a real phone, and screen readers. A reel took from 7 to 62 seconds to make on the same computer, depending on how busy it was.
+Not tested: four drafts with real AI, a campaign through the screens with the new team, most kinds of business with real AI (a homestay and a clinic were tried with the new team, in the benchmark only), the delivery of confirmation and reset emails, Safari, Firefox, a real phone, and screen readers. A reel took from 7 to 62 seconds to make on the same computer, depending on how busy it was.
 
 ## Set up
 
@@ -85,26 +84,28 @@ Supabase's built-in email sends at most **2 emails an hour**, and only to people
 |---|---|
 | `npm test` | Data isolation on every table, upload rules, AI fallback, limits, resume, claims and goal rules, layouts, reels, draft changes, calendar, decision log, seed data |
 | `npm run test:live` | Data and file isolation on your real Supabase project |
-| `npm run check:skills` | Missing fields, duplicates and near-duplicates in agents and skills |
+| `npm run check:skills` | 5 agents, 40 skills, and nothing missing, repeated or unread in the team folder |
+| `npm run bench -- <label>` | Three real campaigns with one fixed model. Uses your free AI quota, not your database |
 | `npm run typecheck`, `npm run lint`, `npm run build` | Code health |
 
 ## How it fits together
 
 - `lib/llm.ts` is the only file that calls an AI provider
 - `lib/items.ts` holds the rules for changing a draft. `lib/decisions.ts` builds the decision log from saved steps, so the `decision_log` table stays empty
-- `lib/engine/plan.ts` decides the next step from saved steps. `advance.ts` runs one step
-- `lib/engine/select.ts` picks the agents for a company. `lib/engine/owner.ts` holds the questions and booking dates
+- `team/agents/` holds the 5 agents and their skills. `team/playbooks/` holds what they share. `lib/team.ts` reads both
+- `lib/engine/plan.ts` holds the fixed order of work. `advance.ts` runs one step. `lib/engine/owner.ts` holds the questions and booking dates
 - `lib/profile.ts` holds the onboarding questions and turns answers into facts
 - `lib/design.ts` lays out images and reel frames as plain data. `lib/paint.ts` draws them. `lib/make-video.ts` makes the MP4
 - `lib/engine/goal.ts` checks that drafts serve the goal
-- `agents-and-skills-44/` holds the agents and skills. `seed/` holds the industry rules
+- `seed/` holds the industry rules and blocked phrases
+- `bench/` runs the same goals with one model, for this team or for one prompt. `bench/run-44.ts.txt` is the version that ran the old team
 - `supabase/migrations/` holds the tables and access rules
 
 ## Privacy and limits
 
 - Supabase's free plan gives 1 GB of file storage and 500 MB of database, and pauses a project after a week without use. Sabhya allows 300 files and 200 MB for each business
 - On Gemini's free tier, Google may use prompts to improve its products. The screens where you upload a PDF say so. Do not enter guest or patient details
-- On 22 December 2026 the free tier allowed 20 requests a day and 5 a minute on `gemini-3.8-flash`. A quick run uses about 14 calls and a full run about 25, so most work falls to Gemini Lite and Groq after one run
+- On 22 December 2026 the free tier allowed 20 requests a day and 5 a minute on `gemini-3.8-flash`. A run uses 5 or 6 calls, and more if a reply is rejected
 - All users share the same free AI quota. Limit who can sign up before putting this online
 - Groq's published limit for this model is about 8,000 tokens a minute, so backup steps may wait
 - The claims check helps the owner. It is not legal advice

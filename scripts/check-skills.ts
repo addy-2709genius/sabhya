@@ -1,10 +1,9 @@
-import { checkAgents, readAgents, readMarkdown } from "../lib/agent-file";
+import { allPlaybooks, checkTeam, readTeam } from "../lib/team";
 
-const agents = readAgents();
-const problems = checkAgents(agents, readMarkdown());
+const problems = checkTeam();
 if (problems.length) {
   console.error(problems.map((p) => `- ${p}`).join("\n"));
   console.error(`\n${problems.length} problem(s) found.`);
   process.exit(1);
 }
-console.log(`OK: ${agents.length} agents and ${agents.flatMap((a) => a.skills).length} skills. No duplicates, and agents.json matches the .md files.`);
+console.log(`OK: ${readTeam().length} agents, ${readTeam().flatMap((a) => a.skills).length} skills and ${allPlaybooks().length} playbooks.`);

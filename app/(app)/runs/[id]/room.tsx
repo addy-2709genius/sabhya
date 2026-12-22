@@ -4,10 +4,9 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { formatDate } from "@/lib/dates";
 import { agentName } from "@/lib/engine/names";
-import { REDO_CALLS } from "@/lib/engine/select";
 import type { Coordination } from "@/lib/engine/types";
 import type { Message, Snapshot } from "@/lib/runs";
-import { currentSteps } from "@/lib/engine/plan";
+import { currentSteps, REDO_CALLS } from "@/lib/engine/plan";
 import { browserClient } from "@/lib/supabase/browser";
 import { Sabha, type SeatState } from "@/components/sabha";
 import { Drafts } from "./drafts";
@@ -39,7 +38,7 @@ function teamState(s: Snapshot) {
     return { state: st, note: last && last.status !== "done" ? last.status_note : null, usedAi: last?.status === "done" ? usedAi(last) : null };
   };
   return [
-    { key: "coordinator", name: "Sabhya", reason: "Chooses the agents by their rules and makes the final check.", ...state(null) },
+    { key: "coordinator", name: "Sabhya", reason: "Chooses the playbooks and makes the final check.", ...state(null) },
     ...picks.map((p) => ({ key: p.agent, name: agentName(p.agent, agents), reason: p.reason, ...state(p.agent) })),
   ];
 }
@@ -221,7 +220,7 @@ function Conversation({ data }: { data: Snapshot }) {
   const who = (m: Message) =>
     m.author === "owner" ? (m.kind === "redirect" ? "You changed the direction" : m.kind === "note" ? "You answered" : "You") : agentName(m.author === "system" ? null : m.agent_slug, data.agents);
   if (!data.messages.length)
-    return <p className="mt-3 text-muted">{data.run.status === "running" ? "Sabhya is choosing the agents for your goal." : "Nothing has been said yet."}</p>;
+    return <p className="mt-3 text-muted">{data.run.status === "running" ? "Sabhya is choosing the playbooks for your goal." : "Nothing has been said yet."}</p>;
   return (
     <ol className="mt-4 space-y-5" aria-live="polite">
       {data.messages.map((m) => {
@@ -242,7 +241,7 @@ function Controls({ data, refresh }: { data: Snapshot; refresh: () => Promise<vo
   const [text, setText] = useState("");
   const [state, setState] = useState<{ error?: string; notice?: string }>({});
   const [busy, setBusy] = useState(false);
-  const canRedirect = data.run.call_limit - data.run.calls_used >= REDO_CALLS[data.run.mode];
+  const canRedirect = data.run.call_limit - data.run.calls_used >= REDO_CALLS;
   const submit = async (action: "comment" | "redirect") => {
     setBusy(true);
     const error = await send(data.run.id, { action, text });
@@ -260,7 +259,7 @@ function Controls({ data, refresh }: { data: Snapshot; refresh: () => Promise<vo
         <button type="button" className="btn" disabled={busy || !text.trim() || !canRedirect} onClick={() => submit("redirect")}>Change direction</button>
       </div>
       <p className="mt-2 text-[0.9375rem] text-muted">
-        {canRedirect ? `A comment guides the next steps. Changing direction redoes the plan and drafts, and can use ${REDO_CALLS[data.run.mode]} more AI calls.` : "There are too few AI calls left to change direction. You can still comment."}
+        {canRedirect ? `A comment guides the next steps. Changing direction redoes the plan and drafts, and can use ${REDO_CALLS} more AI calls.` : "There are too few AI calls left to change direction. You can still comment."}
       </p>
       {state.error && <p role="alert" className="mt-2 text-alert">{state.error}</p>}
       {state.notice && <p role="status" className="mt-2">{state.notice}</p>}

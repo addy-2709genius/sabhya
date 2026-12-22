@@ -1,0 +1,133 @@
+{
+  "label": "one-run2",
+  "brief": "valentine",
+  "goal": "Get couples to book a Valentine's weekend stay",
+  "model": "gemini-3.5-flash-lite",
+  "ran_at": "2026-12-22T20:38:41.357Z",
+  "status": "completed",
+  "seconds": 8,
+  "pauses": [],
+  "calls": 1,
+  "tokens": 2097,
+  "prompts": [
+    1430
+  ],
+  "questions": [],
+  "steps": [],
+  "items": [
+    {
+      "item_key": "item-1",
+      "format": "post",
+      "suggested_date": "2027-01-16",
+      "time": "10:00",
+      "body": {
+        "title": "Valentine Post",
+        "hook": "Book a Valentine stay at Pine Veranda.",
+        "caption": "Celebrate Valentine's Day in Mukteshwar, Uttarakhand. We have three rooms, each with its own bathroom. The Garden Room is ₹3,200 a night for two people with breakfast. The Attic Room is ₹4,100 a night for two people with breakfast. Breakfast is home-cooked and served from 8 to 10 in the morning. Dinner is ₹350 a person when ordered by 4 pm. WhatsApp us to book.",
+        "hashtags": [
+          "PineVeranda",
+          "Mukteshwar"
+        ],
+        "image_idea": "Photo of the sitting room with the shared fireplace.",
+        "scenes": [],
+        "slides": [],
+        "local_caption": "",
+        "format": "post",
+        "date": "2027-01-16",
+        "time": "10:00"
+      },
+      "issues": []
+    },
+    {
+      "item_key": "item-2",
+      "format": "carousel",
+      "suggested_date": "2027-01-20",
+      "time": "11:00",
+      "body": {
+        "title": "Valentine Carousel",
+        "hook": "Plan your Valentine weekend with us.",
+        "caption": "This guide shows you what to expect when you book your Valentine stay at Pine Veranda in Mukteshwar, Uttarakhand. WhatsApp us to check availability.",
+        "hashtags": [
+          "PineVeranda",
+          "Mukteshwar"
+        ],
+        "image_idea": "Cover slide showing the exterior of Pine Veranda.",
+        "scenes": [],
+        "slides": [
+          "At the end of this guide, you will know how to plan your Valentine stay.",
+          "Choose between the Garden Room at ₹3,200 a night or the Attic Room at ₹4,100 a night for two people with breakfast included.",
+          "Home-cooked breakfast is served from 8 to 10 in the morning.",
+          "Order dinner by 4 pm for ₹350 a person.",
+          "WhatsApp us to book your Valentine stay."
+        ],
+        "local_caption": "",
+        "format": "carousel",
+        "date": "2027-01-20",
+        "time": "11:00"
+      },
+      "issues": []
+    },
+    {
+      "item_key": "item-3",
+      "format": "reel_script",
+      "suggested_date": "2027-01-25",
+      "time": "12:00",
+      "body": {
+        "title": "Valentine Reel",
+        "hook": "A cozy Valentine stay awaits you.",
+        "caption": "Enjoy a quiet Valentine weekend at Pine Veranda in Mukteshwar, Uttarakhand. Each of our three rooms has its own bathroom. The Garden Room is ₹3,200 a night and the Attic Room is ₹4,100 a night for two people, with home-cooked breakfast included from 8 to 10 in the morning. WhatsApp us to book your Valentine break.",
+        "hashtags": [
+          "PineVeranda",
+          "Mukteshwar"
+        ],
+        "image_idea": "Shot near the doorway.",
+        "scenes": [
+          {
+            "seconds": 5,
+            "shot": "Close shot near the doorway.",
+            "voice": "Plan your Valentine stay.",
+            "on_screen": "Valentine Stay"
+          },
+          {
+            "seconds": 5,
+            "shot": "Wide shot of the sitting room.",
+            "voice": "Share time by the fireplace.",
+            "on_screen": "Shared Fireplace"
+          },
+          {
+            "seconds": 5,
+            "shot": "Close shot of a breakfast table.",
+            "voice": "Enjoy breakfast from 8 to 10.",
+            "on_screen": "Breakfast Included"
+          },
+          {
+            "seconds": 5,
+            "shot": "Wide shot near the doorway.",
+            "voice": "WhatsApp us to book.",
+            "on_screen": "WhatsApp Only"
+          }
+        ],
+        "slides": [],
+        "local_caption": "",
+        "format": "reel_script",
+        "date": "2027-01-25",
+        "time": "12:00"
+      },
+      "issues": []
+    }
+  ],
+  "mixed": [],
+  "score": {
+    "agents_that_worked": 0,
+    "calls": 1,
+    "tokens": 2097,
+    "seconds": 8,
+    "prompt_tokens_per_call": 1430,
+    "questions_asked": 0,
+    "repeated_facts": 0,
+    "drafts": 3,
+    "drafts_that_pass": 3,
+    "drafts_off_goal": 0,
+    "problems_left": 0
+  }
+}

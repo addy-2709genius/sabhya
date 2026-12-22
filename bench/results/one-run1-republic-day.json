@@ -1,0 +1,132 @@
+{
+  "label": "one-run1",
+  "brief": "republic-day",
+  "goal": "Fill our rooms for the Republic Day weekend",
+  "model": "gemini-3.5-flash-lite",
+  "ran_at": "2026-12-22T20:22:25.166Z",
+  "status": "completed",
+  "seconds": 3,
+  "pauses": [],
+  "calls": 1,
+  "tokens": 2017,
+  "prompts": [
+    1427
+  ],
+  "questions": [],
+  "steps": [],
+  "items": [
+    {
+      "item_key": "item-1",
+      "format": "post",
+      "suggested_date": "2026-12-28",
+      "time": "09:00",
+      "body": {
+        "title": "Republic Day Post",
+        "hook": "Plan your Republic Day stay at Pine Veranda in Mukteshwar.",
+        "caption": "We have three rooms, each with its own bathroom. The Garden Room costs ₹3,200 a night for two people, breakfast included. The Attic Room costs ₹4,100 a night for two people, breakfast included. WhatsApp us to book your room.",
+        "hashtags": [
+          "Mukteshwar",
+          "PineVeranda"
+        ],
+        "image_idea": "Photo of the exterior of Pine Veranda",
+        "scenes": [],
+        "slides": [],
+        "local_caption": "",
+        "format": "post",
+        "date": "2026-12-28",
+        "time": "09:00"
+      },
+      "issues": []
+    },
+    {
+      "item_key": "item-2",
+      "format": "carousel",
+      "suggested_date": "2027-01-05",
+      "time": "10:00",
+      "body": {
+        "title": "Republic Day Carousel",
+        "hook": "Know what to expect for your Republic Day stay.",
+        "caption": "Here are the details for your stay over the Republic Day weekend. WhatsApp us to book.",
+        "hashtags": [
+          "Mukteshwar",
+          "PineVeranda"
+        ],
+        "image_idea": "Cover photo of the sitting room",
+        "scenes": [],
+        "slides": [
+          "Slide 1: What you will know at the end of these slides is our rooms and prices for Republic Day.",
+          "Slide 2: The Garden Room costs ₹3,200 a night for two people, breakfast included.",
+          "Slide 3: The Attic Room costs ₹4,100 a night for two people, breakfast included.",
+          "Slide 4: WhatsApp us to book your room for Republic Day."
+        ],
+        "local_caption": "",
+        "format": "carousel",
+        "date": "2027-01-05",
+        "time": "10:00"
+      },
+      "issues": []
+    },
+    {
+      "item_key": "item-3",
+      "format": "reel_script",
+      "suggested_date": "2027-01-12",
+      "time": "11:00",
+      "body": {
+        "title": "Republic Day Reel",
+        "hook": "A quiet Republic Day stay awaits you.",
+        "caption": "Enjoy a peaceful weekend in Mukteshwar this Republic Day. We offer three rooms with their own bathrooms. Breakfast is home-cooked and served from 8 to 10 in the morning. Parking for three cars is free. WhatsApp only to book your room.",
+        "hashtags": [
+          "Mukteshwar",
+          "PineVeranda"
+        ],
+        "image_idea": "Shot near a window showing the indoor space",
+        "scenes": [
+          {
+            "seconds": 5,
+            "shot": "Close shot near a window",
+            "voice": "Welcome to Pine Veranda for Republic Day.",
+            "on_screen": "Republic Day at Pine Veranda"
+          },
+          {
+            "seconds": 5,
+            "shot": "Wide shot of the room",
+            "voice": "Three rooms with private bathrooms.",
+            "on_screen": "Private bathrooms"
+          },
+          {
+            "seconds": 5,
+            "shot": "Close shot of breakfast table",
+            "voice": "Home-cooked breakfast included.",
+            "on_screen": "Breakfast included"
+          },
+          {
+            "seconds": 5,
+            "shot": "Wide shot of the doorway",
+            "voice": "WhatsApp us to book.",
+            "on_screen": "WhatsApp to book"
+          }
+        ],
+        "slides": [],
+        "local_caption": "",
+        "format": "reel_script",
+        "date": "2027-01-12",
+        "time": "11:00"
+      },
+      "issues": []
+    }
+  ],
+  "mixed": [],
+  "score": {
+    "agents_that_worked": 0,
+    "calls": 1,
+    "tokens": 2017,
+    "seconds": 3,
+    "prompt_tokens_per_call": 1427,
+    "questions_asked": 0,
+    "repeated_facts": 0,
+    "drafts": 3,
+    "drafts_that_pass": 3,
+    "drafts_off_goal": 0,
+    "problems_left": 0
+  }
+}

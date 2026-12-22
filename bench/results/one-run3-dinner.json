@@ -1,0 +1,134 @@
+{
+  "label": "one-run3",
+  "brief": "dinner",
+  "goal": "Get more of our guests to order the home-cooked dinner",
+  "model": "gemini-3.5-flash-lite",
+  "ran_at": "2026-12-22T20:50:49.589Z",
+  "status": "completed",
+  "seconds": 37,
+  "pauses": [
+    "gemini-3.5-flash-lite is too busy to answer. LLM_FIXED_MODEL is set, so no other AI was tried. Your work is saved. Wait a few minutes, then resume to try this step again."
+  ],
+  "calls": 1,
+  "tokens": 1950,
+  "prompts": [
+    1363
+  ],
+  "questions": [],
+  "steps": [],
+  "items": [
+    {
+      "item_key": "item-1",
+      "format": "post",
+      "suggested_date": "2027-01-05",
+      "time": "10:00",
+      "body": {
+        "title": "Dinner Post",
+        "hook": "Order our home-cooked dinner by 4 pm.",
+        "caption": "Pine Veranda in Mukteshwar, Uttarakhand offers a home-cooked dinner for ₹350 a person. This picture cannot show the warm smell of the food waiting for you in the evening. Keep this in mind: dinner must be ordered by 4 pm. WhatsApp us to book your stay.",
+        "hashtags": [
+          "#Mukteshwar",
+          "#PineVeranda"
+        ],
+        "image_idea": "A close shot of the dining area",
+        "scenes": [],
+        "slides": [],
+        "local_caption": "",
+        "format": "post",
+        "date": "2027-01-05",
+        "time": "10:00"
+      },
+      "issues": []
+    },
+    {
+      "item_key": "item-2",
+      "format": "carousel",
+      "suggested_date": "2027-01-12",
+      "time": "11:00",
+      "body": {
+        "title": "Dinner Carousel",
+        "hook": "Learn how to order dinner for your stay.",
+        "caption": "Enjoy a home-cooked meal during your stay at Pine Veranda in Mukteshwar, Uttarakhand. WhatsApp us to arrange your evening meal.",
+        "hashtags": [
+          "#Mukteshwar",
+          "#PineVeranda"
+        ],
+        "image_idea": "Cover photo of the sitting room",
+        "scenes": [],
+        "slides": [
+          "How to order your home-cooked dinner at Pine Veranda.",
+          "Step one: decide if you want the home-cooked dinner.",
+          "Step two: remember that dinner is ₹350 a person.",
+          "Step three: place your order by 4 pm on WhatsApp."
+        ],
+        "local_caption": "",
+        "format": "carousel",
+        "date": "2027-01-12",
+        "time": "11:00"
+      },
+      "issues": []
+    },
+    {
+      "item_key": "item-3",
+      "format": "reel_script",
+      "suggested_date": "2027-01-19",
+      "time": "12:00",
+      "body": {
+        "title": "Dinner Reel",
+        "hook": "Thinking about dinner at Pine Veranda?",
+        "caption": "At Pine Veranda in Mukteshwar, Uttarakhand, we serve a home-cooked dinner for ₹350 a person. This video cannot show how good the food tastes after a long day. Remember that dinner must be ordered by 4 pm. WhatsApp us to book.",
+        "hashtags": [
+          "#Mukteshwar",
+          "#PineVeranda"
+        ],
+        "image_idea": "A shot near the doorway of the sitting room",
+        "scenes": [
+          {
+            "seconds": 4,
+            "shot": "Close shot of the fireplace",
+            "voice": "Evening comes to Pine Veranda.",
+            "on_screen": "Evening at Pine Veranda"
+          },
+          {
+            "seconds": 4,
+            "shot": "Wide shot of the dining table",
+            "voice": "Time to think about dinner.",
+            "on_screen": "Time for dinner"
+          },
+          {
+            "seconds": 4,
+            "shot": "Close shot of a menu note",
+            "voice": "Dinner is ₹350 a person.",
+            "on_screen": "₹350 a person"
+          },
+          {
+            "seconds": 4,
+            "shot": "Wide shot near the window",
+            "voice": "Order by 4 pm on WhatsApp.",
+            "on_screen": "Order by 4 pm"
+          }
+        ],
+        "slides": [],
+        "local_caption": "",
+        "format": "reel_script",
+        "date": "2027-01-19",
+        "time": "12:00"
+      },
+      "issues": []
+    }
+  ],
+  "mixed": [],
+  "score": {
+    "agents_that_worked": 0,
+    "calls": 1,
+    "tokens": 1950,
+    "seconds": 37,
+    "prompt_tokens_per_call": 1363,
+    "questions_asked": 0,
+    "repeated_facts": 0,
+    "drafts": 3,
+    "drafts_that_pass": 3,
+    "drafts_off_goal": 0,
+    "problems_left": 0
+  }
+}

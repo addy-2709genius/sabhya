@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { checkAgents, readAgents, readMarkdown, STAGES } from "../lib/agent-file";
+import { checkTeam, readTeam } from "../lib/team";
 import { industries } from "../seed/industries";
 
 async function main() {
@@ -7,21 +7,20 @@ async function main() {
   const key = process.env.SUPABASE_SECRET_KEY;
   if (!url || !key) throw new Error("Fill in NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY in .env.local first.");
 
-  const file = readAgents();
-  const problems = checkAgents(file, readMarkdown());
-  if (problems.length) throw new Error(`agents-and-skills-44 has problems:\n${problems.join("\n")}`);
+  const team = readTeam();
+  const problems = checkTeam();
+  if (problems.length) throw new Error(`The team folder has problems:\n${problems.join("\n")}`);
 
   const db = createClient(url, key, { auth: { persistSession: false } });
   const run = async (what: string, q: PromiseLike<{ error: { message: string } | null }>) => {
     const { error } = await q;
     if (error) throw new Error(`${what}: ${error.message}`);
   };
-  // Agents run stage by stage. Inside a stage they keep the file's order, with industry guides after the
-  // general ones and industry reviewers before them.
-  const order = (a: (typeof file)[number], i: number) => STAGES.indexOf(a.stage as never) * 100 + i;
-  const agents = file.map((a, i) => ({ slug: a.id, name: a.name, role: a.job, stage: a.stage, runs_when: a.when, core: a.core, sort: order(a, i) }));
-  const skills = file.flatMap((a) => a.skills.map((s, i) => ({ slug: s.name, how: s.how, sort: i })));
-  const links = file.flatMap((a) => a.skills.map((s) => ({ agent_slug: a.id, skill_slug: s.name })));
+  // The database copy is for the library page. The engine reads the files. Every agent works in every campaign,
+  // so the two columns that chose between the old 44 hold the same value for all.
+  const agents = team.map((a) => ({ slug: a.slug, name: a.name, role: a.role, stage: a.stage, runs_when: "always", core: true, sort: a.sort }));
+  const skills = team.flatMap((a) => a.skills.map((s, i) => ({ slug: s.slug, how: s.how, sort: i })));
+  const links = team.flatMap((a) => a.skills.map((s) => ({ agent_slug: a.slug, skill_slug: s.slug })));
 
   await run("industries", db.from("industries").upsert(industries));
   await run("agents", db.from("agents").upsert(agents));
@@ -29,6 +28,7 @@ async function main() {
   await run("agent_skills", db.from("agent_skills").upsert(links));
   const list = (x: string[]) => `(${x.map((s) => `"${s}"`).join(",")})`;
   await run("old agents", db.from("agents").delete().not("slug", "in", list(agents.map((a) => a.slug))));
+  await run("old skills", db.from("skills").delete().not("slug", "in", list(skills.map((s) => s.slug))));
 
   const count = async (table: string) => {
     const { count: n, error } = await db.from(table).select("*", { count: "exact", head: true });
@@ -37,7 +37,7 @@ async function main() {
   };
   const [a, s, l] = await Promise.all([count("agents"), count("skills"), count("agent_skills")]);
   console.log(`In the database now: ${a} agents, ${s} skills, ${l} links between them.`);
-  if (a !== 44 || s !== 440 || l !== 440) throw new Error("Expected 44 agents, 440 skills and 440 links.");
+  if (a !== 5 || s !== 40 || l !== 40) throw new Error("Expected 5 agents, 40 skills and 40 links.");
 }
 
 main().catch((e) => {

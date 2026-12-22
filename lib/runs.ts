@@ -15,12 +15,12 @@ export type AgentInfo = Pick<Agent, "slug" | "name" | "role" | "stage" | "sort">
 export type Snapshot = { run: Run; steps: Step[]; messages: Message[]; items: ContentItem[]; agents: AgentInfo[]; questions: Question[]; timing: string | null };
 
 /** What the owner must answer or skip before the plan starts. Empty unless the run is waiting for that. */
-export function openQuestions(run: Run, steps: Step[], messages: Pick<Message, "author" | "kind" | "body">[], agents: AgentInfo[]) {
+export function openQuestions(run: Run, steps: Step[], messages: Pick<Message, "author" | "kind" | "body">[]) {
   const now = currentSteps(run, steps);
   const research = researchFrom(now);
   const team = (now.find((s) => s.stage === "coordinate" && s.status === "done")?.output as Coordination | undefined)?.picks.length;
   // The plan is next only when nothing else is left to find out first.
-  const waiting = run.status === "paused" && Boolean(team) && nextStep(run, steps, agents)?.stage === "strategy" && !now.some((s) => s.stage === "strategy" && s.status === "done");
+  const waiting = run.status === "paused" && Boolean(team) && nextStep(run, steps)?.stage === "strategy" && !now.some((s) => s.stage === "strategy" && s.status === "done");
   const notes = messages.filter((m) => m.author === "owner" && m.kind === "note").map((m) => m.body);
   return { questions: waiting ? questionsFor(run, research, notes, today()) : [], timing: timingNote(bookingTiming(run, research, notes, today())) };
 }
@@ -61,6 +61,6 @@ export async function loadSnapshot(id: string): Promise<Snapshot | null> {
       .filter((i) => i.epoch === run.data.epoch)
       .map(({ calendar_events: e, ...i }) => ({ ...i, scheduled_for: (Array.isArray(e) ? e[0] : e)?.scheduled_for ?? null })),
     agents: agents.data!,
-    ...openQuestions(run.data, steps.data!, messages.data!, agents.data!),
+    ...openQuestions(run.data, steps.data!, messages.data!),
   };
 }

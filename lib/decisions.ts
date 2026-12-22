@@ -1,7 +1,7 @@
 import { agentName } from "./engine/names";
 import type { Coordination, Refinement, Step, Strategy, Times } from "./engine/types";
 
-// Shapes saved by runs made before the 44 agents.
+// Shapes saved by the first version.
 type OldCritique = { reviews: { key: string; verdict: string; weakest_line: string; fix: string }[] };
 type OldCompliance = { checks: { key: string; verdict: string; issues: { problem: string }[] }[] };
 
@@ -27,7 +27,9 @@ export function decisions({ steps, agents, redirects, approvals }: Source): Deci
     const ai = s.model ? `${s.model}${s.status_note ? `, because: ${s.status_note}` : ""}` : null;
     const add = (key: string | number, what: string, why: string, who = name(s.agent_slug)) => out.push({ id: `${s.id}-${key}`, at, who, what, why: clean(why) || "No reason was given.", ai: who === RULE ? null : ai });
 
-    if (s.stage === "coordinate")
+    if (s.stage === "coordinate" && (s.output as Coordination).playbooks)
+      add("playbooks", `Opened the playbooks: ${(s.output as Coordination).playbooks!.map((x) => x.replace("industry/", "").replace("-", " ")).join(", ")}`, "They match your business, channels and formats.", RULE);
+    else if (s.stage === "coordinate")
       for (const p of (s.output as Coordination).picks) add(p.agent, `Chose the ${name(p.agent)}`, p.reason, p.added_by === "coordinator" ? "Coordinator" : RULE);
     if (s.stage === "strategy" && "items" in (s.output as object)) {
       const plan = s.output as Strategy;

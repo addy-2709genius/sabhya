@@ -1,21 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
-import file from "@/agents-and-skills-44/agents.json";
 import { SabhaIntro } from "@/components/sabha-intro";
-import { STAGES } from "@/lib/agent-file";
 import { supabaseReady } from "@/lib/env";
-import { EXAMPLES, GITHUB, INDUSTRIES, QUESTIONS, STAGE_WORDS, STEPS } from "@/lib/landing";
+import { EXAMPLES, GITHUB, INDUSTRIES, QUESTIONS, STEPS } from "@/lib/landing";
 import { getUserId } from "@/lib/supabase/server";
+import { readTeam } from "@/lib/team";
 
 export const dynamic = "force-dynamic";
-
-type FileAgent = { id: string; name: string; job: string; stage: keyof typeof STAGE_WORDS };
-const agents = (Array.isArray(file) ? file : (file as { agents: unknown }).agents) as FileAgent[];
-const inOrder = STAGES.flatMap((s) => agents.filter((a) => a.stage === s));
 
 export default async function Landing() {
   const signedIn = supabaseReady() && Boolean(await getUserId());
   const start = signedIn ? "/home" : "/login?mode=signup";
+  const agents = readTeam();
   const wide = "mx-auto max-w-6xl px-4 sm:px-6";
   return (
     <>
@@ -34,7 +30,7 @@ export default async function Landing() {
           <h1 className="mx-auto max-w-4xl text-[clamp(2.375rem,1.4rem+4vw,4.25rem)] leading-[1.06]">A council of agents plans your marketing. You decide what goes out.</h1>
           <p className="mx-auto mt-6 max-w-xl text-lg text-muted">Sabhya turns your own facts and photos into posts, carousels and short reels for a small business, and shows you every step.</p>
           <Link href={start} className="btn btn-main mt-8 min-h-12 px-7 text-lg">Create your Sabha</Link>
-          <SabhaIntro className="mx-auto mt-12 max-w-4xl" people={inOrder.map(({ name, job }) => ({ name, job }))} />
+          <SabhaIntro className="mx-auto mt-12 max-w-4xl" people={agents.map(({ name, role }) => ({ name, job: role }))} />
         </section>
 
         <section aria-labelledby="how" className="mt-20 border-y border-line bg-surface py-16 sm:py-24">
@@ -64,25 +60,16 @@ export default async function Landing() {
         <section aria-labelledby="agents" className="border-y border-line bg-surface py-16 sm:py-24">
           <div className={wide}>
             <h2 id="agents" className="scroll-mt-8 text-4xl">Meet the agents</h2>
-            <p className="mt-4 max-w-2xl text-lg text-muted">There are {agents.length}, each with ten skills. A quick campaign calls about a dozen of them, chosen for your industry and the posts you want.</p>
-            <div className="mt-10 divide-y divide-line border-y border-line">
-              {STAGES.map((s) => {
-                const [name, text] = STAGE_WORDS[s as keyof typeof STAGE_WORDS];
-                const team = agents.filter((a) => a.stage === s);
-                return (
-                  <details key={s} open={s === "discover"} className="group">
-                    <summary className="flex min-h-16 list-none flex-wrap items-baseline gap-x-6 gap-y-1 py-5 [&::-webkit-details-marker]:hidden">
-                      <span className="w-28 font-heading text-2xl">{name}</span>
-                      <span className="min-w-0 flex-1 text-muted max-sm:basis-full">{text}</span>
-                      <span className="small link">{team.length} agents<span className="sr-only">, show or hide</span></span>
-                    </summary>
-                    <ul className="grid gap-x-10 gap-y-5 pb-8 sm:grid-cols-2 lg:grid-cols-3">
-                      {team.map((a) => <li key={a.id}><h3>{a.name}</h3><p className="small text-muted">{a.job}</p></li>)}
-                    </ul>
-                  </details>
-                );
-              })}
-            </div>
+            <p className="mt-4 max-w-2xl text-lg text-muted">There are {agents.length}, and each has one job. The playbooks they read change with your industry and the posts you want.</p>
+            <ol className="mt-10 divide-y divide-line border-y border-line">
+              {agents.map((a) => (
+                <li key={a.slug} className="grid gap-x-8 gap-y-1 py-6 md:grid-cols-[10rem_minmax(0,1fr)_minmax(0,1fr)]">
+                  <h3 className="font-heading text-2xl font-normal">{a.name}</h3>
+                  <p>{a.role}</p>
+                  <p className="text-muted">Never allowed to {a.never}.</p>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
 
@@ -104,7 +91,7 @@ export default async function Landing() {
           <div className={`${wide} lg:grid lg:grid-cols-[1fr_2fr] lg:gap-16`}>
             <div>
               <h2 id="industries" className="text-4xl">Made for small businesses</h2>
-              <p className="mt-4 text-muted">Sabhya asks different questions, and calls different guides, for each kind of business.</p>
+              <p className="mt-4 text-muted">Sabhya asks different questions, and opens a different playbook, for each kind of business.</p>
             </div>
             <dl className="mt-10 grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:mt-0">
               {INDUSTRIES.map(([name, text]) => <div key={name} className="border-t border-line pt-3"><dt className="font-semibold">{name}</dt><dd className="small text-muted">{text}</dd></div>)}

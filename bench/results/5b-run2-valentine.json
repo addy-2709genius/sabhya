@@ -1,0 +1,630 @@
+{
+  "label": "5b-run2",
+  "brief": "valentine",
+  "goal": "Get couples to book a Valentine's weekend stay",
+  "model": "gemini-3.5-flash-lite",
+  "ran_at": "2026-12-22T20:58:32.100Z",
+  "status": "completed",
+  "stopped_because": null,
+  "seconds": 55,
+  "pauses": [
+    "gemini-3.5-flash-lite is too busy to answer. LLM_FIXED_MODEL is set, so no other AI was tried. Your work is saved. Wait a few minutes, then resume to try this step again."
+  ],
+  "calls": 6,
+  "tokens": 10443,
+  "prompts": [
+    980,
+    1214,
+    1214,
+    1703,
+    1936,
+    2011,
+    1024
+  ],
+  "questions": [
+    "Which specific dates comprise the Valentine's weekend stay for 2027?"
+  ],
+  "steps": [
+    {
+      "id": "coordinate",
+      "epoch": 0,
+      "step_key": "coordinate",
+      "stage": "coordinate",
+      "round": 0,
+      "agent_slug": null,
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "picks": [
+          {
+            "agent": "researcher",
+            "reason": "Finds out what is true about the business and who will read the posts, so nothing has to be invented later.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "strategist",
+            "reason": "Turns the findings into one clear plan, where every post has its own job and serves the owner's goal.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "writer",
+            "reason": "Writes every post in the plan, ready to publish, and makes one correction if the Editor or the code finds a problem.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "editor",
+            "reason": "Reads every draft as a doubtful customer would, and stops anything false, unsafe or unclear from going out.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "scheduler",
+            "reason": "Tells the owner when to post, how to answer the likely questions, and what to watch afterwards.",
+            "added_by": "rule"
+          }
+        ],
+        "playbooks": [
+          "company",
+          "workflow",
+          "industry/local",
+          "instagram",
+          "carousel",
+          "reel"
+        ]
+      },
+      "provider": null,
+      "model": null,
+      "skills_used": [],
+      "tokens": 0,
+      "started_at": "2026-12-22T20:58:32.100Z",
+      "finished_at": "2026-12-22T20:58:32.100Z"
+    },
+    {
+      "id": "discover:researcher",
+      "epoch": 0,
+      "step_key": "discover:researcher",
+      "stage": "discover",
+      "round": 0,
+      "agent_slug": "researcher",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "Pine Veranda in Mukteshwar, Uttarakhand offers three rooms with breakfast, a shared fireplace, and WhatsApp booking for couples seeking a Valentine's weekend stay.",
+        "points": [
+          "Pine Veranda is located in Mukteshwar, Uttarakhand and has three rooms, each with its own bathroom.",
+          "The Garden Room costs ₹3,200 a night for two people, breakfast included, and the Attic Room costs ₹4,100 a night for two people, breakfast included.",
+          "Breakfast is home-cooked and served from 8 to 10 in the morning, and dinner costs ₹350 a person if ordered by 4 pm.",
+          "There is a shared fireplace in the sitting room and free parking for three cars.",
+          "Half the price is paid to book and is returned if the guest cancels 7 days before the stay.",
+          "Bookings and enquiries are handled via WhatsApp only."
+        ],
+        "questions": [
+          "Which specific dates comprise the Valentine's weekend stay for 2027?"
+        ],
+        "booking": {
+          "wants_bookings": true,
+          "stay_from": "2027-02-12"
+        }
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "one-sentence-brief",
+        "strongest-facts",
+        "exact-with-conditions",
+        "detect-conflicts",
+        "moment-of-need",
+        "match-fact-to-doubt",
+        "real-timing",
+        "gaps-as-questions"
+      ],
+      "tokens": 1199,
+      "started_at": "2026-12-22T20:58:32.100Z",
+      "finished_at": "2026-12-22T20:58:34.917Z"
+    },
+    {
+      "id": "strategy:strategist",
+      "epoch": 0,
+      "step_key": "strategy:strategist",
+      "stage": "strategy",
+      "round": 0,
+      "agent_slug": "strategist",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "A three-part plan focusing on Valentine's weekend stays at Pine Veranda, highlighting rooms, breakfast, and the shared fireplace.",
+        "brief": "Promote Pine Veranda for a Valentine's weekend couples stay using exact room pricing, breakfast details, and WhatsApp booking.",
+        "theme": "A quiet Valentine's weekend for two in Mukteshwar",
+        "items": [
+          {
+            "channel": "instagram",
+            "format": "post",
+            "purpose": "Explain rooms and breakfast for Valentine's",
+            "angle": "Plan your Valentine's weekend with us in the Garden Room for ₹3,200 a night including home-cooked breakfast.",
+            "asks_to_book": false,
+            "date": "2027-01-18",
+            "key": "item-1"
+          },
+          {
+            "channel": "instagram",
+            "format": "carousel",
+            "purpose": "Showcase evening features like the fireplace and dinner",
+            "angle": "Spend your Valentine's evenings by our shared fireplace after ordering dinner by 4 pm.",
+            "asks_to_book": true,
+            "date": "2027-01-25",
+            "key": "item-2"
+          },
+          {
+            "channel": "instagram",
+            "format": "reel_script",
+            "purpose": "Invite couples to book via WhatsApp for Valentine's",
+            "angle": "Book your Valentine's stay in the Attic Room for ₹4,100 a night by messaging us on WhatsApp.",
+            "asks_to_book": true,
+            "date": "2027-01-29",
+            "key": "item-3"
+          }
+        ]
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "one-theme",
+        "only-we-can-say",
+        "facts-behind-every-angle",
+        "one-job-each",
+        "specific-angle",
+        "explain-then-ask",
+        "smallest-next-step",
+        "owner-can-make-it"
+      ],
+      "tokens": 1400,
+      "started_at": "2026-12-22T20:58:34.918Z",
+      "finished_at": "2026-12-22T20:59:56.253Z"
+    },
+    {
+      "id": "create:writer",
+      "epoch": 0,
+      "step_key": "create:writer",
+      "stage": "create",
+      "round": 0,
+      "agent_slug": "writer",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "Three posts promoting Pine Veranda in Mukteshwar for a quiet Valentine's weekend stay, covering room pricing, breakfast, evening features, and WhatsApp booking.",
+        "items": [
+          {
+            "title": "Garden Room Valentine Stay",
+            "hook": "Plan your Valentine's weekend in the Garden Room for ₹3,200 a night.",
+            "caption": "Enjoy a quiet Valentine's weekend for two. The price includes a home-cooked breakfast served from 8 to 10 in the morning. Half the price is paid to book. Send us a message on WhatsApp to reserve your stay.",
+            "hashtags": [
+              "#PineVeranda",
+              "#Mukteshwar",
+              "#ValentinesWeekend"
+            ],
+            "image_idea": "A close-up shot of two coffee cups on the wooden table by the window in the Garden Room, taken on a phone.",
+            "scenes": [],
+            "slides": [],
+            "local_caption": "",
+            "key": "item-1"
+          },
+          {
+            "title": "Valentine Evenings by the Fireplace",
+            "hook": "Spend your Valentine's evenings by our shared fireplace.",
+            "caption": "Make your Valentine's weekend special with a quiet night in. Order dinner by 4 pm for ₹350 a person to complete your evening. Message us on WhatsApp to check room availability for your dates.",
+            "hashtags": [
+              "#PineVeranda",
+              "#Mukteshwar",
+              "#ValentinesTrip"
+            ],
+            "image_idea": "A photo of the shared fireplace in the sitting room taken from a doorway on a phone.",
+            "scenes": [],
+            "slides": [
+              "What you will know by the end: how to spend your Valentine's evenings with us.",
+              "Step 1: Book your room and arrive for your Valentine's weekend from 1 pm onwards.",
+              "Step 2: Order your dinner by 4 pm for ₹350 a person.",
+              "Step 3: Spend your evening by the shared fireplace in the sitting room.",
+              "Send us a message on WhatsApp to book your stay today."
+            ],
+            "local_caption": "",
+            "key": "item-2"
+          },
+          {
+            "title": "Attic Room Valentine Reel",
+            "hook": "Book your Valentine's stay in the Attic Room for ₹4,100 a night.",
+            "caption": "Celebrate Valentine's Day with a quiet mountain stay at Pine Veranda in Mukteshwar. The Attic Room costs ₹4,100 a night for two people, with a home-cooked breakfast included. Check-in starts at 1 pm. Half the price is paid to book, which is returned if you cancel 7 days before your stay. Send us a message on WhatsApp to book.",
+            "hashtags": [
+              "#PineVeranda",
+              "#Mukteshwar",
+              "#Valentines"
+            ],
+            "image_idea": "A phone shot of the Attic Room interior near the window, ready for Valentine's Day.",
+            "scenes": [
+              {
+                "seconds": 5,
+                "shot": "Wide shot of the Attic Room from the doorway.",
+                "voice": "Book your Valentine's stay in the Attic Room for ₹4,100 a night.",
+                "on_screen": "Attic Room ₹4,100 a night for Valentine's"
+              },
+              {
+                "seconds": 5,
+                "shot": "Close shot of a breakfast setting near the window.",
+                "voice": "Home-cooked breakfast is included for two people.",
+                "on_screen": "Breakfast included"
+              },
+              {
+                "seconds": 5,
+                "shot": "Wide shot of the shared sitting room fireplace.",
+                "voice": "Warm up by our shared fireplace in the evening.",
+                "on_screen": "Shared fireplace"
+              },
+              {
+                "seconds": 5,
+                "shot": "Close shot of a phone screen showing WhatsApp.",
+                "voice": "Send us a message on WhatsApp to book your Valentine's weekend.",
+                "on_screen": "Book on WhatsApp"
+              }
+            ],
+            "slides": [],
+            "local_caption": "",
+            "key": "item-3"
+          }
+        ]
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "point-first",
+        "speak-to-one",
+        "one-idea",
+        "condition-beside-offer",
+        "single-action",
+        "detail-not-praise",
+        "photo-you-can-take",
+        "smallest-change"
+      ],
+      "tokens": 2410,
+      "started_at": "2026-12-22T20:59:56.254Z",
+      "finished_at": "2026-12-22T21:00:00.010Z"
+    },
+    {
+      "id": "refine:editor",
+      "epoch": 0,
+      "step_key": "refine:editor",
+      "stage": "refine",
+      "round": 0,
+      "agent_slug": "editor",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "Reviewed three drafts for Pine Veranda. Item 1 promises quiet without fact support. Item 3 promises quiet and mountain views without facts. Added fixes and truth checks accordingly.",
+        "reviews": [
+          {
+            "key": "item-1",
+            "fixes": [
+              {
+                "quote": "Enjoy a quiet Valentine's weekend for two.",
+                "problem": "The facts do not mention quiet.",
+                "fix": "Enjoy a Valentine's weekend for two.",
+                "kind": "truth"
+              }
+            ]
+          },
+          {
+            "key": "item-2",
+            "fixes": []
+          },
+          {
+            "key": "item-3",
+            "fixes": [
+              {
+                "quote": "quiet mountain stay",
+                "problem": "The facts do not support quiet or mountain views.",
+                "fix": "stay",
+                "kind": "truth"
+              }
+            ]
+          }
+        ],
+        "questions": []
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "claim-by-claim",
+        "quote-the-words",
+        "condition-kept",
+        "check-every-part",
+        "cover-the-name",
+        "clear-at-first-reading",
+        "truth-before-style",
+        "pass-when-clean"
+      ],
+      "tokens": 1822,
+      "started_at": "2026-12-22T21:00:00.010Z",
+      "finished_at": "2026-12-22T21:00:04.107Z"
+    },
+    {
+      "id": "refine:writer",
+      "epoch": 0,
+      "step_key": "refine:writer",
+      "stage": "refine",
+      "round": 1,
+      "agent_slug": "writer",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "Corrected Valentine's weekend posts for Pine Veranda, featuring room rates, breakfast details, and WhatsApp booking.",
+        "items": [
+          {
+            "title": "Garden Room Valentine Stay",
+            "hook": "Plan your Valentine's weekend in the Garden Room for ₹3,200 a night.",
+            "caption": "Enjoy a Valentine's weekend for two. The price includes a home-cooked breakfast served from 8 to 10 in the morning. Half the price is paid to book. Send us a message on WhatsApp to reserve your stay.",
+            "hashtags": [
+              "#PineVeranda",
+              "#Mukteshwar",
+              "#ValentinesWeekend"
+            ],
+            "image_idea": "A close-up shot of two coffee cups on the wooden table by the window in the Garden Room, taken on a phone.",
+            "scenes": [],
+            "slides": [],
+            "local_caption": "",
+            "key": "item-1"
+          },
+          {
+            "title": "Attic Room Valentine Reel",
+            "hook": "Book your Valentine's stay in the Attic Room for ₹4,100 a night.",
+            "caption": "Celebrate Valentine's Day with a stay at Pine Veranda in Mukteshwar. The Attic Room costs ₹4,100 a night for two people, with a home-cooked breakfast included. Check-in starts at 1 pm. Half the price is paid to book, which is returned if you cancel 7 days before your stay. Send us a message on WhatsApp to book.",
+            "hashtags": [
+              "#PineVeranda",
+              "#Mukteshwar",
+              "#Valentines"
+            ],
+            "image_idea": "A phone shot of the Attic Room interior near the window, ready for Valentine's Day.",
+            "scenes": [
+              {
+                "seconds": 5,
+                "shot": "Wide shot of the Attic Room from the doorway.",
+                "voice": "Book your Valentine's stay in the Attic Room for ₹4,100 a night.",
+                "on_screen": "Attic Room ₹4,100 a night for Valentine's"
+              },
+              {
+                "seconds": 5,
+                "shot": "Close shot of a breakfast setting near the window.",
+                "voice": "Home-cooked breakfast is included for two people.",
+                "on_screen": "Breakfast included"
+              },
+              {
+                "seconds": 5,
+                "shot": "Wide shot of the shared sitting room fireplace.",
+                "voice": "Warm up by our shared fireplace in the evening.",
+                "on_screen": "Shared fireplace"
+              },
+              {
+                "seconds": 5,
+                "shot": "Close shot of a phone screen showing WhatsApp.",
+                "voice": "Send us a message on WhatsApp to book your Valentine's weekend.",
+                "on_screen": "Book on WhatsApp"
+              }
+            ],
+            "slides": [],
+            "local_caption": "",
+            "key": "item-3"
+          }
+        ]
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "point-first",
+        "speak-to-one",
+        "one-idea",
+        "condition-beside-offer",
+        "single-action",
+        "detail-not-praise",
+        "photo-you-can-take",
+        "smallest-change"
+      ],
+      "tokens": 2372,
+      "started_at": "2026-12-22T21:00:04.107Z",
+      "finished_at": "2026-12-22T21:00:08.862Z"
+    },
+    {
+      "id": "check",
+      "epoch": 0,
+      "step_key": "check",
+      "stage": "check",
+      "round": 0,
+      "agent_slug": null,
+      "status": "done",
+      "status_note": null,
+      "output": null,
+      "provider": null,
+      "model": null,
+      "skills_used": [],
+      "tokens": 0,
+      "started_at": "2026-12-22T21:00:08.862Z",
+      "finished_at": "2026-12-22T21:00:08.864Z"
+    },
+    {
+      "id": "publish:scheduler",
+      "epoch": 0,
+      "step_key": "publish:scheduler",
+      "stage": "publish",
+      "round": 0,
+      "agent_slug": "scheduler",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "Here is your posting schedule and simple guide for your Valentine's weekend campaign. Follow the times and watch for direct messages on WhatsApp.",
+        "times": [
+          {
+            "key": "item-1",
+            "date": "2027-01-18",
+            "time": "10:00",
+            "reason": "Quiet morning time for sharing room details"
+          },
+          {
+            "key": "item-2",
+            "date": "2027-01-25",
+            "time": "10:00",
+            "reason": "Quiet morning time for explaining features"
+          },
+          {
+            "key": "item-3",
+            "date": "2027-01-29",
+            "time": "19:00",
+            "reason": "Evening time for reels"
+          }
+        ],
+        "replies": [
+          {
+            "question": "How do I book a stay?",
+            "answer": "Please send a message on WhatsApp to book your stay."
+          },
+          {
+            "question": "What is the cancellation policy?",
+            "answer": "Half the price is paid to book, and it is returned if the guest cancels 7 days before the stay."
+          }
+        ],
+        "watch": "Watch for direct messages on WhatsApp, and wait 3 days after the last post before judging the response."
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "explain-before-offer",
+        "act-when-open",
+        "leave-room",
+        "calm-hours",
+        "one-reason-each",
+        "answer-from-facts",
+        "hand-over",
+        "one-sign"
+      ],
+      "tokens": 1240,
+      "started_at": "2026-12-22T21:00:08.864Z",
+      "finished_at": "2026-12-22T21:00:12.489Z"
+    }
+  ],
+  "items": [
+    {
+      "id": "item-2",
+      "item_key": "item-2",
+      "channel": "instagram",
+      "format": "carousel",
+      "purpose": "Showcase evening features like the fireplace and dinner",
+      "suggested_date": "2027-01-25",
+      "body": {
+        "title": "Valentine Evenings by the Fireplace",
+        "hook": "Spend your Valentine's evenings by our shared fireplace.",
+        "caption": "Make your Valentine's weekend special with a quiet night in. Order dinner by 4 pm for ₹350 a person to complete your evening. Message us on WhatsApp to check room availability for your dates.",
+        "hashtags": [
+          "#PineVeranda",
+          "#Mukteshwar",
+          "#ValentinesTrip"
+        ],
+        "image_idea": "A photo of the shared fireplace in the sitting room taken from a doorway on a phone.",
+        "scenes": [],
+        "slides": [
+          "What you will know by the end: how to spend your Valentine's evenings with us.",
+          "Step 1: Book your room and arrive for your Valentine's weekend from 1 pm onwards.",
+          "Step 2: Order your dinner by 4 pm for ₹350 a person.",
+          "Step 3: Spend your evening by the shared fireplace in the sitting room.",
+          "Send us a message on WhatsApp to book your stay today."
+        ],
+        "local_caption": ""
+      },
+      "version": 1,
+      "issues": [],
+      "time": "10:00"
+    },
+    {
+      "id": "item-1",
+      "item_key": "item-1",
+      "channel": "instagram",
+      "format": "post",
+      "purpose": "Explain rooms and breakfast for Valentine's",
+      "suggested_date": "2027-01-18",
+      "body": {
+        "title": "Garden Room Valentine Stay",
+        "hook": "Plan your Valentine's weekend in the Garden Room for ₹3,200 a night.",
+        "caption": "Enjoy a Valentine's weekend for two. The price includes a home-cooked breakfast served from 8 to 10 in the morning. Half the price is paid to book. Send us a message on WhatsApp to reserve your stay.",
+        "hashtags": [
+          "#PineVeranda",
+          "#Mukteshwar",
+          "#ValentinesWeekend"
+        ],
+        "image_idea": "A close-up shot of two coffee cups on the wooden table by the window in the Garden Room, taken on a phone.",
+        "scenes": [],
+        "slides": [],
+        "local_caption": ""
+      },
+      "version": 2,
+      "issues": [],
+      "time": "10:00"
+    },
+    {
+      "id": "item-3",
+      "item_key": "item-3",
+      "channel": "instagram",
+      "format": "reel_script",
+      "purpose": "Invite couples to book via WhatsApp for Valentine's",
+      "suggested_date": "2027-01-29",
+      "body": {
+        "title": "Attic Room Valentine Reel",
+        "hook": "Book your Valentine's stay in the Attic Room for ₹4,100 a night.",
+        "caption": "Celebrate Valentine's Day with a stay at Pine Veranda in Mukteshwar. The Attic Room costs ₹4,100 a night for two people, with a home-cooked breakfast included. Check-in starts at 1 pm. Half the price is paid to book, which is returned if you cancel 7 days before your stay. Send us a message on WhatsApp to book.",
+        "hashtags": [
+          "#PineVeranda",
+          "#Mukteshwar",
+          "#Valentines"
+        ],
+        "image_idea": "A phone shot of the Attic Room interior near the window, ready for Valentine's Day.",
+        "scenes": [
+          {
+            "seconds": 5,
+            "shot": "Wide shot of the Attic Room from the doorway.",
+            "voice": "Book your Valentine's stay in the Attic Room for ₹4,100 a night.",
+            "on_screen": "Attic Room ₹4,100 a night for Valentine's"
+          },
+          {
+            "seconds": 5,
+            "shot": "Close shot of a breakfast setting near the window.",
+            "voice": "Home-cooked breakfast is included for two people.",
+            "on_screen": "Breakfast included"
+          },
+          {
+            "seconds": 5,
+            "shot": "Wide shot of the shared sitting room fireplace.",
+            "voice": "Warm up by our shared fireplace in the evening.",
+            "on_screen": "Shared fireplace"
+          },
+          {
+            "seconds": 5,
+            "shot": "Close shot of a phone screen showing WhatsApp.",
+            "voice": "Send us a message on WhatsApp to book your Valentine's weekend.",
+            "on_screen": "Book on WhatsApp"
+          }
+        ],
+        "slides": [],
+        "local_caption": ""
+      },
+      "version": 2,
+      "issues": [],
+      "time": "19:00"
+    }
+  ],
+  "mixed": [],
+  "score": {
+    "agents_that_worked": 5,
+    "calls": 6,
+    "tokens": 10443,
+    "seconds": 55,
+    "prompt_tokens_per_call": 1440,
+    "questions_asked": 1,
+    "repeated_facts": 0,
+    "drafts": 3,
+    "drafts_that_pass": 3,
+    "drafts_off_goal": 0,
+    "problems_left": 0
+  }
+}

@@ -1,0 +1,520 @@
+{
+  "label": "5-run2",
+  "brief": "dinner",
+  "goal": "Get more of our guests to order the home-cooked dinner",
+  "model": "gemini-3.5-flash-lite",
+  "ran_at": "2026-12-22T20:32:17.536Z",
+  "status": "paused",
+  "stopped_because": "This run has used all 14 of its AI calls. What was finished is saved. Start a new run to continue.",
+  "seconds": 190,
+  "pauses": [
+    "gemini-3.5-flash-lite returned a reel without a full caption. LLM_FIXED_MODEL is set, so no other AI was tried. Your work is saved. Wait a few minutes, then resume to try this step again.",
+    "gemini-3.5-flash-lite is too busy to answer. LLM_FIXED_MODEL is set, so no other AI was tried. Your work is saved. Wait a few minutes, then resume to try this step again.",
+    "gemini-3.5-flash-lite is too busy to answer. LLM_FIXED_MODEL is set, so no other AI was tried. Your work is saved. Wait a few minutes, then resume to try this step again.",
+    "gemini-3.5-flash-lite returned a reel without a full caption. LLM_FIXED_MODEL is set, so no other AI was tried. Your work is saved. Wait a few minutes, then resume to try this step again.",
+    "gemini-3.5-flash-lite is too busy to answer. LLM_FIXED_MODEL is set, so no other AI was tried. Your work is saved. Wait a few minutes, then resume to try this step again.",
+    "gemini-3.5-flash-lite returned a reel without a full caption. LLM_FIXED_MODEL is set, so no other AI was tried. Your work is saved. Wait a few minutes, then resume to try this step again.",
+    "gemini-3.5-flash-lite is too busy to answer. LLM_FIXED_MODEL is set, so no other AI was tried. Your work is saved. Wait a few minutes, then resume to try this step again.",
+    "gemini-3.5-flash-lite returned a reel without a full caption. LLM_FIXED_MODEL is set, so no other AI was tried. Your work is saved. Wait a few minutes, then resume to try this step again."
+  ],
+  "calls": 14,
+  "tokens": 32962,
+  "prompts": [
+    959,
+    1025,
+    1595,
+    1747,
+    2175,
+    2175,
+    2175,
+    2175,
+    2175,
+    2175,
+    2175,
+    2175,
+    2175
+  ],
+  "questions": [],
+  "steps": [
+    {
+      "id": "coordinate",
+      "epoch": 0,
+      "step_key": "coordinate",
+      "stage": "coordinate",
+      "round": 0,
+      "agent_slug": null,
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "picks": [
+          {
+            "agent": "researcher",
+            "reason": "Finds out what is true about the business and who will read the posts, so nothing has to be invented later.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "strategist",
+            "reason": "Turns the findings into one clear plan, where every post has its own job and serves the owner's goal.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "writer",
+            "reason": "Writes every post in the plan, ready to publish, and makes one correction if the Editor or the code finds a problem.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "editor",
+            "reason": "Reads every draft as a doubtful customer would, and stops anything false, unsafe or unclear from going out.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "scheduler",
+            "reason": "Tells the owner when to post, how to answer the likely questions, and what to watch afterwards.",
+            "added_by": "rule"
+          }
+        ],
+        "playbooks": [
+          "company",
+          "workflow",
+          "industry/local",
+          "instagram",
+          "carousel",
+          "reel"
+        ]
+      },
+      "provider": null,
+      "model": null,
+      "skills_used": [],
+      "tokens": 0,
+      "started_at": "2026-12-22T20:32:17.536Z",
+      "finished_at": "2026-12-22T20:32:17.536Z"
+    },
+    {
+      "id": "discover:researcher",
+      "epoch": 0,
+      "step_key": "discover:researcher",
+      "stage": "discover",
+      "round": 0,
+      "agent_slug": "researcher",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "Pine Veranda in Mukteshwar, Uttarakhand offers three rooms and home-cooked dinners to current guests.",
+        "points": [
+          "Dinner is ₹350 a person and must be ordered by 4 pm.",
+          "Pine Veranda has three rooms in Mukteshwar, Uttarakhand, each with its own bathroom.",
+          "Breakfast is home-cooked and served from 8 to 10 in the morning.",
+          "There is a shared fireplace in the sitting room.",
+          "Parking for three cars is free.",
+          "Half the price is paid to book and is returned if cancelled 7 days before the stay."
+        ],
+        "questions": [],
+        "booking": {
+          "wants_bookings": false,
+          "stay_from": ""
+        }
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "one-sentence-brief",
+        "strongest-facts",
+        "exact-with-conditions",
+        "detect-conflicts",
+        "moment-of-need",
+        "match-fact-to-doubt",
+        "real-timing",
+        "gaps-as-questions"
+      ],
+      "tokens": 1065,
+      "started_at": "2026-12-22T20:32:17.536Z",
+      "finished_at": "2026-12-22T20:32:20.815Z"
+    },
+    {
+      "id": "strategy:strategist",
+      "epoch": 0,
+      "step_key": "strategy:strategist",
+      "stage": "strategy",
+      "round": 0,
+      "agent_slug": "strategist",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "A three-part plan focusing on our home-cooked dinner to encourage guests to place their orders on time.",
+        "brief": "Highlight the home-cooked dinner detail, cost, and deadline to drive more dinner orders from guests.",
+        "theme": "Enjoy a home-cooked dinner by ordering before four",
+        "items": [
+          {
+            "channel": "instagram",
+            "format": "post",
+            "purpose": "Explain the home-cooked dinner option available for guests",
+            "angle": "Guests can enjoy a warm home-cooked dinner for three hundred fifty rupees if ordered by four in the afternoon.",
+            "asks_to_book": false,
+            "date": "2027-01-05",
+            "key": "item-1"
+          },
+          {
+            "channel": "instagram",
+            "format": "carousel",
+            "purpose": "Showcase the convenience of ordering dinner early",
+            "angle": "Make sure to place your home-cooked dinner order before four pm to enjoy a relaxed evening.",
+            "asks_to_book": false,
+            "date": "2027-01-12",
+            "key": "item-2"
+          },
+          {
+            "channel": "instagram",
+            "format": "reel_script",
+            "purpose": "Remind guests to order their evening meal",
+            "angle": "Send a quick WhatsApp message to order your home-cooked dinner before the four pm cutoff.",
+            "asks_to_book": true,
+            "date": "2027-01-19",
+            "key": "item-3"
+          }
+        ]
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "one-theme",
+        "only-we-can-say",
+        "facts-behind-every-angle",
+        "one-job-each",
+        "specific-angle",
+        "explain-then-ask",
+        "smallest-next-step",
+        "owner-can-make-it"
+      ],
+      "tokens": 1224,
+      "started_at": "2026-12-22T20:32:20.816Z",
+      "finished_at": "2026-12-22T20:32:55.280Z"
+    },
+    {
+      "id": "create:writer",
+      "epoch": 0,
+      "step_key": "create:writer",
+      "stage": "create",
+      "round": 0,
+      "agent_slug": "writer",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "Three posts written for Pine Veranda to remind guests to order their home-cooked dinner before four pm.",
+        "items": [
+          {
+            "title": "Dinner option post",
+            "hook": "Enjoy a home-cooked dinner during your stay.",
+            "caption": "Do not worry about stepping out for food after you arrive. You can have a warm home-cooked dinner right here for 350 rupees a person. Just make sure to place your order by four in the afternoon. Send us a WhatsApp message to book your meal.",
+            "hashtags": [
+              "#PineVeranda",
+              "#Mukteshwar",
+              "#HomeCookedDinner"
+            ],
+            "image_idea": "A plate of home-cooked food on the dining table near a window.",
+            "scenes": [],
+            "slides": [],
+            "local_caption": "",
+            "key": "item-1"
+          },
+          {
+            "title": "Dinner convenience carousel",
+            "hook": "Order your home-cooked dinner early for a relaxed evening.",
+            "caption": "Here is how to set up your evening meal without any rush. Follow these simple steps so you can sit by the shared fireplace with your dinner ready. Send us a WhatsApp message before four pm.",
+            "hashtags": [
+              "#PineVeranda",
+              "#Mukteshwar",
+              "#Dinner"
+            ],
+            "image_idea": "The shared fireplace in the sitting room.",
+            "scenes": [],
+            "slides": [
+              "Step one: Decide to stay in for dinner tonight.",
+              "Step two: Check our home-cooked menu.",
+              "Step three: Send a WhatsApp message before four pm.",
+              "Step four: Pay 350 rupees a person and relax."
+            ],
+            "local_caption": "",
+            "key": "item-2"
+          },
+          {
+            "title": "Dinner reminder reel",
+            "hook": "Have you ordered your home-cooked dinner yet?",
+            "caption": "Keep your evening simple with a hot meal waiting for you. A home-cooked dinner is available for 350 rupees a person when ordered by four pm. Send a quick WhatsApp message to reserve your plate today.",
+            "hashtags": [
+              "#PineVeranda",
+              "#Mukteshwar",
+              "#EveningMeal"
+            ],
+            "image_idea": "A phone showing a WhatsApp chat open on a wooden table.",
+            "scenes": [
+              {
+                "seconds": 5,
+                "shot": "Wide view of the sitting room.",
+                "voice": "The sun is going down outside.",
+                "on_screen": "Evening is coming."
+              },
+              {
+                "seconds": 5,
+                "shot": "Close up of a phone screen.",
+                "voice": "Order your home-cooked dinner.",
+                "on_screen": "Home-cooked dinner."
+              },
+              {
+                "seconds": 5,
+                "shot": "Wide view of the dining table.",
+                "voice": "Just send a WhatsApp message before four pm.",
+                "on_screen": "Order by four pm."
+              },
+              {
+                "seconds": 5,
+                "shot": "Close up near the window.",
+                "voice": "It is 350 rupees a person.",
+                "on_screen": "350 rupees a person."
+              }
+            ],
+            "slides": [],
+            "local_caption": "",
+            "key": "item-3"
+          }
+        ]
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "point-first",
+        "speak-to-one",
+        "one-idea",
+        "condition-beside-offer",
+        "single-action",
+        "detail-not-praise",
+        "photo-you-can-take",
+        "smallest-change"
+      ],
+      "tokens": 2122,
+      "started_at": "2026-12-22T20:32:55.280Z",
+      "finished_at": "2026-12-22T20:32:57.783Z"
+    },
+    {
+      "id": "refine:editor",
+      "epoch": 0,
+      "step_key": "refine:editor",
+      "stage": "refine",
+      "round": 0,
+      "agent_slug": "editor",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "Drafts look good with minor truth and style adjustments needed for currency symbols, menu references, and unverified visual claims.",
+        "reviews": [
+          {
+            "key": "item-1",
+            "fixes": [
+              {
+                "quote": "350 rupees",
+                "problem": "Facts use the rupee symbol.",
+                "fix": "₹350",
+                "kind": "style"
+              }
+            ]
+          },
+          {
+            "key": "item-2",
+            "fixes": [
+              {
+                "quote": "Check our home-cooked menu.",
+                "problem": "Facts do not mention a written menu.",
+                "fix": "Ask about our home-cooked dinner.",
+                "kind": "truth"
+              },
+              {
+                "quote": "350 rupees",
+                "problem": "Facts use the rupee symbol.",
+                "fix": "₹350",
+                "kind": "style"
+              }
+            ]
+          },
+          {
+            "key": "item-3",
+            "fixes": [
+              {
+                "quote": "",
+                "problem": "This draft is not complete: the agent returned a reel without a full caption.",
+                "fix": "Write it again in full. Every reel_script needs 4 to 7 scenes, 15 to 30 seconds in total, and its own full caption of 40 to 120 words with a first line, hashtags and a cover photo idea.",
+                "kind": "rule"
+              },
+              {
+                "quote": "The sun is going down outside.",
+                "problem": "Facts do not support weather or sunset views.",
+                "fix": "Evening is here.",
+                "kind": "truth"
+              },
+              {
+                "quote": "quick",
+                "problem": "Speed of WhatsApp reply is not in the facts.",
+                "fix": "Send a WhatsApp message",
+                "kind": "truth"
+              },
+              {
+                "quote": "350 rupees",
+                "problem": "Facts use the rupee symbol.",
+                "fix": "₹350",
+                "kind": "style"
+              }
+            ]
+          }
+        ],
+        "questions": []
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "claim-by-claim",
+        "quote-the-words",
+        "condition-kept",
+        "check-every-part",
+        "cover-the-name",
+        "clear-at-first-reading",
+        "truth-before-style",
+        "pass-when-clean"
+      ],
+      "tokens": 1851,
+      "started_at": "2026-12-22T20:32:57.784Z",
+      "finished_at": "2026-12-22T20:33:33.937Z"
+    },
+    {
+      "id": "refine:writer",
+      "epoch": 0,
+      "step_key": "refine:writer",
+      "stage": "refine",
+      "round": 1,
+      "agent_slug": "writer",
+      "status": "waiting",
+      "status_note": "This run has used all 14 of its AI calls. What was finished is saved. Start a new run to continue.",
+      "output": null,
+      "provider": null,
+      "model": null,
+      "skills_used": [],
+      "tokens": 0,
+      "started_at": "2026-12-22T20:33:33.937Z"
+    }
+  ],
+  "items": [
+    {
+      "id": "item-1",
+      "item_key": "item-1",
+      "channel": "instagram",
+      "format": "post",
+      "purpose": "Explain the home-cooked dinner option available for guests",
+      "suggested_date": "2027-01-05",
+      "body": {
+        "title": "Dinner option post",
+        "hook": "Enjoy a home-cooked dinner during your stay.",
+        "caption": "Do not worry about stepping out for food after you arrive. You can have a warm home-cooked dinner right here for 350 rupees a person. Just make sure to place your order by four in the afternoon. Send us a WhatsApp message to book your meal.",
+        "hashtags": [
+          "#PineVeranda",
+          "#Mukteshwar",
+          "#HomeCookedDinner"
+        ],
+        "image_idea": "A plate of home-cooked food on the dining table near a window.",
+        "scenes": [],
+        "slides": [],
+        "local_caption": ""
+      },
+      "version": 1,
+      "issues": []
+    },
+    {
+      "id": "item-2",
+      "item_key": "item-2",
+      "channel": "instagram",
+      "format": "carousel",
+      "purpose": "Showcase the convenience of ordering dinner early",
+      "suggested_date": "2027-01-12",
+      "body": {
+        "title": "Dinner convenience carousel",
+        "hook": "Order your home-cooked dinner early for a relaxed evening.",
+        "caption": "Here is how to set up your evening meal without any rush. Follow these simple steps so you can sit by the shared fireplace with your dinner ready. Send us a WhatsApp message before four pm.",
+        "hashtags": [
+          "#PineVeranda",
+          "#Mukteshwar",
+          "#Dinner"
+        ],
+        "image_idea": "The shared fireplace in the sitting room.",
+        "scenes": [],
+        "slides": [
+          "Step one: Decide to stay in for dinner tonight.",
+          "Step two: Check our home-cooked menu.",
+          "Step three: Send a WhatsApp message before four pm.",
+          "Step four: Pay 350 rupees a person and relax."
+        ],
+        "local_caption": ""
+      },
+      "version": 1,
+      "issues": []
+    },
+    {
+      "id": "item-3",
+      "item_key": "item-3",
+      "channel": "instagram",
+      "format": "reel_script",
+      "purpose": "Remind guests to order their evening meal",
+      "suggested_date": "2027-01-19",
+      "body": {
+        "title": "Dinner reminder reel",
+        "hook": "Have you ordered your home-cooked dinner yet?",
+        "caption": "Keep your evening simple with a hot meal waiting for you. A home-cooked dinner is available for 350 rupees a person when ordered by four pm. Send a quick WhatsApp message to reserve your plate today.",
+        "hashtags": [
+          "#PineVeranda",
+          "#Mukteshwar",
+          "#EveningMeal"
+        ],
+        "image_idea": "A phone showing a WhatsApp chat open on a wooden table.",
+        "scenes": [
+          {
+            "seconds": 5,
+            "shot": "Wide view of the sitting room.",
+            "voice": "The sun is going down outside.",
+            "on_screen": "Evening is coming."
+          },
+          {
+            "seconds": 5,
+            "shot": "Close up of a phone screen.",
+            "voice": "Order your home-cooked dinner.",
+            "on_screen": "Home-cooked dinner."
+          },
+          {
+            "seconds": 5,
+            "shot": "Wide view of the dining table.",
+            "voice": "Just send a WhatsApp message before four pm.",
+            "on_screen": "Order by four pm."
+          },
+          {
+            "seconds": 5,
+            "shot": "Close up near the window.",
+            "voice": "It is 350 rupees a person.",
+            "on_screen": "350 rupees a person."
+          }
+        ],
+        "slides": [],
+        "local_caption": ""
+      },
+      "version": 1,
+      "issues": []
+    }
+  ],
+  "mixed": [],
+  "score": {
+    "agents_that_worked": 4,
+    "calls": 14,
+    "tokens": 32962,
+    "seconds": 190,
+    "prompt_tokens_per_call": 1915,
+    "questions_asked": 0,
+    "repeated_facts": 0,
+    "drafts": 3,
+    "drafts_that_pass": 0,
+    "drafts_off_goal": 0,
+    "problems_left": 0
+  }
+}

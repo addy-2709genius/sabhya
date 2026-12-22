@@ -1,0 +1,137 @@
+{
+  "label": "one-run3",
+  "brief": "republic-day",
+  "goal": "Fill our rooms for the Republic Day weekend",
+  "model": "gemini-3.5-flash-lite",
+  "ran_at": "2026-12-22T20:50:39.141Z",
+  "status": "completed",
+  "seconds": 6,
+  "pauses": [],
+  "calls": 1,
+  "tokens": 2293,
+  "prompts": [
+    1427
+  ],
+  "questions": [],
+  "steps": [],
+  "items": [
+    {
+      "item_key": "item-1",
+      "format": "post",
+      "suggested_date": "2026-12-28",
+      "time": "09:00",
+      "body": {
+        "title": "Republic Day Post",
+        "hook": "Plan your Republic Day weekend at Pine Veranda.",
+        "caption": "We have three rooms, each with its own bathroom. The Garden Room is ₹3,200 a night for two people with breakfast included, and the Attic Room is ₹4,100 a night for two people with breakfast included. Breakfast is home-cooked and served from 8 to 10 in the morning. Dinner costs ₹350 a person and must be ordered by 4 pm. Check-in is from 1 pm and check-out is by 11 am. There is a shared fireplace in the sitting room and free parking for three cars. Half the price is paid to book and is returned if you cancel 7 days before the stay. WhatsApp only to book or ask.",
+        "hashtags": [
+          "#Mukteshwar",
+          "#PineVeranda",
+          "#RepublicDay"
+        ],
+        "image_idea": "A photo of the sitting room with the shared fireplace.",
+        "scenes": [],
+        "slides": [],
+        "local_caption": "",
+        "format": "post",
+        "date": "2026-12-28",
+        "time": "09:00"
+      },
+      "issues": []
+    },
+    {
+      "item_key": "item-2",
+      "format": "carousel",
+      "suggested_date": "2027-01-05",
+      "time": "10:00",
+      "body": {
+        "title": "Republic Day Carousel",
+        "hook": "Here is what you will know about staying with us this Republic Day weekend.",
+        "caption": "Get all the details for your trip to Pine Veranda in Mukteshwar.",
+        "hashtags": [
+          "#Mukteshwar",
+          "#PineVeranda",
+          "#RepublicDay"
+        ],
+        "image_idea": "The front entrance of Pine Veranda.",
+        "scenes": [],
+        "slides": [
+          "In this carousel, you will know what to expect for a Republic Day stay at Pine Veranda.",
+          "We offer three rooms, each with its own bathroom.",
+          "The Garden Room costs ₹3,200 a night for two, and the Attic Room is ₹4,100 a night for two, breakfast included.",
+          "Home-cooked breakfast is served from 8 to 10 am, and dinner is ₹350 a person if ordered by 4 pm.",
+          "Check-in starts at 1 pm, check-out is by 11 am, and we have free parking for three cars.",
+          "WhatsApp us to book your stay."
+        ],
+        "local_caption": "",
+        "format": "carousel",
+        "date": "2027-01-05",
+        "time": "10:00"
+      },
+      "issues": []
+    },
+    {
+      "item_key": "item-3",
+      "format": "reel_script",
+      "suggested_date": "2027-01-12",
+      "time": "11:00",
+      "body": {
+        "title": "Republic Day Reel",
+        "hook": "Looking for a place to stay this Republic Day weekend in Mukteshwar?",
+        "caption": "Pine Veranda offers three rooms, each with its own bathroom, for your Republic Day weekend getaway. The Garden Room is ₹3,200 a night and the Attic Room is ₹4,100 a night for two people, with home-cooked breakfast included from 8 to 10 am. You can also order dinner by 4 pm for ₹350 a person. Enjoy our shared fireplace in the sitting room and free parking for three cars. Check-in is from 1 pm and check-out by 11 am. Half the price is paid to book and is returned if cancelled 7 days before. WhatsApp us to book.",
+        "hashtags": [
+          "#Mukteshwar",
+          "#PineVeranda",
+          "#RepublicDay"
+        ],
+        "image_idea": "A shot near a window showing the interior of a room.",
+        "scenes": [
+          {
+            "seconds": 4,
+            "shot": "Wide shot of the doorway",
+            "voice": "Planning a Republic Day weekend trip?",
+            "on_screen": "Republic Day Weekend"
+          },
+          {
+            "seconds": 4,
+            "shot": "Close shot near a window",
+            "voice": "Pine Veranda has three rooms with private bathrooms.",
+            "on_screen": "Three Rooms Available"
+          },
+          {
+            "seconds": 5,
+            "shot": "Wide shot of the sitting room",
+            "voice": "Enjoy breakfast from 8 to 10 am and a shared fireplace.",
+            "on_screen": "Home-Cooked Breakfast"
+          },
+          {
+            "seconds": 4,
+            "shot": "Close shot near a doorway",
+            "voice": "WhatsApp us to book your Republic Day stay.",
+            "on_screen": "WhatsApp Only to Book"
+          }
+        ],
+        "slides": [],
+        "local_caption": "",
+        "format": "reel_script",
+        "date": "2027-01-12",
+        "time": "11:00"
+      },
+      "issues": []
+    }
+  ],
+  "mixed": [],
+  "score": {
+    "agents_that_worked": 0,
+    "calls": 1,
+    "tokens": 2293,
+    "seconds": 6,
+    "prompt_tokens_per_call": 1427,
+    "questions_asked": 0,
+    "repeated_facts": 0,
+    "drafts": 3,
+    "drafts_that_pass": 3,
+    "drafts_off_goal": 0,
+    "problems_left": 0
+  }
+}

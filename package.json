@@ -11,6 +11,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "check:skills": "tsx scripts/check-skills.ts",
+    "bench": "tsx --conditions=react-server --env-file=.env.local bench/run.ts",
+    "bench:one": "tsx --conditions=react-server --env-file=.env.local bench/one-prompt.ts",
     "db:push": "node --env-file=.env.local scripts/db-push.mjs",
     "db:seed": "tsx --env-file=.env.local scripts/seed.ts",
     "test:live": "tsx --env-file=.env.local tests/live/isolation.ts"

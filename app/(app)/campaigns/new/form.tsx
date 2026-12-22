@@ -9,7 +9,7 @@ import type { Suggestion } from "@/lib/suggest";
 
 const CHANNELS = [["instagram", "Instagram"], ["facebook", "Facebook"], ["linkedin", "LinkedIn"]] as const;
 const FORMATS = [["post", "Posts"], ["carousel", "Carousels"], ["reel_script", "Reels"]] as const;
-const MODES = [["quick", "Quick", "3 drafts. The core agents only, about 14 AI calls."], ["full", "Full", "4 drafts. Every agent that fits your business, about 25 AI calls. It can use up a day’s free AI."]] as const;
+const MODES = [["quick", "Three", "Enough for one clear goal."], ["full", "Four", "You can also ask for captions in a local language."]] as const;
 const MAX_PHOTOS = 12;
 
 function Choices({ name, label, options, chosen }: { name: string; label: string; options: readonly (readonly [string, string])[]; chosen: string[] }) {
@@ -109,13 +109,13 @@ export function CampaignForm({ media: first, from, until, stays }: { media: Medi
         <Choices name="format" label="What to make" options={FORMATS} chosen={chosen("format", FORMATS, ["post", "reel_script"])} />
       </div>
       <fieldset>
-        <legend className="font-medium">How many agents</legend>
+        <legend className="font-medium">How many drafts</legend>
         {MODES.map(([m, t, d]) => (
           <label key={m} className="mt-1 flex min-h-11 items-start gap-2 py-1.5"><input type="radio" name="mode" value={m} defaultChecked={(v.mode ?? "quick") === m} className="mt-0.5 size-5 shrink-0 accent-green" /><span>{t}<span className="small block text-muted">{d}</span></span></label>
         ))}
       </fieldset>
       <div>
-        <label htmlFor="language" className="font-medium">Local language (optional, full campaigns only)</label>
+        <label htmlFor="language" className="font-medium">Local language (optional, with four drafts only)</label>
         <p id="language-hint" className="small text-muted">Agents also write each caption in this language.</p>
         <input id="language" name="language" maxLength={40} defaultValue={v.language} placeholder="Hindi" className="field mt-1.5" aria-describedby="language-hint" />
       </div>

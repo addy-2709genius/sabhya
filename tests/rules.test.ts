@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { imagesSchema } from "@/lib/engine/types";
+import { timesSchema } from "@/lib/engine/types";
 import { describe, expect, it } from "vitest";
 import { oneModel } from "@/lib/benchmark";
 import { ruleIssues } from "@/lib/engine/claims";
@@ -11,7 +11,7 @@ import type { Body, Research } from "@/lib/engine/types";
 const FACTS = "8 bedrooms for up to 23 guests. Infinity swimming pool. Meals are charged separately.";
 const Q = "Plan your stay with no guesswork.";
 const ground = (fix: string, facts = FACTS, asked: string[] = [], strict = false, own: string[] = []) => {
-  const out = groundReviews([{ key: "item-4", fixes: fix ? [{ quote: Q, problem: "Weak", fix }] : [] }], own, facts, asked, strict);
+  const out = groundReviews([{ key: "item-4", fixes: fix ? [{ quote: Q, problem: "Weak", fix, kind: strict ? "truth" : "style" }] : [] }], own, facts, asked, (f) => f.kind !== "style");
   return { fixes: out.reviews[0].fixes.map((f) => f.fix), questions: out.questions };
 };
 
@@ -152,8 +152,8 @@ describe("the benchmark", () => {
 
 describe("item ids", () => {
   it("accepts an id copied with its brackets, and still describes itself to the AI", () => {
-    const item = { key: "[item-1]", image_idea: "Pool" };
-    expect(imagesSchema.parse({ summary: "s", items: [item] }).items[0].key).toBe("item-1");
-    expect(JSON.stringify(z.toJSONSchema(imagesSchema))).toContain("without the brackets");
+    const time = { key: "[item-1]", date: "2027-10-25", time: "18:30", reason: "Evening." };
+    expect(timesSchema.parse({ summary: "s", times: [time], replies: [], watch: "w" }).times[0].key).toBe("item-1");
+    expect(JSON.stringify(z.toJSONSchema(timesSchema))).toContain("without the brackets");
   });
 });
