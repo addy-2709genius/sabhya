@@ -197,7 +197,7 @@ export function priceRows(all: Pick<SavedFact, "text" | "section" | "confirmed_a
     const name = m && slug(m[1]);
     if (!name || seen.has(name)) return [];
     seen.add(name);
-    return m ? [{ name: m[1].trim(), price: m[2].trim(), unit: m[3].trim(), section: f.section }] : [];
+    return m ? [{ name: m[1].trim(), price: money(m[2]), unit: m[3].trim(), section: f.section }] : [];
   });
 }
 

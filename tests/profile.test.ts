@@ -28,7 +28,7 @@ describe("facts from a profile", () => {
   it("lists a price once, with its unit in whole words", () => {
     const fact = (text: string) => ({ text, section: "offerings", confirmed_at: "t" });
     expect(priceRows([fact("Valley room: ₹4,200 a night. Breakfast included"), fact("Valley Room: Rs. 4,000 a night for two guests, breakfast included"), fact("Garden room: Rs. 3,400 a night for two guests, breakfast included")]))
-      .toEqual([{ name: "Valley room", price: "₹4,200", unit: "a night", section: "offerings" }, { name: "Garden room", price: "Rs. 3,400", unit: "a night for two guests", section: "offerings" }]);
+      .toEqual([{ name: "Valley room", price: "₹4,200", unit: "a night", section: "offerings" }, { name: "Garden room", price: "₹3,400", unit: "a night for two guests", section: "offerings" }]);
   });
   it("says which facts did not fit, and never cuts one in half", () => {
     const many: SavedFact[] = Array.from({ length: 40 }, (_, i) => ({ key: `m${i}`, section: "menu", text: `Dish ${i} ${"x".repeat(90)}`, confirmed_at: "t" }));

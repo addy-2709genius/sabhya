@@ -5,10 +5,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 export type SaveState = { state: "idle" | "saving" | "saved" | "failed"; error?: string };
 
 /** Saves changes a moment after typing stops. Requests go one at a time, so an older one can never win. */
-export function useAutosave(url: string) {
+export function useAutosave(url: string, onSaved?: (reply: unknown) => void) {
   const [status, setStatus] = useState<SaveState>({ state: "idle" });
   const waiting = useRef<Record<string, unknown>>({});
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const told = useRef(onSaved);
+  useEffect(() => void (told.current = onSaved));
   const running = useRef<Promise<boolean> | null>(null);
 
   const flush = useCallback(async (): Promise<boolean> => {
@@ -23,6 +25,8 @@ export function useAutosave(url: string) {
       try {
         const r = await fetch(url, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patch) });
         if (r.ok) {
+          const reply = await r.json().catch(() => null);
+          told.current?.(reply);
           setStatus({ state: "saved" });
           return true;
         }

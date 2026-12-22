@@ -20,7 +20,9 @@ const LIGHT: Rgb = [255, 255, 255];
 export function readable(back: string, wanted?: string): string {
   const b = toRgb(back);
   if (wanted && contrast(toRgb(wanted), b) >= MIN_CONTRAST) return wanted;
-  return toHex(contrast(DARK, b) >= contrast(LIGHT, b) ? DARK : LIGHT);
+  const best = contrast(DARK, b) >= contrast(LIGHT, b) ? DARK : LIGHT;
+  // On a mid grey neither is enough. Pure black or white always is.
+  return contrast(best, b) >= MIN_CONTRAST ? toHex(best) : contrast([0, 0, 0], b) >= contrast(LIGHT, b) ? "#000000" : "#ffffff";
 }
 export const mix = (a: string, b: string, t: number) => toHex(toRgb(a).map((n, i) => n * (1 - t) + toRgb(b)[i] * t) as Rgb);
 

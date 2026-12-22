@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { toIndia } from "@/lib/calendar";
 import { formatDate } from "@/lib/dates";
 import type { Body } from "@/lib/engine/types";
+import { DraftImage } from "./draft-image";
 import { canDecide } from "@/lib/can-decide";
 import type { ItemAction } from "@/lib/items";
 import type { ContentItem, ItemVersion, Snapshot } from "@/lib/runs";
@@ -11,7 +12,7 @@ import type { ContentItem, ItemVersion, Snapshot } from "@/lib/runs";
 const STATUS: Record<string, string> = { draft: "Not checked yet", needs_changes: "Needs a change", ready: "Checks passed", approved: "Approved", rejected: "Rejected" };
 const TONE: Record<string, string> = { needs_changes: "text-alert", rejected: "text-alert", ready: "text-green", approved: "text-green" };
 const CHANNEL: Record<string, string> = { instagram: "Instagram", facebook: "Facebook", linkedin: "LinkedIn" };
-const kind = (i: ContentItem) => `${CHANNEL[i.channel]} ${i.format === "post" ? "post" : i.format === "carousel" ? "carousel" : "reel script and storyboard"}`;
+const kind = (i: ContentItem) => `${CHANNEL[i.channel]} ${i.format === "post" ? "post" : i.format === "carousel" ? "carousel" : "reel"}`;
 const tagLine = (b: Body) => b.hashtags.map((h) => (h.startsWith("#") ? h : `#${h}`)).join(" ");
 const when = (instant: string) => {
   const t = toIndia(instant);
@@ -95,6 +96,7 @@ function Draft({ item, open, refresh }: { item: ContentItem; open: boolean; refr
               ))}
             </ul>
           )}
+          {item.status !== "rejected" && open && item.format !== "reel_script" && <DraftImage key={item.current_version} item={item} />}
           <BodyView body={b} format={item.format} />
           <div className="mt-4 flex flex-wrap items-center gap-3">
             {open && item.status !== "approved" && (
