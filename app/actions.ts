@@ -18,6 +18,8 @@ const read = (form: FormData) => Object.fromEntries([...form].filter(([k, v]) =>
 function authError(e: { code?: string; message: string }) {
   if (e.code === "over_email_send_rate_limit") return "Too many emails were sent in the last hour. Wait an hour, then try again.";
   if (e.code === "email_address_not_authorized") return "This site cannot send email to that address yet. The person who runs it needs to add an email service in Supabase.";
+  if (e.code === "email_address_invalid") return "That email address was not accepted. Check it, or use another one.";
+  if (e.code === "signup_disabled") return "New accounts are closed on this site for now.";
   if (e.code === "weak_password") return "Choose a harder password. Use at least 8 characters, and avoid common words.";
   if (e.code === "same_password") return "That is your current password. Choose a new one.";
   if (e.code === "email_not_confirmed") return "Confirm your email first, using the link we sent.";
