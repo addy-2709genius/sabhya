@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { formatDate } from "@/lib/dates";
 import type { Coordination } from "@/lib/engine/types";
-import type { ContentItem, Message, Snapshot } from "@/lib/runs";
+import type { Message, Snapshot } from "@/lib/runs";
 import { browserClient } from "@/lib/supabase/browser";
+import { Drafts } from "./drafts";
 
 type State = "waiting" | "working" | "done" | "stopped";
 const STATE_LABEL: Record<State, string> = { waiting: "Waiting", working: "Working", done: "Done", stopped: "Did not finish" };
@@ -39,7 +40,7 @@ function teamState(s: Snapshot) {
 
 export function LiveRoom({ initial }: { initial: Snapshot }) {
   const [data, setData] = useState(initial);
-  const [tab, setTab] = useState<(typeof TABS)[number]>("Conversation");
+  const [tab, setTab] = useState<(typeof TABS)[number]>(initial.run.status === "completed" ? "Drafts" : "Conversation");
   const [offline, setOffline] = useState(false);
   const id = initial.run.id;
   const { run } = data;
@@ -116,9 +117,10 @@ export function LiveRoom({ initial }: { initial: Snapshot }) {
           <h1 className="break-words text-2xl">{run.goal}</h1>
           <p className="mt-1 text-[0.9375rem] text-muted">Posting {formatDate(run.post_from)} to {formatDate(run.post_until, true)}</p>
         </div>
-        <dl className="mt-4 flex shrink-0 gap-8 text-[0.9375rem] tabular-nums lg:mt-0">
+        <dl className="mt-4 flex shrink-0 flex-wrap gap-x-8 gap-y-2 text-[0.9375rem] tabular-nums lg:mt-0">
           <div><dt className="text-muted">AI calls used</dt><dd className="font-medium">{run.calls_used} of {run.call_limit}</dd></div>
           <div><dt className="text-muted">Tokens used</dt><dd className="font-medium">{run.tokens_used.toLocaleString("en-IN")} of {run.token_limit.toLocaleString("en-IN")}</dd></div>
+          <div><dt className="text-muted">Reasons</dt><dd><Link href={`/runs/${id}/decisions`} className="link inline-block font-medium">Decision log</Link></dd></div>
         </dl>
       </div>
 
@@ -160,10 +162,7 @@ export function LiveRoom({ initial }: { initial: Snapshot }) {
         <section aria-labelledby="drafts-h" className={`${show("Drafts")} py-6 lg:pl-6`}>
           <h2 id="drafts-h">Drafts</h2>
           {data.items.length ? (
-            <>
-              <p className="mt-1 text-[0.9375rem] text-muted">To use a draft, copy it and post it yourself. Editing and approval are not built yet.</p>
-              <div className="mt-4 divide-y divide-line border-y border-line">{data.items.map((i) => <Draft key={i.id} item={i} />)}</div>
-            </>
+            <Drafts data={data} refresh={refresh} />
           ) : (
             <p className="mt-3 text-muted">{run.status === "running" ? "Drafts appear here after the research and plan are done." : "There are no drafts yet."}</p>
           )}
@@ -199,7 +198,7 @@ function RunNotice({ data, refresh }: { data: Snapshot; refresh: () => Promise<v
       <p className="max-w-3xl">
         {run.status === "running" && "The agents are working, one after another. Keep this page open. If you leave, the run waits for you."}
         {run.status === "paused" && (run.pause_message ?? "This run is paused.")}
-        {run.status === "completed" && (flagged ? `The run is finished. Drafts that need a change before you use them: ${flagged} of ${data.items.length}.` : "The run is finished. Read each draft before you post it.")}
+        {run.status === "completed" && (flagged ? `The run is finished. Drafts that need a change before you use them: ${flagged} of ${data.items.length}.` : "The run is finished. Read each draft, then approve, edit or reject it.")}
         {error && <span role="alert" className="block text-alert">{error}</span>}
       </p>
       {run.status === "running" && <button className="btn" disabled={busy} onClick={() => act("pause")}>Pause</button>}
@@ -257,69 +256,5 @@ function Controls({ data, refresh }: { data: Snapshot; refresh: () => Promise<vo
       {state.error && <p role="alert" className="mt-2 text-alert">{state.error}</p>}
       {state.notice && <p role="status" className="mt-2">{state.notice}</p>}
     </form>
-  );
-}
-
-const ITEM_STATUS: Record<string, string> = { draft: "Not checked yet", needs_changes: "Needs a change", ready: "Checks passed" };
-
-function Draft({ item }: { item: ContentItem }) {
-  const [copied, setCopied] = useState<string | null>(null);
-  const b = item.body;
-  const tags = b.hashtags.map((h) => (h.startsWith("#") ? h : `#${h}`)).join(" ");
-  const seconds = b.scenes.reduce((n, s) => n + s.seconds, 0);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText([b.hook, b.caption, tags].filter(Boolean).join("\n\n"));
-      setCopied("Copied");
-    } catch {
-      setCopied("Could not copy. Select the text instead.");
-    }
-    setTimeout(() => setCopied(null), 2500);
-  };
-  return (
-    <article className="py-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-        <h3 className="font-semibold">{b.title}</h3>
-        <p className={`text-[0.9375rem] ${item.status === "needs_changes" ? "text-alert" : item.status === "ready" ? "text-green" : "text-muted"}`}>{ITEM_STATUS[item.status] ?? item.status}</p>
-      </div>
-      <p className="text-[0.9375rem] text-muted">
-        {item.format === "post" ? "Instagram post" : "Reel script and storyboard"}
-        {item.suggested_date && `, suggested for ${formatDate(item.suggested_date)}`}
-        {item.current_version > 1 && ", revised after feedback"}
-      </p>
-      {!!item.check_result?.issues.length && (
-        <ul className="mt-4 space-y-3 border-l-2 border-alert pl-4">
-          {item.check_result.issues.map((x, n) => (
-            <li key={n}>
-              {x.quote && <p className="font-medium">“{x.quote}”</p>}
-              <p>{x.problem}</p>
-              {x.suggestion && <p className="text-muted">Suggestion: {x.suggestion}</p>}
-            </li>
-          ))}
-        </ul>
-      )}
-      {b.scenes.length > 0 && (
-        <div className="mt-4">
-          <h4 className="font-medium">Scenes, about {seconds} seconds</h4>
-          <ol className="mt-2 list-decimal space-y-3 pl-5 marker:text-muted">
-            {b.scenes.map((s, n) => (
-              <li key={n}>
-                <p>{s.shot} <span className="text-muted">({s.seconds}s)</span></p>
-                {s.voice && <p className="text-muted">Voice: {s.voice}</p>}
-                {s.on_screen && <p className="text-muted">On screen: {s.on_screen}</p>}
-              </li>
-            ))}
-          </ol>
-        </div>
-      )}
-      <div className="mt-4 max-w-prose whitespace-pre-line break-words">
-        <p className="font-medium">{b.hook}</p>
-        <p className="mt-2">{b.caption}</p>
-        <p className="mt-2 text-muted">{tags}</p>
-      </div>
-      <p className="mt-4 text-[0.9375rem]"><span className="font-medium">{item.format === "post" ? "Photo to take: " : "Cover photo: "}</span>{b.image_idea}</p>
-      <button className="btn mt-4" onClick={copy}>{item.format === "post" ? "Copy post" : "Copy caption"}</button>
-      <span role="status" className="ml-3 text-[0.9375rem]">{copied}</span>
-    </article>
   );
 }

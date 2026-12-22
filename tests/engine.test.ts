@@ -66,7 +66,7 @@ function fakeAi({ revise = 0, draft = {}, switched = null, onStage }: Opts = {})
     const keys = [...new Set([...q.prompt.matchAll(/^\[(item-\d)\]/gm)].map((m) => m[1]))];
     const reply = {
       coordinate: () => ({ picks: agents.map((a) => ({ agent: a.slug, reason: "Useful." })) }),
-      research: () => ({ summary: "Families.", audience: ["Families"], doubts: [], timing: [], strong_facts: ["Three rooms"], missing: [] }),
+      research: () => ({ summary: "Families.", audience: ["Families"], doubts: [], timing: [], strong_facts: ["Three rooms"], missing: ["What time is check-in?"] }),
       strategy: () => ({ summary: "Plan.", brief: "b", theme: "t", items: [{ format: "post", purpose: "Teach", angle: "a", date: "2027-10-21" }, { format: "reel_script", purpose: "Show", angle: "b", date: "2030-01-01" }] }),
       draft: () => ({ summary: "Drafts.", items: keys.map((key) => ({ key, ...body(draft), scenes: [{ seconds: 5, shot: "s", voice: "v", on_screen: "o" }] })) }),
       critique: () => ({ summary: "Review.", reviews: keys.map((key, i) => ({ key, verdict: i === 0 && critiques < revise ? "revise" : "pass", weakest_line: "", fix: "Be specific" })) }),
@@ -126,6 +126,12 @@ describe("a full run", () => {
     const { store } = memory();
     await runAll(store, fakeAi({ revise: 99, draft: { caption: "word ".repeat(120) } }));
     for (const x of seen) expect(estimateTokens(x.system + x.prompt), x.stage).toBeLessThan(2600);
+  });
+
+  it("turns missing facts into questions for the owner", async () => {
+    const { s, store } = memory();
+    await runAll(store, fakeAi());
+    expect(s.said[1]).toMatch(/Questions for you[\s\S]*- What time is check-in\?/);
   });
 
   it("loads only the skills for the planned formats", async () => {
@@ -220,6 +226,12 @@ describe("compliance", () => {
     const { s, store } = memory();
     await runAll(store, fakeAi({ draft: { caption: "Stay for ₹2,999. 20% off, guaranteed. Usually ₹3,500." } }));
     expect(s.items[0].issues!.map((i) => i.quote)).toEqual(["₹2,999", "20%", "guaranteed"]);
+  });
+  it("accepts a price the owner gave in a comment", async () => {
+    const { s, store } = memory();
+    s.comments.push("The bonfire costs ₹800");
+    await runAll(store, fakeAi({ draft: { caption: "Bonfire for ₹800." } }));
+    expect(s.items[0].issues).toEqual([]);
   });
   it("always joins the team, even if the coordinator leaves it out", () => {
     const team = settleTeam([{ agent: "content-writer", reason: "x" }, { agent: "made-up", reason: "x" }], agents);

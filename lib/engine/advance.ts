@@ -137,7 +137,8 @@ async function perform(run: Run, token: string, p: Planned, step: Step, agents: 
   switch (p.stage) {
     case "research": {
       const out = await ask({ ...base, schema: researchSchema, maxOutput: 1200 }, used, same);
-      return finish(out.summary);
+      const questions = out.missing.slice(0, 5);
+      return finish(questions.length ? `${out.summary}\n\nQuestions for you. Answer in a comment and the next agents will use it:\n${questions.map((q) => `- ${q}`).join("\n")}` : out.summary);
     }
     case "strategy": {
       const out = await ask(
@@ -203,7 +204,7 @@ async function perform(run: Run, token: string, p: Planned, step: Step, agents: 
         used,
         (v) => ({ ...v, checks: v.checks.filter((c) => keys.includes(c.key)) }),
       );
-      const facts = `${run.brand_snapshot.facts}\n${run.brand_snapshot.contact}`;
+      const facts = [run.brand_snapshot.facts, run.brand_snapshot.contact, ...ctx.comments].join("\n");
       const checks = ctx.items.map((i) => {
         const c = out.checks.find((x) => x.key === i.item_key)!;
         const found = c.verdict === "fix" ? c.issues.map((x) => ({ ...x, source: "agent" as const })) : [];
