@@ -96,7 +96,7 @@ function Draft({ item, open, refresh }: { item: ContentItem; open: boolean; refr
               ))}
             </ul>
           )}
-          {item.status !== "rejected" && open && item.format !== "reel_script" && <DraftImage key={item.current_version} item={item} />}
+          {item.status !== "rejected" && open && <DraftImage key={item.current_version} item={item} />}
           <BodyView body={b} format={item.format} />
           <div className="mt-4 flex flex-wrap items-center gap-3">
             {open && item.status !== "approved" && (

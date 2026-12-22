@@ -8,7 +8,7 @@ import { supabaseItemStore } from "./item-store";
 import type { Media } from "./media";
 import { listMedia } from "./media-store";
 import { priceRows, readProfile } from "./profile";
-import { reelSchema, type Reel } from "./reel";
+import { firstReel, reelSchema, type Reel } from "./reel";
 import { canSeeItem } from "./runs";
 import { adminClient, userClient } from "./supabase/server";
 
@@ -41,7 +41,7 @@ export async function loadStudio(id: string): Promise<Studio | null> {
     id, run_id: data.run_id, status: data.status, version: data.current_version, ...item, media: images, chosen: picked.map((m) => m.id), rows,
     brand: { name: brand.data.name, logo: images.some((m) => m.id === profile.logo) ? profile.logo : null, colours: profile.colours, contact },
     design: image.success ? image.data : firstDesign(item, { photos: picked.length ? picked : images, used, rows, contact, colours: profile.colours }),
-    reel: reel.success ? reel.data : null, saved: image.success,
+    reel: item.format !== "reel_script" ? null : reel.success ? reel.data : firstReel(item.body, picked.length > 3 ? picked : images, contact, profile.colours), saved: image.success,
   };
 }
 

@@ -292,3 +292,43 @@ export function crop(photo: { w: number; h: number }, box: { w: number; h: numbe
   const w = box.w / scale, h = box.h / scale;
   return { x: (photo.w - w) * focus.x, y: (photo.h - h) * focus.y, w, h };
 }
+
+/** What lies over a reel's photo: the logo, and the scene's words on a shade. */
+export function reelOverlay(text: string, brand: Brand, measure: Measure): { page: Page; problems: string[] } {
+  const problems = new Set<string>();
+  const s = new Sheet("9:16", problems, measure, brand);
+  if (text.trim()) {
+    const f = s.size(text, { w: s.w - s.pad * 2, h: 420 }, { font: "head", max: 96, min: 56, lines: 4 }, "text of a scene");
+    const y = s.bottom - f.height, start = y - 260;
+    s.ops.push({ k: "shade", x: 0, y: start, w: s.w, h: s.h - start, ...SHADE, solidFrom: (y - 36 - start) / (s.h - start) });
+    s.text(f, { x: s.pad, y, w: s.w - s.pad * 2 }, "#ffffff", mix("#ffffff", SHADE.colour, SHADE.alpha));
+  }
+  s.mark(s.pad, s.top);
+  return { page: { w: s.w, h: s.h, ops: s.ops }, problems: [...problems] };
+}
+
+/** The last seconds of a reel: who it is from and what to do next. */
+export function reelEnd(cta: string, colours: Design["colours"], brand: Brand, measure: Measure): { page: Page; problems: string[] } {
+  const problems = new Set<string>();
+  const s = new Sheet("9:16", problems, measure, brand);
+  const { main, second } = colours;
+  s.fill(main, { x: 0, y: 0, w: s.w, h: s.h });
+  const wide = s.w - s.pad * 2;
+  const name = s.size(brand.name, { w: wide, h: 300 }, { font: "head", max: 120, min: 56, lines: 3 }, "business name");
+  const ask = s.size(cta, { w: wide - 100, h: 260 }, { font: "body", weight: 600, max: 50, min: 34, lines: 3, leading: 1.3 }, "call to action");
+  let y = 560;
+  if (brand.logo) {
+    const h = Math.min(240, 460 / brand.logo.ratio), w = h * brand.logo.ratio;
+    s.fill("#ffffff", { x: (s.w - w) / 2 - 36, y, w: w + 72, h: h + 72 }, 36);
+    s.ops.push({ k: "logo", x: (s.w - w) / 2, y: y + 36, w, h });
+    y += h + 72 + 56;
+  }
+  s.text(name, { x: s.pad, y, w: wide }, readable(main, second), main, "center");
+  y += name.height + 56;
+  if (cta.trim()) {
+    const w = Math.max(...ask.lines.map((l) => measure(l, "body", ask.size, 600))) + 100;
+    s.fill(second, { x: (s.w - w) / 2, y, w, h: ask.height + 52 }, 48);
+    s.text(ask, { x: (s.w - w) / 2 + 50, y: y + 26, w: w - 100 }, readable(second, main), second, "center");
+  } else problems.add("Write a call to action for the end.");
+  return { page: { w: s.w, h: s.h, ops: s.ops }, problems: [...problems] };
+}
