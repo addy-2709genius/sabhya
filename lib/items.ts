@@ -30,11 +30,13 @@ export const actionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("reject"), version, note: line(500, "reason").default("") }),
   z.object({ action: z.literal("schedule"), date: z.string().refine(isDate, "Choose a day."), time: z.string().refine(isTime, "Choose a time.") }),
   z.object({ action: z.literal("unschedule") }),
+  /** Only a note for the owner. Sabhya never posts anything. */
+  z.object({ action: z.literal("posted"), done: z.boolean() }),
 ]);
 export type ItemAction = z.infer<typeof actionSchema>;
 
 export type ItemState = {
-  id: string; workspace_id: string; format: Format; status: string; current_version: number;
+  id: string; workspace_id: string; format: Format; status: string; current_version: number; posted_at: string | null;
   run: { status: string; pause_reason: string | null; facts: string; blocked: string[]; goal: string; direction: string | null; brand_snapshot: Pick<Brand, "name" | "location"> };
 };
 
@@ -48,6 +50,7 @@ export interface ItemStore {
   addDecision(item: ItemState, version: number, decision: "approved" | "rejected", note: string | null, userId: string): Promise<void>;
   schedule(item: ItemState, at: string): Promise<void>;
   unschedule(id: string): Promise<void>;
+  setPosted(id: string, at: string | null): Promise<void>;
 }
 
 const STALE = "This draft changed in another tab. Reload the page and try again.";
@@ -56,6 +59,7 @@ const STALE = "This draft changed in another tab. Reload the page and try again.
 export async function applyAction(id: string, a: ItemAction, userId: string, store: ItemStore): Promise<string | null> {
   const item = await store.load(id);
   if (!canDecide(item.run)) return "The agents have not finished with this draft. You can change it when the run ends.";
+  if (item.posted_at && a.action !== "posted") return "You marked this as posted. Undo that before you change it.";
   if ("version" in a && a.version !== item.current_version) return STALE;
 
   switch (a.action) {
@@ -92,6 +96,10 @@ export async function applyAction(id: string, a: ItemAction, userId: string, sto
       return null;
     case "unschedule":
       await store.unschedule(id);
+      return null;
+    case "posted":
+      if (a.done && item.status !== "approved") return "Approve this draft before you mark it as posted.";
+      if (a.done !== Boolean(item.posted_at)) await store.setPosted(id, a.done ? new Date().toISOString() : null);
       return null;
   }
 }

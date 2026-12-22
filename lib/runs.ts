@@ -8,7 +8,7 @@ import type { Agent, Body, Channel, Coordination, Format, Issue, Run, Step } fro
 export type Message = { id: string; author: "owner" | "agent" | "system"; agent_slug: string | null; kind: string; body: string; created_at: string };
 export type ContentItem = {
   id: string; epoch: number; item_key: string; channel: Channel; format: Format; purpose: string; suggested_date: string | null; suggested_time: string | null; current_version: number;
-  body: Body; check_result: { issues: Issue[] } | null; status: string; scheduled_for: string | null;
+  body: Body; check_result: { issues: Issue[] } | null; status: string; scheduled_for: string | null; posted_at: string | null;
 };
 export type ItemVersion = { version: number; body: Body; author: "agent" | "owner"; created_at: string };
 export type AgentInfo = Pick<Agent, "slug" | "name" | "role" | "stage" | "sort">;

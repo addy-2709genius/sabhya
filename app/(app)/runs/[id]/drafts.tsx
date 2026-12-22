@@ -33,12 +33,13 @@ export function Drafts({ data, refresh }: { data: Snapshot; refresh: () => Promi
   );
 }
 
-function Draft({ item, open, refresh }: { item: ContentItem; open: boolean; refresh: () => Promise<void> }) {
+function Draft({ item, open: runOpen, refresh }: { item: ContentItem; open: boolean; refresh: () => Promise<void> }) {
   const [mode, setMode] = useState<"view" | "edit" | "reject" | "versions" | "date">("view");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const b = item.body;
+  const open = runOpen && !item.posted_at;
   const warnings = item.check_result?.issues ?? [];
 
   const act = async (action: ItemAction) => {
@@ -73,7 +74,7 @@ function Draft({ item, open, refresh }: { item: ContentItem; open: boolean; refr
     <article id={`draft-${item.id}`} className="scroll-mt-4 py-6">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
         <h3 className="min-w-0 break-words font-semibold">{b.title}</h3>
-        <p className={`text-[0.9375rem] ${TONE[item.status] ?? "text-muted"}`}>{item.status === "draft" && open ? "Edited, waiting for you to approve" : (STATUS[item.status] ?? item.status)}</p>
+        <p className={`text-[0.9375rem] ${TONE[item.status] ?? "text-muted"}`}>{item.posted_at ? "You marked this as posted" : item.status === "draft" && open ? "Edited, waiting for you to approve" : (STATUS[item.status] ?? item.status)}</p>
       </div>
       <p className="text-[0.9375rem] text-muted">
         {kind(item)}
@@ -96,7 +97,7 @@ function Draft({ item, open, refresh }: { item: ContentItem; open: boolean; refr
               ))}
             </ul>
           )}
-          {item.status !== "rejected" && open && <DraftImage key={item.current_version} item={item} />}
+          {item.status !== "rejected" && runOpen && <DraftImage key={item.current_version} item={item} />}
           <BodyView body={b} format={item.format} />
           <div className="mt-4 flex flex-wrap items-center gap-3">
             {open && item.status !== "approved" && (
@@ -105,6 +106,7 @@ function Draft({ item, open, refresh }: { item: ContentItem; open: boolean; refr
             {open && <button className="btn" disabled={busy} onClick={() => toggle("edit")}>Edit</button>}
             {open && item.status !== "rejected" && <button className="btn" disabled={busy} aria-expanded={mode === "reject"} onClick={() => toggle("reject")}>Reject</button>}
             {open && item.status !== "rejected" && <button className="btn" disabled={busy} aria-expanded={mode === "date"} onClick={() => toggle("date")}>{item.scheduled_for ? "Change date" : "Set date"}</button>}
+            {runOpen && item.status === "approved" && <button className="btn" disabled={busy} onClick={() => act({ action: "posted", done: !item.posted_at })}>{item.posted_at ? "Not posted after all" : "Mark as posted"}</button>}
             <button className="btn" onClick={copy}>{item.format === "post" ? "Copy post" : "Copy caption"}</button>
             {item.current_version > 1 && <button className="btn" aria-expanded={mode === "versions"} onClick={() => toggle("versions")}>Older versions</button>}
             <span role="status" className="text-[0.9375rem]">{copied}</span>

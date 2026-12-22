@@ -8,7 +8,7 @@ const body = (over: Partial<Body> = {}): Body => ({ title: "T", hook: "H", capti
 
 function memory(over: Partial<ItemState> = {}) {
   const s = {
-    item: { id: "i", workspace_id: "w", format: "post", status: "ready", current_version: 1, run: { status: "completed", pause_reason: null, facts: "₹3,500 a night", blocked: ["guaranteed"], goal: "More guests", direction: null, brand_snapshot: { name: "N", location: "L" } }, ...over } as ItemState,
+    item: { id: "i", workspace_id: "w", format: "post", status: "ready", current_version: 1, posted_at: null, run: { status: "completed", pause_reason: null, facts: "₹3,500 a night", blocked: ["guaranteed"], goal: "More guests", direction: null, brand_snapshot: { name: "N", location: "L" } }, ...over } as ItemState,
     body: body(), issues: 0, versions: [{ version: 1, body: body() }], log: [] as string[], at: null as string | null, raceTo: 0,
   };
   const store: ItemStore = {
@@ -27,6 +27,7 @@ function memory(over: Partial<ItemState> = {}) {
     addDecision: async (_, v, d, note, user) => void s.log.push(`${d} v${v} ${note} ${user}`),
     schedule: async (_, at) => void (s.at = at),
     unschedule: async () => void (s.at = null),
+    setPosted: async (_, at) => void (s.item.posted_at = at),
   };
   return { s, act: (a: ItemAction) => applyAction("i", a, "me", store) };
 }
@@ -94,6 +95,16 @@ describe("the owner's changes to a draft", () => {
     await m.act({ action: "reject", version: 1, note: "" });
     expect(m.s.at).toBeNull();
     expect(await m.act({ action: "schedule", date: "2027-01-01", time: "10:00" })).toMatch(/rejected/);
+  });
+
+  it("marks an approved draft as posted, then keeps it as it was until that is undone", async () => {
+    expect(await m.act({ action: "posted", done: true })).toMatch(/Approve this draft/);
+    await m.act({ action: "approve", version: 1 });
+    expect(await m.act({ action: "posted", done: true })).toBeNull();
+    expect(m.s.item.posted_at).toMatch(/^20/);
+    for (const a of [{ action: "schedule", date: "2027-01-01", time: "10:00" }, { action: "edit", version: 1, body: body() }, { action: "reject", version: 1, note: "" }] as const) expect(await m.act(a)).toMatch(/marked this as posted/);
+    expect(await m.act({ action: "posted", done: false })).toBeNull();
+    expect(await m.act({ action: "schedule", date: "2027-01-01", time: "10:00" })).toBeNull();
   });
 
   it("needs a scene in a reel and valid input", async () => {
