@@ -63,6 +63,8 @@ class BadReply extends Error {
   constructor(
     message: string,
     public tokens = 0,
+    /** Set when the reply was well-formed but broke a rule, so asking again with the reason can help. */
+    public fixable = false,
   ) {
     super(message);
   }
@@ -101,8 +103,14 @@ function config() {
     ],
     groq: [{ provider: "groq", model: process.env.GROQ_MODEL || "openai/gpt-oss-120b", label: "Groq", light: false }],
   };
+  // One model for the whole app, with no fallback. Used for the benchmark, where mixing models would be unfair.
+  const fixed = process.env.LLM_FIXED_MODEL;
+  if (fixed) {
+    const provider: ProviderName = fixed.startsWith("gemini") ? "gemini" : "groq";
+    return { order: keys[provider] ? [provider] : [], keys, targets: [{ provider, model: fixed, label: fixed, light: false }], fixed };
+  }
   const withKey = order.filter((p) => keys[p]);
-  return { order: withKey, keys, targets: withKey.flatMap((p) => models[p]) };
+  return { order: withKey, keys, targets: withKey.flatMap((p) => models[p]), fixed: null };
 }
 
 /** Keeps the provider's own words for the server log, and nothing secret. */
@@ -212,14 +220,14 @@ function parse<T>(r: LlmRequest<T>, raw: Raw): T {
   const out = r.schema.safeParse(json);
   if (!out.success) throw new BadReply("sent a reply in the wrong format", raw.tokens);
   const problem = r.check?.(out.data);
-  if (problem) throw new BadReply(problem, raw.tokens);
+  if (problem) throw new BadReply(problem, raw.tokens, true);
   return out.data;
 }
 
 type Failure = { kind: "quota" | "config" | "error"; text: string; short: string };
 
 export async function generate<T>(r: LlmRequest<T>): Promise<LlmResult<T>> {
-  const { order, keys, targets } = config();
+  const { order, keys, targets, fixed } = config();
   if (!order.length)
     throw new LlmUnavailable("config", "No AI key is set. Add GEMINI_API_KEY or GROQ_API_KEY to .env.local, restart the app, then resume.");
 
@@ -229,6 +237,7 @@ export async function generate<T>(r: LlmRequest<T>): Promise<LlmResult<T>> {
   const failures: Failure[] = [];
   /** A lighter model of the same provider only helps when the main one is busy or at its limit. */
   let tryLight = false;
+  let prompt = r.prompt;
 
   for (const [i, { provider, model, label, light }] of targets.entries()) {
     if (light && !tryLight) continue;
@@ -239,7 +248,7 @@ export async function generate<T>(r: LlmRequest<T>): Promise<LlmResult<T>> {
     for (let attempt = 0; ; attempt++) {
       await r.hooks.beforeCall();
       try {
-        const raw = await call(keys[provider]!, model, r as LlmRequest<unknown>, schema);
+        const raw = await call(keys[provider]!, model, { ...r, prompt } as LlmRequest<unknown>, schema);
         const value = parse(r, raw);
         await r.hooks.afterCall({ refund: false, tokens: raw.tokens });
         return { value, provider, model, tokens: raw.tokens, switched: failures.map((f) => f.short).join(", ") || null };
@@ -265,6 +274,11 @@ export async function generate<T>(r: LlmRequest<T>): Promise<LlmResult<T>> {
           failures.push({ kind: "config", text: `${label} did not accept its API key`, short: `${label} key not accepted` });
         } else if (e instanceof Refused || e instanceof BadReply) {
           await r.hooks.afterCall(e instanceof Refused ? { refund: true, tokens: 0 } : { refund: false, tokens: e.tokens });
+          if (e instanceof BadReply && e.fixable) {
+            console.warn(`[ai] ${model} ${e.message}`);
+            prompt = `${r.prompt}\n\nAn earlier reply was not accepted because it ${e.message}. Correct that.`;
+            if (attempt === 0) continue;
+          }
           failures.push({ kind: "error", text: `${label} ${e.message}`, short: `${label} ${e.message}` });
         } else throw e;
         break;
@@ -274,7 +288,7 @@ export async function generate<T>(r: LlmRequest<T>): Promise<LlmResult<T>> {
 
   const kinds = new Set(failures.map((f) => f.kind));
   const kind = kinds.size === 1 ? failures[0].kind : kinds.has("quota") && !kinds.has("error") ? "quota" : "error";
-  const missing = order.length === 1 ? ` No ${LABEL[order[0] === "gemini" ? "groq" : "gemini"]} backup key is set.` : "";
+  const missing = fixed ? " LLM_FIXED_MODEL is set, so no other AI was tried." : order.length === 1 ? ` No ${LABEL[order[0] === "gemini" ? "groq" : "gemini"]} backup key is set.` : "";
   const next =
     kind === "quota"
       ? "Your work is saved. Resume later, when the limit has reset."

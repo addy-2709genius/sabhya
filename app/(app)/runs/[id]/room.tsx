@@ -7,6 +7,7 @@ import type { Coordination } from "@/lib/engine/types";
 import type { Message, Snapshot } from "@/lib/runs";
 import { browserClient } from "@/lib/supabase/browser";
 import { Drafts } from "./drafts";
+import { Questions } from "./questions";
 
 type State = "waiting" | "working" | "done" | "stopped";
 const STATE_LABEL: Record<State, string> = { waiting: "Waiting", working: "Working", done: "Done", stopped: "Did not finish" };
@@ -126,6 +127,7 @@ export function LiveRoom({ initial }: { initial: Snapshot }) {
 
       {offline && <p role="alert" className="border-b border-line py-3 text-alert">The connection dropped. Trying again. Finished steps are saved.</p>}
       <RunNotice data={data} refresh={refresh} />
+      {data.questions.length > 0 && <Questions key={data.questions.map((q) => q.text).join()} data={data} send={(answers) => send(id, { action: "answer", answers })} refresh={refresh} />}
 
       <div role="group" aria-label="Show" className="grid grid-cols-3 border-b border-line lg:hidden">
         {TABS.map((t) => (
@@ -202,7 +204,7 @@ function RunNotice({ data, refresh }: { data: Snapshot; refresh: () => Promise<v
         {error && <span role="alert" className="block text-alert">{error}</span>}
       </p>
       {run.status === "running" && <button className="btn" disabled={busy} onClick={() => act("pause")}>Pause</button>}
-      {run.status === "paused" && !limit && <button className="btn btn-main" disabled={busy} onClick={() => act("resume")}>Resume</button>}
+      {run.status === "paused" && !limit && !data.questions.length && <button className="btn btn-main" disabled={busy} onClick={() => act("resume")}>Resume</button>}
       {(run.status === "completed" || limit) && <Link href="/home" className="btn">Start a new run</Link>}
     </div>
   );

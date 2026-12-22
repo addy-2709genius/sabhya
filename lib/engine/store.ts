@@ -13,6 +13,8 @@ export interface Store {
   skillsFor(agentSlug: string): Promise<Skill[]>;
   industry(slug: string): Promise<Industry>;
   comments(runId: string): Promise<string[]>;
+  /** The owner's answers to the agents' questions, as saved by formatAnswers. */
+  answers(runId: string): Promise<string[]>;
   items(runId: string, epoch: number): Promise<Item[]>;
   startStep(run: Run, p: Planned): Promise<Step>;
   updateStep(stepId: string, patch: Partial<Step> & { finished_at?: string }): Promise<void>;
@@ -53,6 +55,10 @@ export function supabaseStore(db: SupabaseClient): Store {
         db.from("messages").select("body").eq("run_id", id).eq("kind", "comment").order("created_at", { ascending: false }).limit(5),
       );
       return (rows as { body: string }[]).map((r) => r.body).reverse();
+    },
+    async answers(id) {
+      const rows = await must(db.from("messages").select("body").eq("run_id", id).eq("author", "owner").eq("kind", "note").order("created_at"));
+      return (rows as { body: string }[]).map((r) => r.body);
     },
     items: (id, epoch) => must(db.from("content_items").select("*").eq("run_id", id).eq("epoch", epoch).order("position")),
     async startStep(run, p) {

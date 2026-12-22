@@ -3,7 +3,7 @@ import type { Agent, Coordination, Critique, Pick, Run, Stage, Step } from "./ty
 export const MAX_REVISIONS = 2;
 export const MIN_AGENTS = 4;
 export const MAX_AGENTS = 7;
-const REQUIRED: Agent["stage"][] = ["strategy", "draft", "critique", "compliance"];
+const REQUIRED: Agent["stage"][] = ["research", "strategy", "draft", "critique", "compliance"];
 
 export type Planned = { key: string; stage: Stage; round: number; agentSlug: string | null };
 

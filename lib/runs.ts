@@ -1,6 +1,9 @@
 import "server-only";
 import { getUserId, userClient } from "./supabase/server";
-import type { Body, Format, Issue, Run, Step } from "./engine/types";
+import { today } from "./calendar";
+import { currentSteps } from "./engine/plan";
+import { bookingTiming, questionsFor, timingNote, type Question } from "./engine/owner";
+import type { Body, Format, Issue, Research, Run, Step } from "./engine/types";
 
 export type Message = { id: string; author: "owner" | "agent" | "system"; agent_slug: string | null; kind: string; body: string; created_at: string };
 export type ContentItem = {
@@ -9,7 +12,16 @@ export type ContentItem = {
 };
 export type ItemVersion = { version: number; body: Body; author: "agent" | "owner"; created_at: string };
 export type AgentInfo = { slug: string; name: string; role: string };
-export type Snapshot = { run: Run; steps: Step[]; messages: Message[]; items: ContentItem[]; agents: AgentInfo[] };
+export type Snapshot = { run: Run; steps: Step[]; messages: Message[]; items: ContentItem[]; agents: AgentInfo[]; questions: Question[]; timing: string | null };
+
+/** What the owner must answer or skip before the plan starts. Empty unless the run is waiting for that. */
+export function openQuestions(run: Run, steps: Step[], messages: Pick<Message, "author" | "kind" | "body">[]) {
+  const now = currentSteps(run, steps);
+  const research = now.find((s) => s.stage === "research" && s.status === "done")?.output as Research | undefined;
+  const waiting = run.status === "paused" && !now.some((s) => s.stage === "strategy" && s.status === "done");
+  const notes = messages.filter((m) => m.author === "owner" && m.kind === "note").map((m) => m.body);
+  return { questions: waiting ? questionsFor(run, research, notes, today()) : [], timing: timingNote(bookingTiming(run, research, notes, today())) };
+}
 
 const isUuid = (s: string) => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(s);
 
@@ -47,5 +59,6 @@ export async function loadSnapshot(id: string): Promise<Snapshot | null> {
       .filter((i) => i.epoch === run.data.epoch)
       .map(({ calendar_events: e, ...i }) => ({ ...i, scheduled_for: (Array.isArray(e) ? e[0] : e)?.scheduled_for ?? null })),
     agents: agents.data!,
+    ...openQuestions(run.data, steps.data!, messages.data!),
   };
 }

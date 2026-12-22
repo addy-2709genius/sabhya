@@ -86,6 +86,10 @@ export const researchSchema = z.object({
   timing: z.array(z.string()),
   strong_facts: z.array(z.string()),
   missing: z.array(z.string()).describe("missing details as questions to the owner, five at most"),
+  booking: z.object({
+    wants_bookings: z.boolean().describe("true if the goal is to fill a stay, event or date, even if it does not say so directly"),
+    stay_from: z.string().describe("first date guests would stay, YYYY-MM-DD, only if the goal or facts give it or it is a fixed-date holiday; otherwise empty"),
+  }),
 });
 
 export const strategySchema = z.object({
@@ -97,6 +101,7 @@ export const strategySchema = z.object({
       format: z.enum(["post", "reel_script"]),
       purpose: z.string().describe("the job of this item, 12 words at most"),
       angle: z.string().describe("one sentence"),
+      asks_to_book: z.boolean().describe("true if this item asks readers to book or enquire about a stay"),
       date: z.string().describe("YYYY-MM-DD inside the posting window"),
     }),
   ),
@@ -130,7 +135,8 @@ export const critiqueSchema = z.object({
       key: z.string(),
       verdict: z.enum(["pass", "revise"]),
       weakest_line: z.string().describe("quoted, or empty if pass"),
-      fix: z.string().describe("one specific change, or empty if pass"),
+      fix: z.string().describe("one specific change that the business facts already support, or empty if pass"),
+      question: z.string().describe("if a better draft needs a fact that is missing, a question to the owner; otherwise empty"),
     }),
   ),
 });
@@ -147,12 +153,14 @@ export const complianceSchema = z.object({
 });
 
 export type Body = z.infer<typeof bodySchema>;
-export type Research = z.infer<typeof researchSchema>;
-export type Critique = z.infer<typeof critiqueSchema>;
+/** Runs saved before booking dates were added have no `booking`. */
+type ResearchReply = z.infer<typeof researchSchema>;
+export type Research = Omit<ResearchReply, "booking"> & { booking?: ResearchReply["booking"] };
+export type Critique = z.infer<typeof critiqueSchema> & { questions?: string[] };
 export type Compliance = z.infer<typeof complianceSchema>;
 export type Issue = Compliance["checks"][number]["issues"][number] & { source: "agent" | "rule" };
 
-export type PlanItem = { key: string; format: Format; purpose: string; angle: string; date: string | null };
+export type PlanItem = { key: string; format: Format; purpose: string; angle: string; date: string | null; asks_to_book?: boolean };
 export type Strategy = { summary: string; brief: string; theme: string; items: PlanItem[] };
 export type Pick = { agent: string; reason: string; added_by: "coordinator" | "rule" };
 export type Coordination = { picks: Pick[] };

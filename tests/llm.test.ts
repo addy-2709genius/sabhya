@@ -69,6 +69,21 @@ describe("generate", () => {
     expect(count.reserved - count.refunded).toBe(1);
   });
 
+  it("uses only the fixed model, and never another one, when it is set for the benchmark", async () => {
+    vi.stubEnv("LLM_FIXED_MODEL", "gemini-3.5-flash-lite");
+    replies = [busy, busy];
+    const err = await ask().catch((e) => e);
+    expect(err.message).toMatch(/no other AI was tried/);
+    expect(new Set(calls.map((c) => c.body.model))).toEqual(new Set(["gemini-3.5-flash-lite"]));
+  });
+
+  it("asks the same model once more, with the reason, when a reply breaks a rule", async () => {
+    replies = [gemini('{"word":"no"}'), gemini('{"word":"yes"}')];
+    const res = await generate({ system: "s", prompt: "p", schema, maxOutput: 100, hooks, check: (v) => (v.word === "no" ? "said no" : null) });
+    expect(res).toMatchObject({ value: { word: "yes" }, switched: null });
+    expect(calls[1].body.input).toContain("because it said no");
+  });
+
   it("does not report a switch when a retry of the main model works", async () => {
     replies = [busy, gemini('{"word":"hi"}')];
     expect(await ask()).toMatchObject({ model: "gemini-3.8-flash", switched: null });

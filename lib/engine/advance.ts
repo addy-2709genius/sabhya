@@ -1,7 +1,11 @@
 import "server-only";
 import { generate, LlmUnavailable, type LlmRequest, type LlmResult } from "../llm";
 import { isDate } from "../dates";
+import { today } from "../calendar";
 import { ruleIssues } from "./claims";
+import { groundReviews } from "./critic";
+import { answeredText, asked, availabilityIssues, bookingTiming, fitDate, questionsFor, timingNote } from "./owner";
+import { fitScenes, reelProblem } from "./reel";
 import { currentSteps, nextStep, settleTeam, type Planned } from "./plan";
 import { COORDINATOR_SYSTEM, coordinatorPrompt, MAX_ITEMS, pickSkills, stepPrompt, systemPrompt, type StepContext } from "./prompts";
 import type { Store } from "./store";
@@ -34,7 +38,7 @@ function covers(expected: string[], got: { key: string }[]) {
 }
 
 /** Runs exactly one saved step of a run. Safe to call again after any crash. */
-export async function advance(runId: string, store: Store, llm: Generate = generate): Promise<AdvanceResult> {
+export async function advance(runId: string, store: Store, llm: Generate = generate, now = today()): Promise<AdvanceResult> {
   const token = crypto.randomUUID();
   const run = await store.claim(runId, token, LEASE_SECONDS);
   if (!run) {
@@ -45,10 +49,19 @@ export async function advance(runId: string, store: Store, llm: Generate = gener
   let step: Step | null = null;
   try {
     const agents = await store.agents();
-    const planned = nextStep(run, await store.steps(runId), agents);
+    const saved = await store.steps(runId);
+    const planned = nextStep(run, saved, agents);
+    if (planned?.stage === "strategy") {
+      const research = saved.find((s) => s.stage === "research" && s.status === "done")?.output as Research | undefined;
+      const waiting = questionsFor(run, research, await store.answers(runId), now);
+      if (waiting.length) {
+        await store.pause(runId, "owner", `The agents have ${waiting.length === 1 ? "a question" : `${waiting.length} questions`} for you. Answer or skip ${waiting.length === 1 ? "it" : "them"} to start the plan.`);
+        return "stopped";
+      }
+    }
     if (planned) {
       step = await store.startStep(run, planned);
-      await perform(run, token, planned, step, agents, store, llm);
+      await perform(run, token, planned, step, agents, store, llm, now);
     }
 
     const after = await store.run(runId);
@@ -70,14 +83,19 @@ export async function advance(runId: string, store: Store, llm: Generate = gener
   }
 }
 
-async function perform(run: Run, token: string, p: Planned, step: Step, agents: Agent[], store: Store, llm: Generate) {
+async function perform(run: Run, token: string, p: Planned, step: Step, agents: Agent[], store: Store, llm: Generate, now: string) {
   const steps = currentSteps(run, await store.steps(run.id)).filter((s) => s.status === "done");
   const output = <T>(stage: string, round?: number) =>
     steps.find((s) => s.stage === stage && (round === undefined || s.round === round))?.output as T | undefined;
 
   const industry = await store.industry(run.brand_snapshot.industry_slug);
+  const answers = await store.answers(run.id);
+  const timing = bookingTiming(run, output<Research>("research"), answers, now);
   const ctx: StepContext = {
     run,
+    today: now,
+    answers: answeredText(answers),
+    timing,
     comments: await store.comments(run.id),
     industry,
     research: output<Research>("research"),
@@ -113,6 +131,8 @@ async function perform(run: Run, token: string, p: Planned, step: Step, agents: 
     return out;
   }
   const same = <T,>(v: T) => v;
+  const facts = [run.brand_snapshot.facts, run.brand_snapshot.contact, ctx.answers, ...ctx.comments].join("\n");
+  const list = (qs: string[]) => qs.map((q) => `- ${q}`).join("\n");
   const finish = async (message: string) => {
     await store.say(run, step, message);
     await store.updateStep(step.id, { status: "done", status_note: switched, finished_at: new Date().toISOString() });
@@ -137,20 +157,20 @@ async function perform(run: Run, token: string, p: Planned, step: Step, agents: 
   switch (p.stage) {
     case "research": {
       const out = await ask({ ...base, schema: researchSchema, maxOutput: 1200 }, used, same);
-      const questions = out.missing.slice(0, 5);
-      return finish(questions.length ? `${out.summary}\n\nQuestions for you. Answer in a comment and the next agents will use it:\n${questions.map((q) => `- ${q}`).join("\n")}` : out.summary);
+      const questions = questionsFor(run, out, answers, now).map((q) => q.text);
+      const note = timingNote(bookingTiming(run, out, answers, now));
+      return finish([out.summary, note, questions.length && `Questions for you:\n${list(questions)}`].filter(Boolean).join("\n\n"));
     }
     case "strategy": {
       const out = await ask(
-        { ...base, schema: strategySchema, maxOutput: 1200, check: (v) => (v.items.length ? null : "returned an empty plan") },
+        { ...base, schema: strategySchema, maxOutput: 1200, check: (v) => (!v.items.length ? "returned an empty plan" : timing?.late && !timing.roomsFree && v.items.some((i) => i.asks_to_book) ? "asked for bookings although the owner has not confirmed that rooms are free" : null) },
         used,
         (v): Strategy => ({
           ...v,
-          items: v.items.slice(0, MAX_ITEMS).map((i, n) => ({
-            ...i,
-            key: `item-${n + 1}`,
-            date: isDate(i.date) && i.date >= run.post_from && i.date <= run.post_until ? i.date : null,
-          })),
+          items: v.items.slice(0, MAX_ITEMS).map((i, n) => {
+            const date = isDate(i.date) ? fitDate(i.date, i.asks_to_book, timing) : "";
+            return { ...i, key: `item-${n + 1}`, date: date >= run.post_from && date >= now && date <= run.post_until ? date : null };
+          }),
         }),
       );
       return finish(out.summary);
@@ -168,12 +188,12 @@ async function perform(run: Run, token: string, p: Planned, step: Step, agents: 
           check: (v) => {
             const gap = covers(wanted, v.items);
             if (gap) return gap;
-            const reel = v.items.find((i) => plan.find((x) => x.key === i.key)?.format === "reel_script" && !i.scenes.length);
-            return reel ? "returned a reel without scenes" : null;
+            const reels = v.items.filter((i) => plan.find((x) => x.key === i.key)?.format === "reel_script");
+            return reels.map(reelProblem).find(Boolean) ?? null;
           },
         },
         used,
-        (v) => ({ ...v, items: v.items.filter((i) => wanted.includes(i.key)) }),
+        (v) => ({ ...v, items: v.items.filter((i) => wanted.includes(i.key)).map((i) => ({ ...i, scenes: fitScenes(i.scenes) })) }),
       );
       await store.saveDrafts(
         run,
@@ -191,11 +211,14 @@ async function perform(run: Run, token: string, p: Planned, step: Step, agents: 
       const out = await ask(
         { ...base, schema: critiqueSchema, maxOutput: 1000, check: (v) => covers(keys, v.reviews) },
         used,
-        (v) => ({ ...v, reviews: v.reviews.filter((r) => keys.includes(r.key)) }),
+        (v): Critique => ({
+          ...v,
+          ...groundReviews(v.reviews.filter((r) => keys.includes(r.key)), facts, [...asked(answers), ...(output<Research>("research")?.missing ?? []), ...(output<Critique>("critique", p.round - 1)?.questions ?? [])]),
+        }),
       );
       const fixes = out.reviews.filter((r) => r.verdict === "revise");
       const label = (k: string) => ctx.items.find((i) => i.item_key === k)!.body.title;
-      return finish([out.summary, ...fixes.map((f) => `${label(f.key)}: ${f.fix}`)].join("\n"));
+      return finish([out.summary, ...fixes.map((f) => `${label(f.key)}: ${f.fix}`), ...(out.questions?.length ? [`\nQuestions for you. Answer in a comment while the run is open, or add the details to your business page:\n${list(out.questions)}`] : [])].join("\n"));
     }
     case "compliance": {
       const keys = ctx.items.map((i) => i.item_key);
@@ -204,14 +227,13 @@ async function perform(run: Run, token: string, p: Planned, step: Step, agents: 
         used,
         (v) => ({ ...v, checks: v.checks.filter((c) => keys.includes(c.key)) }),
       );
-      const facts = [run.brand_snapshot.facts, run.brand_snapshot.contact, ...ctx.comments].join("\n");
       const checks = ctx.items.map((i) => {
         const c = out.checks.find((x) => x.key === i.item_key)!;
         const found = c.verdict === "fix" ? c.issues.map((x) => ({ ...x, source: "agent" as const })) : [];
         // A "fix" with no detail still must not show as ready.
         if (c.verdict === "fix" && !found.length)
           found.push({ quote: "", problem: "The checker asked for a change but gave no detail. Read this one closely.", suggestion: "", source: "agent" });
-        return { key: i.item_key, issues: [...found, ...ruleIssues(i.body, facts, industry.blocked_phrases)] };
+        return { key: i.item_key, issues: [...found, ...ruleIssues(i.body, facts, industry.blocked_phrases), ...availabilityIssues(i.body, timing)] };
       });
       await store.saveChecks(run, step.epoch, checks);
       const flagged = checks.filter((c) => c.issues.length).length;

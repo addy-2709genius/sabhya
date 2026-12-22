@@ -1,5 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { answeredText } from "./engine/owner";
 import type { ItemState, ItemStore } from "./items";
 import type { Body, Brand } from "./engine/types";
 
@@ -17,9 +18,9 @@ export function supabaseItemStore(db: SupabaseClient): ItemStore {
       const brand = row.runs.brand_snapshot;
       const [industry, comments] = await Promise.all([
         must(db.from("industries").select("blocked_phrases").eq("slug", brand.industry_slug).single()),
-        must(db.from("messages").select("body").eq("run_id", row.run_id).eq("kind", "comment").eq("author", "owner")),
+        must(db.from("messages").select("body, kind").eq("run_id", row.run_id).in("kind", ["comment", "note"]).eq("author", "owner")),
       ]);
-      const facts = [brand.facts, brand.contact, ...(comments as { body: string }[]).map((c) => c.body)].join("\n");
+      const facts = [brand.facts, brand.contact, ...(comments as { body: string; kind: string }[]).map((c) => (c.kind === "note" ? answeredText([c.body]) : c.body))].join("\n");
       return {
         id: row.id, workspace_id: row.workspace_id, format: row.format, status: row.status, current_version: row.current_version,
         run: { status: row.runs.status, pause_reason: row.runs.pause_reason, facts, blocked: (industry as { blocked_phrases: string[] }).blocked_phrases },

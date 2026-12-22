@@ -17,7 +17,7 @@ function memory(run: Partial<Run> = {}) {
     brand_snapshot: { name: "River House", industry_slug: "hospitality", location: "Coorg", facts: "Three rooms. ₹3,500 a night with breakfast.", contact: "WhatsApp", voice: "Warm" },
     status: "running", pause_reason: null, pause_message: null, epoch: 0, direction: null, calls_used: 0, call_limit: 12, tokens_used: 0, token_limit: 60000, created_at: "", ...run,
   };
-  const s = { run: r, steps: [] as Step[], items: [] as (Item & { epoch: number; version: number; issues?: Issue[] })[], said: [] as string[], comments: [] as string[], locked: false, failSave: false };
+  const s = { run: r, steps: [] as Step[], items: [] as (Item & { epoch: number; version: number; issues?: Issue[] })[], said: [] as string[], comments: [] as string[], answers: [] as string[], locked: false, failSave: false };
   const store: Store = {
     claim: async () => (s.locked || r.status !== "running" ? null : ((s.locked = true), structuredClone(r))),
     release: async () => void (s.locked = false),
@@ -27,6 +27,7 @@ function memory(run: Partial<Run> = {}) {
     skillsFor: async (slug) => seedAgents.find((a) => a.slug === slug)!.skills.map((k) => seedSkills.find((x) => x.slug === k) as unknown as Skill),
     industry: async () => industries[0],
     comments: async () => s.comments,
+    answers: async () => s.answers,
     items: async (_, epoch) => s.items.filter((i) => i.epoch === epoch).sort((a, b) => a.item_key.localeCompare(b.item_key)),
     startStep: async (run, p) => {
       let st = s.steps.find((x) => x.epoch === run.epoch && x.step_key === p.key);
@@ -53,9 +54,9 @@ function memory(run: Partial<Run> = {}) {
 }
 
 const seen: { stage: string; system: string; prompt: string }[] = [];
-type Opts = { revise?: number; draft?: Partial<Body>; switched?: string | null; onStage?: (stage: string) => void };
+type Opts = { revise?: number; fix?: string; draft?: Partial<Body>; switched?: string | null; missing?: string[]; onStage?: (stage: string) => void };
 /** Stands in for the AI in tests only. It replies in the right format for each step. */
-function fakeAi({ revise = 0, draft = {}, switched = null, onStage }: Opts = {}) {
+function fakeAi({ revise = 0, fix = "Be specific", draft = {}, switched = null, missing = [], onStage }: Opts = {}) {
   let critiques = 0;
   return (async (q: { system: string; prompt: string; hooks: { beforeCall(): Promise<void>; afterCall(r: object): Promise<void> }; schema: { parse(v: unknown): unknown }; check?: (v: never) => string | null }) => {
     await q.hooks.beforeCall();
@@ -66,10 +67,10 @@ function fakeAi({ revise = 0, draft = {}, switched = null, onStage }: Opts = {})
     const keys = [...new Set([...q.prompt.matchAll(/^\[(item-\d)\]/gm)].map((m) => m[1]))];
     const reply = {
       coordinate: () => ({ picks: agents.map((a) => ({ agent: a.slug, reason: "Useful." })) }),
-      research: () => ({ summary: "Families.", audience: ["Families"], doubts: [], timing: [], strong_facts: ["Three rooms"], missing: ["What time is check-in?"] }),
-      strategy: () => ({ summary: "Plan.", brief: "b", theme: "t", items: [{ format: "post", purpose: "Teach", angle: "a", date: "2027-10-21" }, { format: "reel_script", purpose: "Show", angle: "b", date: "2030-01-01" }] }),
-      draft: () => ({ summary: "Drafts.", items: keys.map((key) => ({ key, ...body(draft), scenes: [{ seconds: 5, shot: "s", voice: "v", on_screen: "o" }] })) }),
-      critique: () => ({ summary: "Review.", reviews: keys.map((key, i) => ({ key, verdict: i === 0 && critiques < revise ? "revise" : "pass", weakest_line: "", fix: "Be specific" })) }),
+      research: () => ({ summary: "Families.", audience: ["Families"], doubts: [], timing: [], strong_facts: ["Three rooms"], missing, booking: { wants_bookings: false, stay_from: "" } }),
+      strategy: () => ({ summary: "Plan.", brief: "b", theme: "t", items: [{ format: "post", purpose: "Teach", angle: "a", date: "2027-10-21", asks_to_book: false }, { format: "reel_script", purpose: "Show", angle: "b", date: "2030-01-01", asks_to_book: false }] }),
+      draft: () => ({ summary: "Drafts.", items: keys.map((key) => ({ key, ...body(draft), ...(key === "item-2" && { caption: draft.caption && draft.caption.length > 150 ? draft.caption : "word ".repeat(30) }), scenes: Array(4).fill({ seconds: 5, shot: "s", voice: "v", on_screen: "o" }) })) }),
+      critique: () => ({ summary: "Review.", reviews: keys.map((key, i) => ({ key, verdict: i === 0 && critiques < revise ? "revise" : "pass", weakest_line: "", fix, question: "" })) }),
       compliance: () => ({ summary: "Checked.", checks: keys.map((key) => ({ key, verdict: "pass", issues: [] })) }),
     }[stage as "draft"]!();
     if (stage === "critique") critiques++;
@@ -130,8 +131,29 @@ describe("a full run", () => {
 
   it("turns missing facts into questions for the owner", async () => {
     const { s, store } = memory();
-    await runAll(store, fakeAi());
+    await runAll(store, fakeAi({ missing: ["What time is check-in?"] }));
     expect(s.said[1]).toMatch(/Questions for you[\s\S]*- What time is check-in\?/);
+  });
+
+  it("waits for the owner's answers before the plan starts, then uses them", async () => {
+    const { s, r, store } = memory();
+    const ai = fakeAi({ missing: ["What time is check-in?"] });
+    expect(await runAll(store, ai)).toBe("stopped");
+    expect(stages()).toEqual(["coordinate", "research"]);
+    expect(r).toMatchObject({ status: "paused", pause_reason: "owner", pause_message: expect.stringMatching(/a question for you/) });
+    s.answers.push("What time is check-in?\n2 pm");
+    r.status = "running";
+    expect(await runAll(store, ai)).toBe("completed");
+    expect(seen.find((x) => x.stage === "strategy")!.prompt).toContain("What time is check-in? 2 pm");
+  });
+
+  it("does not send a draft back when the critic asks for a missing price", async () => {
+    const { s, store } = memory();
+    const facts = { ...(await store.run("r")).brand_snapshot, facts: "Three rooms." };
+    store.claim = ((claim) => async (...a: Parameters<typeof claim>) => { const c = await claim(...a); return c && { ...c, brand_snapshot: facts }; })(store.claim);
+    await runAll(store, fakeAi({ revise: 99, fix: "Mention pricing transparency." }));
+    expect(stages()).toEqual(["coordinate", "research", "strategy", "draft", "critique", "compliance"]);
+    expect(s.said.join()).toContain("What are your prices, and what do they include?");
   });
 
   it("loads only the skills for the planned formats", async () => {
@@ -236,7 +258,7 @@ describe("compliance", () => {
   it("always joins the team, even if the coordinator leaves it out", () => {
     const team = settleTeam([{ agent: "content-writer", reason: "x" }, { agent: "made-up", reason: "x" }], agents);
     expect(team.map((t) => [t.agent, t.added_by])).toEqual([
-      ["campaign-strategist", "rule"], ["content-writer", "coordinator"], ["critic", "rule"], ["compliance-checker", "rule"],
+      ["guest-season-researcher", "rule"], ["campaign-strategist", "rule"], ["content-writer", "coordinator"], ["critic", "rule"], ["compliance-checker", "rule"],
     ]);
   });
 });

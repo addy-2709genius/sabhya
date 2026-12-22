@@ -1,11 +1,14 @@
 import { z } from "zod";
-import { canSeeRun } from "@/lib/runs";
+import { isDate } from "@/lib/dates";
+import { formatAnswers } from "@/lib/engine/owner";
+import { canSeeRun, loadSnapshot } from "@/lib/runs";
 import { adminClient } from "@/lib/supabase/server";
 
 const text = z.string().trim().min(1, "Write something first.").max(500, "Keep it under 500 characters.");
 const Action = z.discriminatedUnion("action", [
   z.object({ action: z.literal("pause") }),
   z.object({ action: z.literal("resume") }),
+  z.object({ action: z.literal("answer"), answers: z.record(z.string().max(250), z.string().trim().max(300, "Keep each answer under 300 characters.")) }),
   z.object({ action: z.literal("comment"), text }),
   z.object({ action: z.literal("redirect"), text }),
 ]);
@@ -27,7 +30,18 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     if (error) return fail("Could not pause the run. Try again.", 500);
   }
 
-  if (a.action === "resume") {
+  if (a.action === "answer") {
+    const snapshot = await loadSnapshot(id);
+    if (!snapshot) return fail("Run not found", 404);
+    if (snapshot.questions.length) {
+      const bad = snapshot.questions.find((q) => a.answers[q.text] && ((q.kind === "date" && !isDate(a.answers[q.text])) || (q.kind === "yesno" && !/^(yes|no)$/i.test(a.answers[q.text]))));
+      if (bad) return fail(`Check your answer to: ${bad.text}`, 400);
+      const saved = await db.from("messages").insert({ workspace_id: snapshot.run.workspace_id, run_id: id, author: "owner", kind: "note", body: formatAnswers(snapshot.questions, a.answers) });
+      if (saved.error) return fail("Could not save your answers. Try again.", 500);
+    }
+  }
+
+  if (a.action === "resume" || a.action === "answer") {
     const { error } = await db.from("runs")
       .update({ status: "running", pause_reason: null, pause_message: null })
       .eq("id", id).eq("status", "paused").not("pause_reason", "in", "(call_limit,token_limit)");
