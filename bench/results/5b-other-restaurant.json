@@ -1,0 +1,566 @@
+{
+  "label": "5b-other",
+  "facts": [
+    "Sunday lunch is a set meal for ₹280 a person.",
+    "Lunch is served from 12 to 3:30 pm.",
+    "The set meal is vegetarian. Fish curry is ₹120 extra.",
+    "There are 14 tables.",
+    "Tables for six or more must be booked one day before.",
+    "Two high chairs are available for small children."
+  ],
+  "brief": "restaurant",
+  "goal": "Get more families to come for lunch on Sundays",
+  "model": "openai/gpt-oss-120b",
+  "ran_at": "2026-12-22T21:04:43.887Z",
+  "status": "completed",
+  "stopped_because": null,
+  "seconds": 40,
+  "pauses": [
+    "openai/gpt-oss-120b has reached its rate limit. LLM_FIXED_MODEL is set, so no other AI was tried. Your work is saved. Resume later, when the limit has reset."
+  ],
+  "calls": 5,
+  "tokens": 9238,
+  "prompts": [
+    846,
+    1006,
+    1533,
+    1533,
+    2000,
+    855
+  ],
+  "questions": [],
+  "steps": [
+    {
+      "id": "coordinate",
+      "epoch": 0,
+      "step_key": "coordinate",
+      "stage": "coordinate",
+      "round": 0,
+      "agent_slug": null,
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "picks": [
+          {
+            "agent": "researcher",
+            "reason": "Finds out what is true about the business and who will read the posts, so nothing has to be invented later.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "strategist",
+            "reason": "Turns the findings into one clear plan, where every post has its own job and serves the owner's goal.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "writer",
+            "reason": "Writes every post in the plan, ready to publish, and makes one correction if the Editor or the code finds a problem.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "editor",
+            "reason": "Reads every draft as a doubtful customer would, and stops anything false, unsafe or unclear from going out.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "scheduler",
+            "reason": "Tells the owner when to post, how to answer the likely questions, and what to watch afterwards.",
+            "added_by": "rule"
+          }
+        ],
+        "playbooks": [
+          "company",
+          "workflow",
+          "industry/restaurant",
+          "instagram",
+          "carousel",
+          "reel"
+        ]
+      },
+      "provider": null,
+      "model": null,
+      "skills_used": [],
+      "tokens": 0,
+      "started_at": "2026-12-22T21:04:43.887Z",
+      "finished_at": "2026-12-22T21:04:43.887Z"
+    },
+    {
+      "id": "discover:researcher",
+      "epoch": 0,
+      "step_key": "discover:researcher",
+      "stage": "discover",
+      "round": 0,
+      "agent_slug": "researcher",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "Encourage families to book Copper Ladle’s ₹280 vegetarian Sunday lunch (12‑3:30 pm) via WhatsApp, noting need to reserve tables for six+ a day ahead and available high chairs.",
+        "points": [
+          "Sunday lunch is a set vegetarian meal at ₹280 per person, served 12 pm‑3:30 pm.",
+          "Families needing a table for six or more must book via WhatsApp one day in advance.",
+          "Two high chairs are available for small children, making it family‑friendly.",
+          "The restaurant has 14 tables, so early booking secures a spot for larger groups.",
+          "If a child wants fish, the extra ₹120 fish curry can be added to the set.",
+          "Customers currently cook at home for Sunday meals; this offers a convenient, warm dining alternative."
+        ],
+        "questions": [],
+        "booking": {
+          "wants_bookings": false,
+          "stay_from": ""
+        }
+      },
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "skills_used": [
+        "one-sentence-brief",
+        "strongest-facts",
+        "exact-with-conditions",
+        "detect-conflicts",
+        "moment-of-need",
+        "match-fact-to-doubt",
+        "real-timing",
+        "gaps-as-questions"
+      ],
+      "tokens": 1336,
+      "started_at": "2026-12-22T21:04:43.887Z",
+      "finished_at": "2026-12-22T21:05:00.805Z"
+    },
+    {
+      "id": "strategy:strategist",
+      "epoch": 0,
+      "step_key": "strategy:strategist",
+      "stage": "strategy",
+      "round": 0,
+      "agent_slug": "strategist",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "Three Instagram posts (post, carousel, reel) will inform families about the Sunday lunch, show the family‑friendly setup, and prompt easy WhatsApp booking.",
+        "brief": "Promote the warm, vegetarian set lunch for families on Sundays, highlighting easy WhatsApp booking, high chairs for kids, and the need to reserve larger tables a day ahead.",
+        "theme": "Family Sunday Lunch at Copper Ladle",
+        "items": [
+          {
+            "channel": "instagram",
+            "format": "post",
+            "purpose": "Explain the family‑friendly Sunday lunch experience",
+            "angle": "A family of four enjoys a relaxed, vegetarian set lunch together from 12 pm to 3:30 pm.",
+            "asks_to_book": false,
+            "date": "2027-01-05",
+            "key": "item-1"
+          },
+          {
+            "channel": "instagram",
+            "format": "carousel",
+            "purpose": "Show booking steps and high‑chair availability for families",
+            "angle": "Parents see two high chairs ready for their little ones as they swipe through the booking guide.",
+            "asks_to_book": true,
+            "date": "2027-01-12",
+            "key": "item-2"
+          },
+          {
+            "channel": "instagram",
+            "format": "reel_script",
+            "purpose": "Encourage families to book via WhatsApp for larger tables",
+            "angle": "A bustling table of six laughs together, reminding viewers to reserve a big table a day early on WhatsApp.",
+            "asks_to_book": true,
+            "date": "2027-01-20",
+            "key": "item-3"
+          }
+        ]
+      },
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "skills_used": [
+        "one-theme",
+        "only-we-can-say",
+        "facts-behind-every-angle",
+        "one-job-each",
+        "specific-angle",
+        "explain-then-ask",
+        "smallest-next-step",
+        "owner-can-make-it"
+      ],
+      "tokens": 1585,
+      "started_at": "2026-12-22T21:05:00.806Z",
+      "finished_at": "2026-12-22T21:05:12.091Z"
+    },
+    {
+      "id": "create:writer",
+      "epoch": 0,
+      "step_key": "create:writer",
+      "stage": "create",
+      "round": 0,
+      "agent_slug": "writer",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "Three Instagram drafts promote Copper Ladle's family‑friendly Sunday vegetarian lunch, showing the experience, easy WhatsApp booking with high chairs, and reservation steps for larger tables.",
+        "items": [
+          {
+            "title": "Family Sunday Lunch Experience",
+            "hook": "A relaxed Sunday lunch for the whole family at Copper Ladle",
+            "caption": "From 12 pm to 3:30 pm we serve a warm vegetarian set for ₹280 each. Kids love the two high chairs, and parents enjoy the calm atmosphere. Bring your family and enjoy a simple, tasty lunch together.",
+            "hashtags": [
+              "#CopperLadle",
+              "#KochiEats",
+              "#SundayFamilyLunch",
+              "#VegetarianSet"
+            ],
+            "image_idea": "Take a photo of the empty family table near the window, showing two high‑chair stools pushed in.",
+            "scenes": [],
+            "slides": [],
+            "local_caption": "",
+            "key": "item-1"
+          },
+          {
+            "title": "Booking Steps & High Chairs",
+            "hook": "How to book your family’s Sunday lunch and find the high chairs",
+            "caption": "Swipe to see the quick steps: 1️⃣ Open WhatsApp, 2️⃣ Message Copper Ladle with date and party size, 3️⃣ Confirm the two high chairs for your little ones. It’s that easy to have a family lunch on Sunday.",
+            "hashtags": [
+              "#CopperLadle",
+              "#KochiFamily",
+              "#SundayLunchBooking",
+              "#HighChairReady"
+            ],
+            "image_idea": "Capture the two high chairs neatly placed at a family table, ready for a child.",
+            "scenes": [],
+            "slides": [
+              "You’ll know how to book a Sunday family lunch in just three taps.",
+              "Step 1: Open WhatsApp on your phone.",
+              "Step 2: Send a message – include ‘Sunday lunch’ and number of people.",
+              "Step 3: Mention if you need the two high chairs for kids.",
+              "Step 4: Receive confirmation and arrive at 12 pm for your set.",
+              "Next step: Gather the family and enjoy the vegetarian set together."
+            ],
+            "local_caption": "",
+            "key": "item-2"
+          },
+          {
+            "title": "Reserve a Big Table via WhatsApp",
+            "hook": "Big family? Reserve your Sunday table a day early",
+            "caption": "A table for six or more needs a quick WhatsApp note a day before – then you’ll have space for laughter, food and the two high chairs for the kids. Book now and make Sunday lunch a family tradition at Copper Ladle.",
+            "hashtags": [
+              "#CopperLadle",
+              "#FamilySunday",
+              "#KochiDining",
+              "#WhatsAppBooking"
+            ],
+            "image_idea": "Film the empty large table near the doorway, with two high chairs pulled forward.",
+            "scenes": [
+              {
+                "seconds": 4,
+                "shot": "wide",
+                "voice": "Narrator: \"A bustling table of six laughing together on a Sunday\"",
+                "on_screen": "Family enjoying lunch"
+              },
+              {
+                "seconds": 4,
+                "shot": "close",
+                "voice": "Narrator: \"Need space for a bigger group?\"",
+                "on_screen": "Hands typing on a phone"
+              },
+              {
+                "seconds": 5,
+                "shot": "close",
+                "voice": "Narrator: \"Message us on WhatsApp – ‘Sunday lunch, 7 people’\"",
+                "on_screen": "WhatsApp chat window"
+              },
+              {
+                "seconds": 4,
+                "shot": "wide",
+                "voice": "Narrator: \"We’ll confirm the table and reserve the high chairs\"",
+                "on_screen": "Two high chairs ready"
+              },
+              {
+                "seconds": 4,
+                "shot": "wide",
+                "voice": "Narrator: \"Arrive at 12 pm, enjoy the vegetarian set, and create Sunday memories\"",
+                "on_screen": "Family raising glasses"
+              },
+              {
+                "seconds": 4,
+                "shot": "close",
+                "voice": "Narrator: \"Book now – just a WhatsApp message away\"",
+                "on_screen": "Phone screen with Copper Ladle number"
+              }
+            ],
+            "slides": [],
+            "local_caption": "",
+            "key": "item-3"
+          }
+        ]
+      },
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "skills_used": [
+        "point-first",
+        "speak-to-one",
+        "one-idea",
+        "condition-beside-offer",
+        "single-action",
+        "detail-not-praise",
+        "photo-you-can-take",
+        "smallest-change"
+      ],
+      "tokens": 2632,
+      "started_at": "2026-12-22T21:05:12.091Z",
+      "finished_at": "2026-12-22T21:06:07.173Z"
+    },
+    {
+      "id": "refine:editor",
+      "epoch": 0,
+      "step_key": "refine:editor",
+      "stage": "refine",
+      "round": 0,
+      "agent_slug": "editor",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "All three drafts are accurate, clear, and follow the provided facts and rules.",
+        "reviews": [
+          {
+            "key": "item-1",
+            "fixes": []
+          },
+          {
+            "key": "item-2",
+            "fixes": []
+          },
+          {
+            "key": "item-3",
+            "fixes": []
+          }
+        ],
+        "questions": []
+      },
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "skills_used": [
+        "claim-by-claim",
+        "quote-the-words",
+        "condition-kept",
+        "check-every-part",
+        "cover-the-name",
+        "clear-at-first-reading",
+        "truth-before-style",
+        "pass-when-clean"
+      ],
+      "tokens": 2147,
+      "started_at": "2026-12-22T21:06:07.173Z",
+      "finished_at": "2026-12-22T21:06:07.981Z"
+    },
+    {
+      "id": "check",
+      "epoch": 0,
+      "step_key": "check",
+      "stage": "check",
+      "round": 0,
+      "agent_slug": null,
+      "status": "done",
+      "status_note": null,
+      "output": null,
+      "provider": null,
+      "model": null,
+      "skills_used": [],
+      "tokens": 0,
+      "started_at": "2026-12-22T21:06:07.981Z",
+      "finished_at": "2026-12-22T21:06:07.982Z"
+    },
+    {
+      "id": "publish:scheduler",
+      "epoch": 0,
+      "step_key": "publish:scheduler",
+      "stage": "publish",
+      "round": 0,
+      "agent_slug": "scheduler",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "Three posts will announce Sunday family lunch, explain booking steps and high chairs, and remind big groups to reserve early, spaced across the window to keep attention.",
+        "times": [
+          {
+            "key": "item-1",
+            "date": "2027-01-05",
+            "time": "10:00",
+            "reason": "Quiet morning to let families notice the lunch offer."
+          },
+          {
+            "key": "item-2",
+            "date": "2027-01-12",
+            "time": "11:00",
+            "reason": "Mid‑morning when followers are scrolling for details."
+          },
+          {
+            "key": "item-3",
+            "date": "2027-01-20",
+            "time": "18:30",
+            "reason": "Evening slot suits a reel and catches viewers planning weekend."
+          }
+        ],
+        "replies": [
+          {
+            "question": "How can I book a Sunday lunch for my family?",
+            "answer": "Just send us a WhatsApp message with the date, number of people, and any extra fish curry you want. For groups of six or more, book at least one day ahead."
+          },
+          {
+            "question": "Is fish curry available for the set meal?",
+            "answer": "Yes, you can add fish curry for an extra ₹120 per person when you place your WhatsApp booking."
+          }
+        ],
+        "watch": "Count the number of families dining on Sundays; assess after 7 days from the last post."
+      },
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "skills_used": [
+        "explain-before-offer",
+        "act-when-open",
+        "leave-room",
+        "calm-hours",
+        "one-reason-each",
+        "answer-from-facts",
+        "hand-over",
+        "one-sign"
+      ],
+      "tokens": 1538,
+      "started_at": "2026-12-22T21:06:07.982Z",
+      "finished_at": "2026-12-22T21:06:08.965Z"
+    }
+  ],
+  "items": [
+    {
+      "id": "item-1",
+      "item_key": "item-1",
+      "channel": "instagram",
+      "format": "post",
+      "purpose": "Explain the family‑friendly Sunday lunch experience",
+      "suggested_date": "2027-01-05",
+      "body": {
+        "title": "Family Sunday Lunch Experience",
+        "hook": "A relaxed Sunday lunch for the whole family at Copper Ladle",
+        "caption": "From 12 pm to 3:30 pm we serve a warm vegetarian set for ₹280 each. Kids love the two high chairs, and parents enjoy the calm atmosphere. Bring your family and enjoy a simple, tasty lunch together.",
+        "hashtags": [
+          "#CopperLadle",
+          "#KochiEats",
+          "#SundayFamilyLunch",
+          "#VegetarianSet"
+        ],
+        "image_idea": "Take a photo of the empty family table near the window, showing two high‑chair stools pushed in.",
+        "scenes": [],
+        "slides": [],
+        "local_caption": ""
+      },
+      "version": 1,
+      "issues": [],
+      "time": "10:00"
+    },
+    {
+      "id": "item-2",
+      "item_key": "item-2",
+      "channel": "instagram",
+      "format": "carousel",
+      "purpose": "Show booking steps and high‑chair availability for families",
+      "suggested_date": "2027-01-12",
+      "body": {
+        "title": "Booking Steps & High Chairs",
+        "hook": "How to book your family’s Sunday lunch and find the high chairs",
+        "caption": "Swipe to see the quick steps: 1️⃣ Open WhatsApp, 2️⃣ Message Copper Ladle with date and party size, 3️⃣ Confirm the two high chairs for your little ones. It’s that easy to have a family lunch on Sunday.",
+        "hashtags": [
+          "#CopperLadle",
+          "#KochiFamily",
+          "#SundayLunchBooking",
+          "#HighChairReady"
+        ],
+        "image_idea": "Capture the two high chairs neatly placed at a family table, ready for a child.",
+        "scenes": [],
+        "slides": [
+          "You’ll know how to book a Sunday family lunch in just three taps.",
+          "Step 1: Open WhatsApp on your phone.",
+          "Step 2: Send a message – include ‘Sunday lunch’ and number of people.",
+          "Step 3: Mention if you need the two high chairs for kids.",
+          "Step 4: Receive confirmation and arrive at 12 pm for your set.",
+          "Next step: Gather the family and enjoy the vegetarian set together."
+        ],
+        "local_caption": ""
+      },
+      "version": 1,
+      "issues": [],
+      "time": "11:00"
+    },
+    {
+      "id": "item-3",
+      "item_key": "item-3",
+      "channel": "instagram",
+      "format": "reel_script",
+      "purpose": "Encourage families to book via WhatsApp for larger tables",
+      "suggested_date": "2027-01-20",
+      "body": {
+        "title": "Reserve a Big Table via WhatsApp",
+        "hook": "Big family? Reserve your Sunday table a day early",
+        "caption": "A table for six or more needs a quick WhatsApp note a day before – then you’ll have space for laughter, food and the two high chairs for the kids. Book now and make Sunday lunch a family tradition at Copper Ladle.",
+        "hashtags": [
+          "#CopperLadle",
+          "#FamilySunday",
+          "#KochiDining",
+          "#WhatsAppBooking"
+        ],
+        "image_idea": "Film the empty large table near the doorway, with two high chairs pulled forward.",
+        "scenes": [
+          {
+            "seconds": 5,
+            "shot": "wide",
+            "voice": "Narrator: \"A bustling table of six laughing together on a Sunday\"",
+            "on_screen": "Family enjoying lunch"
+          },
+          {
+            "seconds": 4,
+            "shot": "close",
+            "voice": "Narrator: \"Need space for a bigger group?\"",
+            "on_screen": "Hands typing on a phone"
+          },
+          {
+            "seconds": 5,
+            "shot": "close",
+            "voice": "Narrator: \"Message us on WhatsApp – ‘Sunday lunch, 7 people’\"",
+            "on_screen": "WhatsApp chat window"
+          },
+          {
+            "seconds": 4,
+            "shot": "wide",
+            "voice": "Narrator: \"We’ll confirm the table and reserve the high chairs\"",
+            "on_screen": "Two high chairs ready"
+          },
+          {
+            "seconds": 6,
+            "shot": "wide",
+            "voice": "Narrator: \"Arrive at 12 pm, enjoy the vegetarian set, and create Sunday memories\"",
+            "on_screen": "Family raising glasses"
+          },
+          {
+            "seconds": 4,
+            "shot": "close",
+            "voice": "Narrator: \"Book now – just a WhatsApp message away\"",
+            "on_screen": "Phone screen with Copper Ladle number"
+          }
+        ],
+        "slides": [],
+        "local_caption": ""
+      },
+      "version": 1,
+      "issues": [],
+      "time": "18:30"
+    }
+  ],
+  "mixed": [],
+  "score": {
+    "agents_that_worked": 5,
+    "calls": 5,
+    "tokens": 9238,
+    "seconds": 40,
+    "prompt_tokens_per_call": 1296,
+    "questions_asked": 0,
+    "repeated_facts": 0,
+    "drafts": 3,
+    "drafts_that_pass": 3,
+    "drafts_off_goal": 0,
+    "problems_left": 0
+  }
+}

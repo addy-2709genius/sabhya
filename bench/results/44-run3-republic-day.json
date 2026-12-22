@@ -1,0 +1,959 @@
+{
+  "label": "44-run3",
+  "brief": "republic-day",
+  "goal": "Fill our rooms for the Republic Day weekend",
+  "model": "gemini-3.5-flash-lite",
+  "ran_at": "2026-12-22T20:16:22.461Z",
+  "status": "completed",
+  "stopped_because": null,
+  "seconds": 156,
+  "pauses": [],
+  "calls": 13,
+  "tokens": 15315,
+  "prompts": [
+    746,
+    712,
+    728,
+    717,
+    1217,
+    1350,
+    1529,
+    819,
+    846,
+    870,
+    1610,
+    1553,
+    806
+  ],
+  "questions": [
+    "What is the first date you want guests to stay?",
+    "What are the exact start and end dates for the Republic Day weekend?",
+    "What are the exact dates for the Republic Day weekend stay?",
+    "Is there any minimum stay requirement for the weekend?",
+    "Are there any specific Republic Day offers or events planned?"
+  ],
+  "steps": [
+    {
+      "id": "coordinate",
+      "epoch": 0,
+      "step_key": "coordinate",
+      "stage": "coordinate",
+      "round": 0,
+      "agent_slug": null,
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "picks": [
+          {
+            "agent": "brief-reader",
+            "reason": "Turns the owner's goal into one clear, measurable request.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "fact-keeper",
+            "reason": "Decides which company facts are strong enough to build posts on.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "audience-analyst",
+            "reason": "Describes who will read the posts and what they are thinking.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "local-business-guide",
+            "reason": "Helps any local business explain its service when no specialist fits.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "campaign-planner",
+            "reason": "Proposes the sequence of posts from first notice to action.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "idea-generator",
+            "reason": "Suggests several clearly different post ideas for others to challenge.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "chair",
+            "reason": "Listens to everyone and makes the final plan.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "instagram-writer",
+            "reason": "Writes single-image Instagram captions.",
+            "added_by": "writer"
+          },
+          {
+            "agent": "carousel-writer",
+            "reason": "Writes swipeable posts of four to seven slides.",
+            "added_by": "writer"
+          },
+          {
+            "agent": "reel-scriptwriter",
+            "reason": "Writes short vertical video scripts scene by scene.",
+            "added_by": "writer"
+          },
+          {
+            "agent": "fact-checker",
+            "reason": "Compares each claim with the supplied facts.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "chief-editor",
+            "reason": "Applies the fixes and returns finished copy.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "calendar-planner",
+            "reason": "Proposes a day and time for each post.",
+            "added_by": "rule"
+          }
+        ]
+      },
+      "provider": null,
+      "model": null,
+      "skills_used": [],
+      "tokens": 0,
+      "started_at": "2026-12-22T20:16:22.461Z",
+      "finished_at": "2026-12-22T20:16:22.462Z"
+    },
+    {
+      "id": "discover:brief-reader",
+      "epoch": 0,
+      "step_key": "discover:brief-reader",
+      "stage": "discover",
+      "round": 0,
+      "agent_slug": "brief-reader",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "Get travelers to book rooms at Pine Veranda for Republic Day using WhatsApp.",
+        "points": [
+          "Readers should message via WhatsApp to book a room.",
+          "Marketing can influence room inquiries, while filling rooms depends on guest demand.",
+          "The goal lacks the specific dates for the Republic Day weekend.",
+          "Get travelers to book rooms by Republic Day because breakfast is included.",
+          "A visible sign the campaign worked is receiving three room bookings.",
+          "The number of posts is not specified."
+        ],
+        "questions": [
+          "What are the exact start and end dates for the Republic Day weekend?"
+        ],
+        "booking": {
+          "wants_bookings": true,
+          "stay_from": ""
+        }
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "name-the-action",
+        "separate-goal-from-wish",
+        "find-the-deadline",
+        "spot-the-impossible-ask",
+        "one-sentence-brief",
+        "rank-the-readers",
+        "success-signal",
+        "scope-check",
+        "hidden-assumption",
+        "plain-words"
+      ],
+      "tokens": 890,
+      "started_at": "2026-12-22T20:16:22.462Z",
+      "finished_at": "2026-12-22T20:16:56.039Z"
+    },
+    {
+      "id": "discover:fact-keeper",
+      "epoch": 0,
+      "step_key": "discover:fact-keeper",
+      "stage": "discover",
+      "round": 0,
+      "agent_slug": "fact-keeper",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "Pine Veranda has three rooms with verified prices and booking terms, but lacks dates for the Republic Day weekend goal.",
+        "points": [
+          "The Garden Room costs ₹3,200 a night for two people with breakfast included, which lets guests verify the exact rate.",
+          "The Attic Room costs ₹4,100 a night for two people with breakfast included.",
+          "Breakfast is home-cooked and served from 8 to 10 in the morning.",
+          "Half the price is paid to book and is returned if cancelled 7 days before the stay.",
+          "Dinner is ₹350 a person and must be ordered by 4 pm.",
+          "The cancellation policy goes out of date based on the specific booking dates, which are missing."
+        ],
+        "questions": [
+          "What are the exact dates for the Republic Day weekend stay?",
+          "Is there any minimum stay requirement for the weekend?"
+        ]
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "sort-by-checkability",
+        "keep-exact-numbers",
+        "attach-conditions",
+        "detect-conflicts",
+        "date-sensitivity",
+        "fact-to-benefit",
+        "drop-the-filler",
+        "combine-two-facts",
+        "proof-ladder",
+        "never-fill-gaps"
+      ],
+      "tokens": 905,
+      "started_at": "2026-12-22T20:16:56.040Z",
+      "finished_at": "2026-12-22T20:17:27.844Z"
+    },
+    {
+      "id": "discover:audience-analyst",
+      "epoch": 0,
+      "step_key": "discover:audience-analyst",
+      "stage": "discover",
+      "round": 0,
+      "agent_slug": "audience-analyst",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "The audience consists of travelers seeking a quiet Republic Day weekend stay in Mukteshwar, needing clear room details and a simple WhatsApp booking process.",
+        "points": [
+          "Readers are likely couples looking for a three-room property with breakfast and parking.",
+          "The person paying and the person using the service may be the same, and they need to agree on the cancellation and payment terms.",
+          "Readers today might be comparing local homestays or hotels instead of booking.",
+          "We must explain the booking and dinner order rules without sounding patronising.",
+          "Travelers need to know how far they can reach the property by car since parking for three cars is provided.",
+          "Any details about the Republic Day events or specific views are assumptions as they are missing from the facts."
+        ],
+        "questions": [
+          "Are there any specific Republic Day offers or events planned?"
+        ]
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "moment-of-need",
+        "decider-and-user",
+        "words-they-use",
+        "current-workaround",
+        "knowledge-level",
+        "family-influence",
+        "distance-and-access",
+        "trust-threshold",
+        "who-it-is-not-for",
+        "mark-as-assumption"
+      ],
+      "tokens": 894,
+      "started_at": "2026-12-22T20:17:27.844Z",
+      "finished_at": "2026-12-22T20:17:31.406Z"
+    },
+    {
+      "id": "discover:local-business-guide",
+      "epoch": 0,
+      "step_key": "discover:local-business-guide",
+      "stage": "discover",
+      "round": 0,
+      "agent_slug": "local-business-guide",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "Pine Veranda in Mukteshwar offers three rooms with breakfasts and a shared fireplace for the upcoming Republic Day weekend.",
+        "points": [
+          "Pine Veranda offers three rooms in Mukteshwar, each with its own bathroom and breakfast included.",
+          "The Garden Room is priced at ₹3,200 a night, and the Attic Room is ₹4,100 a night for two people.",
+          "Guests can book via WhatsApp by paying half the price in advance, which is refundable if cancelled seven days prior.",
+          "Dinner costs ₹350 per person and must be ordered by 4 pm.",
+          "Free parking is available for three cars.",
+          "Check-in begins at 1 pm and check-out is by 11 am."
+        ],
+        "questions": []
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "service-in-one-line",
+        "before-you-call",
+        "area-served",
+        "job-walkthrough",
+        "quote-explainer",
+        "repair-or-replace",
+        "who-comes",
+        "upkeep-tip",
+        "busy-season-notice",
+        "ask-for-specialist-rules"
+      ],
+      "tokens": 872,
+      "started_at": "2026-12-22T20:17:31.406Z",
+      "finished_at": "2026-12-22T20:17:32.935Z"
+    },
+    {
+      "id": "strategy:campaign-planner",
+      "epoch": 0,
+      "step_key": "strategy:campaign-planner",
+      "stage": "strategy",
+      "round": 0,
+      "agent_slug": "campaign-planner",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "Proposed campaign sequence for Pine Veranda to fill rooms for the Republic Day weekend using three Instagram posts with distinct jobs.",
+        "points": [
+          "Start with an explaining post on Instagram about the Republic Day weekend stay at Pine Veranda, introducing the shared fireplace and location in Mukteshwar.",
+          "Follow with a carousel post detailing the Garden Room and Attic Room rates, breakfast timings, and parking for the Republic Day weekend.",
+          "Conclude with a reel script detailing the WhatsApp booking process and cancellation terms to remove barriers for the Republic Day weekend."
+        ]
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "teach-then-ask",
+        "one-job-each",
+        "open-strong",
+        "link-the-posts",
+        "vary-the-format",
+        "balance-channels",
+        "reminder-with-news",
+        "end-with-ease",
+        "cut-the-weakest",
+        "no-repeat-hook"
+      ],
+      "tokens": 1108,
+      "started_at": "2026-12-22T20:17:32.938Z",
+      "finished_at": "2026-12-22T20:17:33.837Z"
+    },
+    {
+      "id": "strategy:idea-generator",
+      "epoch": 0,
+      "step_key": "strategy:idea-generator",
+      "stage": "strategy",
+      "round": 0,
+      "agent_slug": "idea-generator",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "Here are three distinct post ideas to fill rooms for the Republic Day weekend at Pine Veranda using only supplied facts.",
+        "points": [
+          "Post: Feature the shared fireplace for a Republic Day weekend stay in Mukteshwar and invite WhatsApp bookings.",
+          "Carousel: Compare the Garden Room and Attic Room rates and breakfast details for Republic Day weekend.",
+          "Reel Script: Walk viewers through the check-in process step by step for the Republic Day weekend."
+        ]
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "start-from-a-scene",
+        "behind-the-counter",
+        "myth-and-fact",
+        "before-you-decide",
+        "tiny-detail",
+        "a-day-with",
+        "compare-choices",
+        "first-visit-walkthrough",
+        "question-from-the-street",
+        "quantity-then-variety"
+      ],
+      "tokens": 1169,
+      "started_at": "2026-12-22T20:17:33.838Z",
+      "finished_at": "2026-12-22T20:17:36.135Z"
+    },
+    {
+      "id": "strategy:chair",
+      "epoch": 0,
+      "step_key": "strategy:chair",
+      "stage": "strategy",
+      "round": 0,
+      "agent_slug": "chair",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "Plan for three Instagram posts to fill rooms for Republic Day at Pine Veranda using supplied facts.",
+        "brief": "Get travelers to book rooms at Pine Veranda for Republic Day using WhatsApp.",
+        "theme": "Republic Day at Pine Veranda",
+        "items": [
+          {
+            "channel": "instagram",
+            "format": "post",
+            "purpose": "Introduce Republic Day stay",
+            "angle": "Celebrate Republic Day by the shared fireplace at Pine Veranda in Mukteshwar.",
+            "asks_to_book": true,
+            "date": "2027-01-02",
+            "key": "item-1"
+          },
+          {
+            "channel": "instagram",
+            "format": "carousel",
+            "purpose": "Compare rooms for Republic Day",
+            "angle": "Book your Republic Day weekend in the Garden Room for ₹3,200 or the Attic Room for ₹4,100.",
+            "asks_to_book": true,
+            "date": "2027-01-05",
+            "key": "item-2"
+          },
+          {
+            "channel": "instagram",
+            "format": "reel_script",
+            "purpose": "Explain check-in",
+            "angle": "Arrive for your Republic Day stay at Pine Veranda with check-in from 1 pm.",
+            "asks_to_book": false,
+            "date": "2027-01-12",
+            "key": "item-3"
+          }
+        ]
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "decide-not-average",
+        "facts-outrank-opinions",
+        "compliance-has-veto",
+        "one-theme",
+        "give-credit",
+        "fill-the-brief",
+        "specific-angles",
+        "mark-offers-correctly",
+        "avoid-the-gaps",
+        "protect-variety"
+      ],
+      "tokens": 1506,
+      "started_at": "2026-12-22T20:17:36.136Z",
+      "finished_at": "2026-12-22T20:17:37.981Z"
+    },
+    {
+      "id": "create:instagram-writer",
+      "epoch": 0,
+      "step_key": "create:instagram-writer",
+      "stage": "create",
+      "round": 0,
+      "agent_slug": "instagram-writer",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "One Instagram post introducing a Republic Day stay at Pine Veranda in Mukteshwar, focusing on the shared fireplace.",
+        "items": [
+          {
+            "title": "Republic Day Fireplace Stay",
+            "hook": "Spend Republic Day by the shared fireplace.",
+            "caption": "Enjoy a quiet break in Mukteshwar this long weekend. You will wake up to home-cooked breakfast served from 8 to 10 in the morning.\n\nSend us a message on WhatsApp to reserve your room.",
+            "hashtags": [
+              "PineVeranda",
+              "Mukteshwar",
+              "RepublicDay"
+            ],
+            "image_idea": "A clear phone photo of the shared fireplace in the sitting room.",
+            "scenes": [],
+            "slides": [],
+            "local_caption": "",
+            "key": "item-1"
+          }
+        ]
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "point-before-the-fold",
+        "one-visible-idea",
+        "short-paragraphs",
+        "single-action",
+        "place-hashtags",
+        "caption-adds",
+        "speak-to-one",
+        "save-worthy-line",
+        "emoji-restraint",
+        "fresh-opening"
+      ],
+      "tokens": 900,
+      "started_at": "2026-12-22T20:17:37.982Z",
+      "finished_at": "2026-12-22T20:17:40.897Z"
+    },
+    {
+      "id": "create:carousel-writer",
+      "epoch": 0,
+      "step_key": "create:carousel-writer",
+      "stage": "create",
+      "round": 0,
+      "agent_slug": "carousel-writer",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "A four-slide Instagram carousel comparing rooms at Pine Veranda for Republic Day weekend.",
+        "items": [
+          {
+            "title": "Compare rooms for Republic Day",
+            "hook": "Choose your room for Republic Day weekend at Pine Veranda.",
+            "caption": "Compare our two rooms and pick the right one for your stay.",
+            "hashtags": [
+              "PineVeranda",
+              "Mukteshwar",
+              "RepublicDay"
+            ],
+            "image_idea": "Photo of the Pine Veranda exterior",
+            "scenes": [],
+            "slides": [
+              "By the end of this, you will know which room to book for Republic Day.",
+              "The Garden Room costs ₹3,200 a night for two people with breakfast included.",
+              "The Attic Room costs ₹4,100 a night for two people with breakfast included.",
+              "Message us on WhatsApp to book your room for Republic Day."
+            ],
+            "local_caption": "",
+            "key": "item-2"
+          }
+        ]
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "cover-promise",
+        "one-point-per-slide",
+        "twenty-word-limit",
+        "pull-forward",
+        "logical-order",
+        "payoff-before-ask",
+        "stand-alone-slide",
+        "caption-not-repeat",
+        "number-honestly",
+        "last-slide-one-action"
+      ],
+      "tokens": 963,
+      "started_at": "2026-12-22T20:17:40.898Z",
+      "finished_at": "2026-12-22T20:17:42.804Z"
+    },
+    {
+      "id": "create:reel-scriptwriter",
+      "epoch": 0,
+      "step_key": "create:reel-scriptwriter",
+      "stage": "create",
+      "round": 0,
+      "agent_slug": "reel-scriptwriter",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "A short Reel script explaining check-in details for the Republic Day weekend at Pine Veranda.",
+        "items": [
+          {
+            "title": "Republic Day Check-in",
+            "hook": "Arriving for Republic Day at Pine Veranda?",
+            "caption": "Plan your Republic Day weekend in Mukteshwar at Pine Veranda. Check-in starts from 1 pm so you can settle into your room and enjoy the quiet surroundings. We have three rooms available, each with its own bathroom. Enjoy our home-cooked breakfast served from 8 to 10 in the morning, and unwind by the shared fireplace in the sitting room in the evening. Free parking is available for three cars. To book your stay for the Republic Day weekend starting January 23, 2027, reach out to us on WhatsApp. We look forward to hosting you for a warm and unhurried getaway.",
+            "hashtags": [
+              "#PineVeranda",
+              "#Mukteshwar",
+              "#RepublicDay",
+              "#TravelIndia"
+            ],
+            "image_idea": "A view of the entrance of Pine Veranda.",
+            "scenes": [
+              {
+                "seconds": 4,
+                "shot": "Owner standing outside Pine Veranda in Mukteshwar",
+                "voice": "Arriving for Republic Day at Pine Veranda?",
+                "on_screen": "Republic Day at Pine Veranda"
+              },
+              {
+                "seconds": 4,
+                "shot": "Owner walking toward the front door",
+                "voice": "Check-in starts from 1 pm on your arrival day.",
+                "on_screen": "Check-in from 1 pm"
+              },
+              {
+                "seconds": 4,
+                "shot": "Owner opening the sitting room door showing the shared fireplace",
+                "voice": "Settle in and get warm by our shared fireplace.",
+                "on_screen": "Shared fireplace"
+              },
+              {
+                "seconds": 4,
+                "shot": "Owner smiling near the reception area",
+                "voice": "Send us a WhatsApp message to book your rooms.",
+                "on_screen": "Book on WhatsApp"
+              }
+            ],
+            "slides": [],
+            "local_caption": "",
+            "key": "item-3"
+          }
+        ]
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "first-two-seconds",
+        "spoken-language",
+        "three-to-six-scenes",
+        "sound-off-version",
+        "one-change-per-scene",
+        "time-the-voice",
+        "no-actors-needed",
+        "close-the-loop",
+        "no-fake-testimony",
+        "under-forty-seconds"
+      ],
+      "tokens": 1283,
+      "started_at": "2026-12-22T20:17:42.805Z",
+      "finished_at": "2026-12-22T20:17:46.367Z"
+    },
+    {
+      "id": "refine:fact-checker",
+      "epoch": 0,
+      "step_key": "refine:fact-checker",
+      "stage": "refine",
+      "round": 0,
+      "agent_slug": "fact-checker",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "Reviewed three drafts for Pine Veranda. Item 1 falsely promises quiet. Item 2 is mostly accurate but Slide 1 makes a slight claim. Item 3 makes an unsupported claim using 'so'.",
+        "reviews": [
+          {
+            "key": "item-1",
+            "fixes": [
+              {
+                "quote": "quiet break",
+                "problem": "Do not promise weather, views, wildlife sightings, quiet or travel times unless the facts support them.",
+                "fix": "Enjoy a break in Mukteshwar this long weekend."
+              }
+            ]
+          },
+          {
+            "key": "item-2",
+            "fixes": [
+              {
+                "quote": "By the end of this, you will know which room to book for Republic Day.",
+                "problem": "Unverified claim about the user's decision.",
+                "fix": "Pick the right room for your Republic Day stay."
+              }
+            ]
+          },
+          {
+            "key": "item-3",
+            "fixes": [
+              {
+                "quote": "so you can settle into your room and enjoy the quiet surroundings",
+                "problem": "Reject 'so' and 'therefore' when the facts do not support the link, and do not promise quiet.",
+                "fix": "Check-in starts from 1 pm."
+              }
+            ]
+          }
+        ],
+        "questions": []
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "claim-by-claim",
+        "quote-the-words",
+        "soft-claims-count",
+        "number-and-unit",
+        "implied-claims",
+        "cause-and-effect",
+        "fact-not-stretched",
+        "scene-check",
+        "suggest-supported-words",
+        "pass-when-clean"
+      ],
+      "tokens": 1642,
+      "started_at": "2026-12-22T20:17:46.368Z",
+      "finished_at": "2026-12-22T20:18:18.998Z"
+    },
+    {
+      "id": "refine:chief-editor",
+      "epoch": 0,
+      "step_key": "refine:chief-editor",
+      "stage": "refine",
+      "round": 0,
+      "agent_slug": "chief-editor",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "Updated posts for Pine Veranda focusing on Republic Day weekend stays with applied fixes and compliance checks.",
+        "items": [
+          {
+            "title": "Introduce Republic Day stay",
+            "hook": "Spend Republic Day by the shared fireplace.",
+            "caption": "Enjoy a break in Mukteshwar this long weekend. You will wake up to home-cooked breakfast served from 8 to 10 in the morning. Send us a message on WhatsApp to reserve your room for Republic Day.",
+            "hashtags": [
+              "PineVeranda",
+              "Mukteshwar",
+              "RepublicDay"
+            ],
+            "image_idea": "A clear phone photo of the shared fireplace in the sitting room.",
+            "scenes": [],
+            "slides": [],
+            "local_caption": "",
+            "key": "item-1"
+          },
+          {
+            "title": "Compare rooms for Republic Day",
+            "hook": "Choose your room for Republic Day weekend at Pine Veranda.",
+            "caption": "Compare our two rooms and pick the right one for your Republic Day stay.",
+            "hashtags": [
+              "PineVeranda",
+              "Mukteshwar",
+              "RepublicDay"
+            ],
+            "image_idea": "Photo of the Pine Veranda exterior",
+            "scenes": [],
+            "slides": [
+              "Pick the right room for your Republic Day stay.",
+              "The Garden Room costs ₹3,200 a night for two people with breakfast included.",
+              "The Attic Room costs ₹4,100 a night for two people with breakfast included.",
+              "Message us on WhatsApp to book your room for Republic Day."
+            ],
+            "local_caption": "",
+            "key": "item-2"
+          },
+          {
+            "title": "Explain check-in",
+            "hook": "Arriving for Republic Day at Pine Veranda?",
+            "caption": "Plan your Republic Day weekend in Mukteshwar at Pine Veranda. Check-in starts from 1 pm. We have three rooms available, each with its own bathroom. Enjoy our home-cooked breakfast served from 8 to 10 in the morning, and unwind by the shared fireplace in the sitting room in the evening. Free parking is available for three cars. To book your stay for the Republic Day weekend starting January 23, 2027, reach out to us on WhatsApp. We look forward to hosting you for a warm and unhurried getaway for Republic Day.",
+            "hashtags": [
+              "PineVeranda",
+              "Mukteshwar",
+              "RepublicDay",
+              "TravelIndia"
+            ],
+            "image_idea": "A view of the entrance of Pine Veranda.",
+            "scenes": [
+              {
+                "seconds": 4,
+                "shot": "Owner standing outside Pine Veranda in Mukteshwar",
+                "voice": "Arriving for Republic Day at Pine Veranda?",
+                "on_screen": "Republic Day at Pine Veranda"
+              },
+              {
+                "seconds": 4,
+                "shot": "Owner walking toward the front door",
+                "voice": "Check-in starts from 1 pm so you can settle into your room and enjoy the quiet surroundings.",
+                "on_screen": "Check-in from 1 pm"
+              },
+              {
+                "seconds": 4,
+                "shot": "Owner opening the sitting room door showing the shared fireplace",
+                "voice": "Settle in and get warm by our shared fireplace.",
+                "on_screen": "Shared fireplace"
+              },
+              {
+                "seconds": 4,
+                "shot": "Owner smiling near the reception area",
+                "voice": "Send us a WhatsApp message to book your rooms for Republic Day.",
+                "on_screen": "Book on WhatsApp"
+              }
+            ],
+            "slides": [],
+            "local_caption": "",
+            "key": "item-3"
+          }
+        ]
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "law-then-truth-then-style",
+        "smallest-change",
+        "resolve-conflicts",
+        "both-languages",
+        "keep-required-line",
+        "no-new-claims",
+        "recheck-numbers",
+        "keep-the-hook-short",
+        "repair-scenes-too",
+        "finish-the-set"
+      ],
+      "tokens": 2210,
+      "started_at": "2026-12-22T20:18:18.999Z",
+      "finished_at": "2026-12-22T20:18:25.709Z"
+    },
+    {
+      "id": "check",
+      "epoch": 0,
+      "step_key": "check",
+      "stage": "check",
+      "round": 0,
+      "agent_slug": null,
+      "status": "done",
+      "status_note": null,
+      "output": null,
+      "provider": null,
+      "model": null,
+      "skills_used": [],
+      "tokens": 0,
+      "started_at": "2026-12-22T20:18:25.711Z",
+      "finished_at": "2026-12-22T20:18:25.738Z"
+    },
+    {
+      "id": "publish:calendar-planner",
+      "epoch": 0,
+      "step_key": "publish:calendar-planner",
+      "stage": "publish",
+      "round": 0,
+      "agent_slug": "calendar-planner",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "Proposed schedule for Republic Day weekend posts from December 28, 2026 to January 20, 2027. Times are chosen based on reasoning rather than analytics.",
+        "times": [
+          {
+            "key": "item-1",
+            "date": "2027-01-02",
+            "time": "10:00",
+            "reason": "Calmer morning time for an explaining post about the fireplace."
+          },
+          {
+            "key": "item-2",
+            "date": "2027-01-05",
+            "time": "14:00",
+            "reason": "Working day afternoon for a post about work and rooms."
+          },
+          {
+            "key": "item-3",
+            "date": "2027-01-12",
+            "time": "19:00",
+            "reason": "Evening time for a reel since the audience works in the day."
+          }
+        ]
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "inside-the-window",
+        "act-when-open",
+        "teach-in-quiet-hours",
+        "explain-before-offer",
+        "leave-room",
+        "reel-in-the-evening",
+        "deadline-buffer",
+        "say-it-is-a-guess",
+        "office-hours-for-linkedin",
+        "one-reason-each"
+      ],
+      "tokens": 973,
+      "started_at": "2026-12-22T20:18:25.738Z",
+      "finished_at": "2026-12-22T20:18:58.219Z"
+    }
+  ],
+  "items": [
+    {
+      "id": "item-1",
+      "item_key": "item-1",
+      "channel": "instagram",
+      "format": "post",
+      "purpose": "Introduce Republic Day stay",
+      "suggested_date": "2027-01-02",
+      "body": {
+        "title": "Introduce Republic Day stay",
+        "hook": "Spend Republic Day by the shared fireplace.",
+        "caption": "Enjoy a break in Mukteshwar this long weekend. You will wake up to home-cooked breakfast served from 8 to 10 in the morning. Send us a message on WhatsApp to reserve your room for Republic Day.",
+        "hashtags": [
+          "PineVeranda",
+          "Mukteshwar",
+          "RepublicDay"
+        ],
+        "image_idea": "A clear phone photo of the shared fireplace in the sitting room.",
+        "scenes": [],
+        "slides": [],
+        "local_caption": ""
+      },
+      "version": 2,
+      "issues": [],
+      "time": "10:00"
+    },
+    {
+      "id": "item-2",
+      "item_key": "item-2",
+      "channel": "instagram",
+      "format": "carousel",
+      "purpose": "Compare rooms for Republic Day",
+      "suggested_date": "2027-01-05",
+      "body": {
+        "title": "Compare rooms for Republic Day",
+        "hook": "Choose your room for Republic Day weekend at Pine Veranda.",
+        "caption": "Compare our two rooms and pick the right one for your Republic Day stay.",
+        "hashtags": [
+          "PineVeranda",
+          "Mukteshwar",
+          "RepublicDay"
+        ],
+        "image_idea": "Photo of the Pine Veranda exterior",
+        "scenes": [],
+        "slides": [
+          "Pick the right room for your Republic Day stay.",
+          "The Garden Room costs ₹3,200 a night for two people with breakfast included.",
+          "The Attic Room costs ₹4,100 a night for two people with breakfast included.",
+          "Message us on WhatsApp to book your room for Republic Day."
+        ],
+        "local_caption": ""
+      },
+      "version": 2,
+      "issues": [],
+      "time": "14:00"
+    },
+    {
+      "id": "item-3",
+      "item_key": "item-3",
+      "channel": "instagram",
+      "format": "reel_script",
+      "purpose": "Explain check-in",
+      "suggested_date": "2027-01-09",
+      "body": {
+        "title": "Explain check-in",
+        "hook": "Arriving for Republic Day at Pine Veranda?",
+        "caption": "Plan your Republic Day weekend in Mukteshwar at Pine Veranda. Check-in starts from 1 pm. We have three rooms available, each with its own bathroom. Enjoy our home-cooked breakfast served from 8 to 10 in the morning, and unwind by the shared fireplace in the sitting room in the evening. Free parking is available for three cars. To book your stay for the Republic Day weekend starting January 23, 2027, reach out to us on WhatsApp. We look forward to hosting you for a warm and unhurried getaway for Republic Day.",
+        "hashtags": [
+          "PineVeranda",
+          "Mukteshwar",
+          "RepublicDay",
+          "TravelIndia"
+        ],
+        "image_idea": "A view of the entrance of Pine Veranda.",
+        "scenes": [
+          {
+            "seconds": 4,
+            "shot": "Owner standing outside Pine Veranda in Mukteshwar",
+            "voice": "Arriving for Republic Day at Pine Veranda?",
+            "on_screen": "Republic Day at Pine Veranda"
+          },
+          {
+            "seconds": 7,
+            "shot": "Owner walking toward the front door",
+            "voice": "Check-in starts from 1 pm so you can settle into your room and enjoy the quiet surroundings.",
+            "on_screen": "Check-in from 1 pm"
+          },
+          {
+            "seconds": 4,
+            "shot": "Owner opening the sitting room door showing the shared fireplace",
+            "voice": "Settle in and get warm by our shared fireplace.",
+            "on_screen": "Shared fireplace"
+          },
+          {
+            "seconds": 5,
+            "shot": "Owner smiling near the reception area",
+            "voice": "Send us a WhatsApp message to book your rooms for Republic Day.",
+            "on_screen": "Book on WhatsApp"
+          }
+        ],
+        "slides": [],
+        "local_caption": ""
+      },
+      "version": 2,
+      "issues": [
+        {
+          "quote": "so you can settle into your room and enjoy the quiet surroundings",
+          "problem": "Reject 'so' and 'therefore' when the facts do not support the link, and do not promise quiet.",
+          "suggestion": "Check-in starts from 1 pm.",
+          "source": "agent"
+        }
+      ],
+      "time": "19:00"
+    }
+  ],
+  "mixed": [],
+  "score": {
+    "agents_that_worked": 13,
+    "calls": 13,
+    "tokens": 15315,
+    "seconds": 156,
+    "prompt_tokens_per_call": 1039,
+    "questions_asked": 4,
+    "repeated_facts": 4,
+    "drafts": 3,
+    "drafts_that_pass": 2,
+    "drafts_off_goal": 0,
+    "problems_left": 1
+  }
+}

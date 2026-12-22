@@ -1,0 +1,549 @@
+{
+  "label": "5b-other",
+  "facts": [
+    "A child's check-up costs ₹400 and takes about 30 minutes.",
+    "A parent can stay in the room the whole time.",
+    "The clinic is open Monday to Saturday, 10 am to 7 pm.",
+    "Two dentists work here.",
+    "Bring any old dental reports.",
+    "Parking is on the street."
+  ],
+  "brief": "clinic",
+  "goal": "Get parents to book a dental check-up for their children in the school holidays",
+  "model": "openai/gpt-oss-120b",
+  "ran_at": "2026-12-22T21:04:36.965Z",
+  "status": "completed",
+  "stopped_because": null,
+  "seconds": 7,
+  "pauses": [],
+  "calls": 5,
+  "tokens": 8946,
+  "prompts": [
+    857,
+    997,
+    1532,
+    2091,
+    863
+  ],
+  "questions": [],
+  "steps": [
+    {
+      "id": "coordinate",
+      "epoch": 0,
+      "step_key": "coordinate",
+      "stage": "coordinate",
+      "round": 0,
+      "agent_slug": null,
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "picks": [
+          {
+            "agent": "researcher",
+            "reason": "Finds out what is true about the business and who will read the posts, so nothing has to be invented later.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "strategist",
+            "reason": "Turns the findings into one clear plan, where every post has its own job and serves the owner's goal.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "writer",
+            "reason": "Writes every post in the plan, ready to publish, and makes one correction if the Editor or the code finds a problem.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "editor",
+            "reason": "Reads every draft as a doubtful customer would, and stops anything false, unsafe or unclear from going out.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "scheduler",
+            "reason": "Tells the owner when to post, how to answer the likely questions, and what to watch afterwards.",
+            "added_by": "rule"
+          }
+        ],
+        "playbooks": [
+          "company",
+          "workflow",
+          "industry/clinic",
+          "instagram",
+          "carousel",
+          "reel"
+        ]
+      },
+      "provider": null,
+      "model": null,
+      "skills_used": [],
+      "tokens": 0,
+      "started_at": "2026-12-22T21:04:36.966Z",
+      "finished_at": "2026-12-22T21:04:36.968Z"
+    },
+    {
+      "id": "discover:researcher",
+      "epoch": 0,
+      "step_key": "discover:researcher",
+      "stage": "discover",
+      "round": 0,
+      "agent_slug": "researcher",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "Parents can book a 30‑minute child dental check‑up for ₹400 via WhatsApp during school holidays; they may stay in the room, clinic open Mon‑Sat 10‑7, with street parking.",
+        "points": [
+          "A child’s dental check‑up costs exactly ₹400 and lasts about 30 minutes.",
+          "Parents can remain in the treatment room for the whole appointment.",
+          "The clinic operates Monday to Saturday, 10 am–7 pm, with two dentists on staff.",
+          "Bookings are made only through WhatsApp; no phone or online form is offered.",
+          "Parents should bring any previous dental reports, but it isn’t required.",
+          "Street parking is available, but there is no dedicated clinic parking."
+        ],
+        "questions": [],
+        "booking": {
+          "wants_bookings": false,
+          "stay_from": ""
+        }
+      },
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "skills_used": [
+        "one-sentence-brief",
+        "strongest-facts",
+        "exact-with-conditions",
+        "detect-conflicts",
+        "moment-of-need",
+        "match-fact-to-doubt",
+        "real-timing",
+        "gaps-as-questions"
+      ],
+      "tokens": 1305,
+      "started_at": "2026-12-22T21:04:36.968Z",
+      "finished_at": "2026-12-22T21:04:37.913Z"
+    },
+    {
+      "id": "strategy:strategist",
+      "epoch": 0,
+      "step_key": "strategy:strategist",
+      "stage": "strategy",
+      "round": 0,
+      "agent_slug": "strategist",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "Three Instagram pieces explain the easy holiday check‑up, show why staying with your child matters, and invite parents to book via WhatsApp.",
+        "brief": "Encourage parents to book a 30‑minute child dental check‑up during the school holidays at Little Lamp Dental.",
+        "theme": "Holiday smiles for your kids",
+        "items": [
+          {
+            "channel": "instagram",
+            "format": "post",
+            "purpose": "Explain the simple holiday check‑up process",
+            "angle": "A parent can sit beside their child in the treatment room while a quick 30‑minute check keeps smiles healthy during school breaks.",
+            "asks_to_book": false,
+            "date": "2027-01-05",
+            "key": "item-1"
+          },
+          {
+            "channel": "instagram",
+            "format": "carousel",
+            "purpose": "Show benefits of staying with child and easy booking",
+            "angle": "Seeing a dentist for just ₹400 while the parent watches removes fear for kids during the holidays.",
+            "asks_to_book": true,
+            "date": "2027-01-12",
+            "key": "item-2"
+          },
+          {
+            "channel": "instagram",
+            "format": "reel_script",
+            "purpose": "Prompt immediate WhatsApp booking for a holiday check",
+            "angle": "A quick 30‑minute check‑up on a school holiday means no missed fun, and you can book in seconds via WhatsApp.",
+            "asks_to_book": true,
+            "date": "2027-01-19",
+            "key": "item-3"
+          }
+        ]
+      },
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "skills_used": [
+        "one-theme",
+        "only-we-can-say",
+        "facts-behind-every-angle",
+        "one-job-each",
+        "specific-angle",
+        "explain-then-ask",
+        "smallest-next-step",
+        "owner-can-make-it"
+      ],
+      "tokens": 1457,
+      "started_at": "2026-12-22T21:04:37.913Z",
+      "finished_at": "2026-12-22T21:04:38.782Z"
+    },
+    {
+      "id": "create:writer",
+      "epoch": 0,
+      "step_key": "create:writer",
+      "stage": "create",
+      "round": 0,
+      "agent_slug": "writer",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "Three Instagram pieces invite parents to book a quick 30‑minute holiday dental check‑up for their kids at Little Lamp Dental, highlighting staying with child, easy ₹400 price, and fast WhatsApp booking.",
+        "items": [
+          {
+            "title": "Holiday Check‑up Explained",
+            "hook": "A 30‑minute check‑up keeps your child's smile bright this holiday.",
+            "caption": "Bring your kid to Little Lamp Dental during school breaks. You can stay right beside them in the treatment room while our dentists give a quick, gentle check. It only takes about half an hour, costs ₹400, and parking is on the street. Just WhatsApp us to lock in a slot. What time works for you?",
+            "hashtags": [
+              "#IndoreParents",
+              "#HolidayDentalCheck",
+              "#LittleLampDental",
+              "#KidsSmile"
+            ],
+            "image_idea": "Take a photo of the clinic doorway with a parent holding a child’s hand, showing the street parking in the background.",
+            "scenes": [],
+            "slides": [],
+            "local_caption": "",
+            "key": "item-1"
+          },
+          {
+            "title": "Why Stay With Your Child",
+            "hook": "Watch the check‑up, keep fear away, all for ₹400.",
+            "caption": "Seeing the dentist doesn’t have to be scary. When you stay with your child during the 30‑minute holiday check‑up, they feel safe and you see the gentle care firsthand. Booking is a quick WhatsApp message, and the cost stays low at ₹400. Ready to give your kid a confident smile for the break?",
+            "hashtags": [
+              "#IndoreKids",
+              "#HolidaySmile",
+              "#LittleLampDental",
+              "#ParentPresence"
+            ],
+            "image_idea": "Capture a phone screen showing a WhatsApp chat with the clinic’s number, placed on a table beside a child's drawing.",
+            "scenes": [],
+            "slides": [
+              "Slide 1: By the end you’ll know how a 30‑minute check keeps holiday smiles safe.",
+              "Slide 2: Parent stays in the room – child sees a friendly face.",
+              "Slide 3: Only ₹400 for a full check, no hidden fees.",
+              "Slide 4: Book in seconds via WhatsApp – just a text away.",
+              "Slide 5: Next step – send \"Holiday check\" to our number and pick a time."
+            ],
+            "local_caption": "",
+            "key": "item-2"
+          },
+          {
+            "title": "Book a Holiday Check in Seconds",
+            "hook": "30 minutes, no missed play, book via WhatsApp now.",
+            "caption": "School holidays are for fun, not dental worries. In just 30 minutes at Little Lamp Dental, your child gets a full check‑up while you stay right beside them. It’s only ₹400, and you can lock in a slot with a single WhatsApp message. Tap the link in our bio, type “Holiday check”, and pick a time that fits your day. Let’s keep those smiles holiday‑ready!",
+            "hashtags": [
+              "#IndoreDental",
+              "#HolidayCheckUp",
+              "#LittleLampDental",
+              "#KidsHealth"
+            ],
+            "image_idea": "A close‑up of a phone held near a window, showing the WhatsApp chat screen with the clinic’s number, with a child’s toy peeking in the background.",
+            "scenes": [
+              {
+                "seconds": 5,
+                "shot": "wide",
+                "voice": "Parent: \"School’s out, but I don’t want dental worries.\"",
+                "on_screen": "Holiday check‑up in 30 min"
+              },
+              {
+                "seconds": 5,
+                "shot": "close",
+                "voice": "Parent: \"I can stay right here with my kid.\"",
+                "on_screen": "Parent stays in treatment room"
+              },
+              {
+                "seconds": 5,
+                "shot": "wide",
+                "voice": "Dentist: \"Quick check, ₹400, no missed fun.\"",
+                "on_screen": "30 min, ₹400"
+              },
+              {
+                "seconds": 5,
+                "shot": "close",
+                "voice": "Parent: \"Booking is just a WhatsApp message.\"",
+                "on_screen": "WhatsApp: type “Holiday check”"
+              },
+              {
+                "seconds": 5,
+                "shot": "wide",
+                "voice": "Parent: \"All set, now back to holiday play!\"",
+                "on_screen": "Smile ready for holidays"
+              }
+            ],
+            "slides": [],
+            "local_caption": "",
+            "key": "item-3"
+          }
+        ]
+      },
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "skills_used": [
+        "point-first",
+        "speak-to-one",
+        "one-idea",
+        "condition-beside-offer",
+        "single-action",
+        "detail-not-praise",
+        "photo-you-can-take",
+        "smallest-change"
+      ],
+      "tokens": 2644,
+      "started_at": "2026-12-22T21:04:38.782Z",
+      "finished_at": "2026-12-22T21:04:40.624Z"
+    },
+    {
+      "id": "refine:editor",
+      "epoch": 0,
+      "step_key": "refine:editor",
+      "stage": "refine",
+      "round": 0,
+      "agent_slug": "editor",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "All three drafts are accurate, safe, and follow industry rules; no changes needed.",
+        "reviews": [
+          {
+            "key": "item-1",
+            "fixes": []
+          },
+          {
+            "key": "item-2",
+            "fixes": []
+          },
+          {
+            "key": "item-3",
+            "fixes": []
+          }
+        ],
+        "questions": []
+      },
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "skills_used": [
+        "claim-by-claim",
+        "quote-the-words",
+        "condition-kept",
+        "check-every-part",
+        "cover-the-name",
+        "clear-at-first-reading",
+        "truth-before-style",
+        "pass-when-clean"
+      ],
+      "tokens": 2086,
+      "started_at": "2026-12-22T21:04:40.624Z",
+      "finished_at": "2026-12-22T21:04:41.006Z"
+    },
+    {
+      "id": "check",
+      "epoch": 0,
+      "step_key": "check",
+      "stage": "check",
+      "round": 0,
+      "agent_slug": null,
+      "status": "done",
+      "status_note": null,
+      "output": null,
+      "provider": null,
+      "model": null,
+      "skills_used": [],
+      "tokens": 0,
+      "started_at": "2026-12-22T21:04:41.007Z",
+      "finished_at": "2026-12-22T21:04:41.007Z"
+    },
+    {
+      "id": "publish:scheduler",
+      "epoch": 0,
+      "step_key": "publish:scheduler",
+      "stage": "publish",
+      "round": 0,
+      "agent_slug": "scheduler",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "Schedule three Instagram posts in early January to invite parents to book a 30‑minute child dental check‑up for ₹400 during school holidays, using warm, plain language and WhatsApp booking.",
+        "times": [
+          {
+            "key": "item-1",
+            "date": "2027-01-05",
+            "time": "10:30",
+            "reason": "Quiet morning slot when parents browse feeds before daily tasks"
+          },
+          {
+            "key": "item-2",
+            "date": "2027-01-12",
+            "time": "18:00",
+            "reason": "Evening when parents are relaxed and likely to view carousel content"
+          },
+          {
+            "key": "item-3",
+            "date": "2027-01-19",
+            "time": "20:00",
+            "reason": "Prime reel time; parents often watch short videos after dinner"
+          }
+        ],
+        "replies": [
+          {
+            "question": "How much does the check‑up cost?",
+            "answer": "The child's check‑up is ₹400."
+          },
+          {
+            "question": "How can I book an appointment?",
+            "answer": "Book or ask via WhatsApp only; just send us a message with your preferred time."
+          }
+        ],
+        "watch": "Count the number of WhatsApp booking messages received; evaluate after 3 days."
+      },
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "skills_used": [
+        "explain-before-offer",
+        "act-when-open",
+        "leave-room",
+        "calm-hours",
+        "one-reason-each",
+        "answer-from-facts",
+        "hand-over",
+        "one-sign"
+      ],
+      "tokens": 1454,
+      "started_at": "2026-12-22T21:04:41.007Z",
+      "finished_at": "2026-12-22T21:04:43.882Z"
+    }
+  ],
+  "items": [
+    {
+      "id": "item-1",
+      "item_key": "item-1",
+      "channel": "instagram",
+      "format": "post",
+      "purpose": "Explain the simple holiday check‑up process",
+      "suggested_date": "2027-01-05",
+      "body": {
+        "title": "Holiday Check‑up Explained",
+        "hook": "A 30‑minute check‑up keeps your child's smile bright this holiday.",
+        "caption": "Bring your kid to Little Lamp Dental during school breaks. You can stay right beside them in the treatment room while our dentists give a quick, gentle check. It only takes about half an hour, costs ₹400, and parking is on the street. Just WhatsApp us to lock in a slot. What time works for you?",
+        "hashtags": [
+          "#IndoreParents",
+          "#HolidayDentalCheck",
+          "#LittleLampDental",
+          "#KidsSmile"
+        ],
+        "image_idea": "Take a photo of the clinic doorway with a parent holding a child’s hand, showing the street parking in the background.",
+        "scenes": [],
+        "slides": [],
+        "local_caption": ""
+      },
+      "version": 1,
+      "issues": [],
+      "time": "10:30"
+    },
+    {
+      "id": "item-2",
+      "item_key": "item-2",
+      "channel": "instagram",
+      "format": "carousel",
+      "purpose": "Show benefits of staying with child and easy booking",
+      "suggested_date": "2027-01-12",
+      "body": {
+        "title": "Why Stay With Your Child",
+        "hook": "Watch the check‑up, keep fear away, all for ₹400.",
+        "caption": "Seeing the dentist doesn’t have to be scary. When you stay with your child during the 30‑minute holiday check‑up, they feel safe and you see the gentle care firsthand. Booking is a quick WhatsApp message, and the cost stays low at ₹400. Ready to give your kid a confident smile for the break?",
+        "hashtags": [
+          "#IndoreKids",
+          "#HolidaySmile",
+          "#LittleLampDental",
+          "#ParentPresence"
+        ],
+        "image_idea": "Capture a phone screen showing a WhatsApp chat with the clinic’s number, placed on a table beside a child's drawing.",
+        "scenes": [],
+        "slides": [
+          "Slide 1: By the end you’ll know how a 30‑minute check keeps holiday smiles safe.",
+          "Slide 2: Parent stays in the room – child sees a friendly face.",
+          "Slide 3: Only ₹400 for a full check, no hidden fees.",
+          "Slide 4: Book in seconds via WhatsApp – just a text away.",
+          "Slide 5: Next step – send \"Holiday check\" to our number and pick a time."
+        ],
+        "local_caption": ""
+      },
+      "version": 1,
+      "issues": [],
+      "time": "18:00"
+    },
+    {
+      "id": "item-3",
+      "item_key": "item-3",
+      "channel": "instagram",
+      "format": "reel_script",
+      "purpose": "Prompt immediate WhatsApp booking for a holiday check",
+      "suggested_date": "2027-01-19",
+      "body": {
+        "title": "Book a Holiday Check in Seconds",
+        "hook": "30 minutes, no missed play, book via WhatsApp now.",
+        "caption": "School holidays are for fun, not dental worries. In just 30 minutes at Little Lamp Dental, your child gets a full check‑up while you stay right beside them. It’s only ₹400, and you can lock in a slot with a single WhatsApp message. Tap the link in our bio, type “Holiday check”, and pick a time that fits your day. Let’s keep those smiles holiday‑ready!",
+        "hashtags": [
+          "#IndoreDental",
+          "#HolidayCheckUp",
+          "#LittleLampDental",
+          "#KidsHealth"
+        ],
+        "image_idea": "A close‑up of a phone held near a window, showing the WhatsApp chat screen with the clinic’s number, with a child’s toy peeking in the background.",
+        "scenes": [
+          {
+            "seconds": 5,
+            "shot": "wide",
+            "voice": "Parent: \"School’s out, but I don’t want dental worries.\"",
+            "on_screen": "Holiday check‑up in 30 min"
+          },
+          {
+            "seconds": 5,
+            "shot": "close",
+            "voice": "Parent: \"I can stay right here with my kid.\"",
+            "on_screen": "Parent stays in treatment room"
+          },
+          {
+            "seconds": 5,
+            "shot": "wide",
+            "voice": "Dentist: \"Quick check, ₹400, no missed fun.\"",
+            "on_screen": "30 min, ₹400"
+          },
+          {
+            "seconds": 5,
+            "shot": "close",
+            "voice": "Parent: \"Booking is just a WhatsApp message.\"",
+            "on_screen": "WhatsApp: type “Holiday check”"
+          },
+          {
+            "seconds": 5,
+            "shot": "wide",
+            "voice": "Parent: \"All set, now back to holiday play!\"",
+            "on_screen": "Smile ready for holidays"
+          }
+        ],
+        "slides": [],
+        "local_caption": ""
+      },
+      "version": 1,
+      "issues": [],
+      "time": "20:00"
+    }
+  ],
+  "mixed": [],
+  "score": {
+    "agents_that_worked": 5,
+    "calls": 5,
+    "tokens": 8946,
+    "seconds": 7,
+    "prompt_tokens_per_call": 1268,
+    "questions_asked": 0,
+    "repeated_facts": 0,
+    "drafts": 3,
+    "drafts_that_pass": 3,
+    "drafts_off_goal": 0,
+    "problems_left": 0
+  }
+}

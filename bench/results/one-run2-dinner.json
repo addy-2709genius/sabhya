@@ -1,0 +1,135 @@
+{
+  "label": "one-run2",
+  "brief": "dinner",
+  "goal": "Get more of our guests to order the home-cooked dinner",
+  "model": "gemini-3.5-flash-lite",
+  "ran_at": "2026-12-22T20:38:49.763Z",
+  "status": "completed",
+  "seconds": 266,
+  "pauses": [
+    "gemini-3.5-flash-lite is too busy to answer. LLM_FIXED_MODEL is set, so no other AI was tried. Your work is saved. Wait a few minutes, then resume to try this step again."
+  ],
+  "calls": 2,
+  "tokens": 3859,
+  "prompts": [
+    1363
+  ],
+  "questions": [],
+  "steps": [],
+  "items": [
+    {
+      "item_key": "item-1",
+      "format": "post",
+      "suggested_date": "2027-01-04",
+      "time": "10:00",
+      "body": {
+        "title": "Dinner Post",
+        "hook": "Order our home-cooked dinner by 4 pm.",
+        "caption": "Pine Veranda in Mukteshwar, Uttarakhand offers a home-cooked dinner for ₹350 a person. This picture cannot show the warm taste of a hot meal after your journey. Please remember to WhatsApp us to book your food before the afternoon deadline.",
+        "hashtags": [
+          "#Mukteshwar",
+          "#PineVeranda"
+        ],
+        "image_idea": "A close-up shot near a window showing the dining space.",
+        "scenes": [],
+        "slides": [],
+        "local_caption": "",
+        "format": "post",
+        "date": "2027-01-04",
+        "time": "10:00"
+      },
+      "issues": []
+    },
+    {
+      "item_key": "item-2",
+      "format": "carousel",
+      "suggested_date": "2027-01-10",
+      "time": "11:00",
+      "body": {
+        "title": "Dinner Carousel",
+        "hook": "Know how to enjoy a home-cooked dinner here.",
+        "caption": "Enjoying a home-cooked meal during your stay is simple when you plan ahead. WhatsApp us to arrange your evening food before you settle in for the night.",
+        "hashtags": [
+          "#Mukteshwar",
+          "#PineVeranda"
+        ],
+        "image_idea": "Cover image of the sitting area.",
+        "scenes": [],
+        "slides": [
+          "You will know how to order our home-cooked dinner.",
+          "Step one: check in from 1 pm at Pine Veranda.",
+          "Step two: decide if you want the ₹350 dinner.",
+          "Step three: order by 4 pm via WhatsApp.",
+          "Next step: message us on WhatsApp today."
+        ],
+        "local_caption": "",
+        "format": "carousel",
+        "date": "2027-01-10",
+        "time": "11:00"
+      },
+      "issues": []
+    },
+    {
+      "item_key": "item-3",
+      "format": "reel_script",
+      "suggested_date": "2027-01-15",
+      "time": "12:00",
+      "body": {
+        "title": "Dinner Reel",
+        "hook": "Time to order your home-cooked dinner.",
+        "caption": "At Pine Veranda in Mukteshwar, Uttarakhand, you can order a home-cooked dinner for ₹350 a person. This picture cannot show the comforting warmth of a hot meal on a chilly evening. Simply send a WhatsApp message by 4 pm to reserve your plate. You might want to keep this details in mind for your stay.",
+        "hashtags": [
+          "#Mukteshwar",
+          "#PineVeranda"
+        ],
+        "image_idea": "A wide shot by the doorway showing the interior.",
+        "scenes": [
+          {
+            "seconds": 5,
+            "shot": "Wide shot near the doorway",
+            "voice": "Evening is coming.",
+            "on_screen": "Evening at Pine Veranda"
+          },
+          {
+            "seconds": 5,
+            "shot": "Close shot near the window",
+            "voice": "Time to order dinner.",
+            "on_screen": "Order dinner by 4 pm"
+          },
+          {
+            "seconds": 5,
+            "shot": "Wide shot near the doorway",
+            "voice": "It is home-cooked.",
+            "on_screen": "₹350 a person"
+          },
+          {
+            "seconds": 5,
+            "shot": "Close shot near the window",
+            "voice": "WhatsApp us to book.",
+            "on_screen": "WhatsApp only"
+          }
+        ],
+        "slides": [],
+        "local_caption": "",
+        "format": "reel_script",
+        "date": "2027-01-15",
+        "time": "12:00"
+      },
+      "issues": []
+    }
+  ],
+  "mixed": [],
+  "score": {
+    "agents_that_worked": 0,
+    "calls": 2,
+    "tokens": 3859,
+    "seconds": 266,
+    "prompt_tokens_per_call": 1363,
+    "questions_asked": 0,
+    "repeated_facts": 0,
+    "drafts": 3,
+    "drafts_that_pass": 3,
+    "drafts_off_goal": 0,
+    "problems_left": 0
+  }
+}

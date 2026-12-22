@@ -1,0 +1,965 @@
+{
+  "label": "44-run1",
+  "brief": "valentine",
+  "goal": "Get couples to book a Valentine's weekend stay",
+  "model": "gemini-3.5-flash-lite",
+  "ran_at": "2026-12-22T20:04:11.687Z",
+  "status": "completed",
+  "stopped_because": null,
+  "seconds": 167,
+  "pauses": [
+    "gemini-3.5-flash-lite is too busy to answer. LLM_FIXED_MODEL is set, so no other AI was tried. Your work is saved. Wait a few minutes, then resume to try this step again."
+  ],
+  "calls": 13,
+  "tokens": 15860,
+  "prompts": [
+    758,
+    725,
+    741,
+    729,
+    1219,
+    1352,
+    1537,
+    1537,
+    862,
+    877,
+    896,
+    1611,
+    1537,
+    818
+  ],
+  "questions": [
+    "What is the first date you want guests to stay?",
+    "What specific dates are included in the Valentine's weekend stay?",
+    "How many posts will be published during the posting window?",
+    "What are the exact dates for the Valentine's weekend stay?",
+    "Is there a minimum night stay requirement?"
+  ],
+  "steps": [
+    {
+      "id": "coordinate",
+      "epoch": 0,
+      "step_key": "coordinate",
+      "stage": "coordinate",
+      "round": 0,
+      "agent_slug": null,
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "picks": [
+          {
+            "agent": "brief-reader",
+            "reason": "Turns the owner's goal into one clear, measurable request.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "fact-keeper",
+            "reason": "Decides which company facts are strong enough to build posts on.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "audience-analyst",
+            "reason": "Describes who will read the posts and what they are thinking.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "local-business-guide",
+            "reason": "Helps any local business explain its service when no specialist fits.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "campaign-planner",
+            "reason": "Proposes the sequence of posts from first notice to action.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "idea-generator",
+            "reason": "Suggests several clearly different post ideas for others to challenge.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "chair",
+            "reason": "Listens to everyone and makes the final plan.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "instagram-writer",
+            "reason": "Writes single-image Instagram captions.",
+            "added_by": "writer"
+          },
+          {
+            "agent": "carousel-writer",
+            "reason": "Writes swipeable posts of four to seven slides.",
+            "added_by": "writer"
+          },
+          {
+            "agent": "reel-scriptwriter",
+            "reason": "Writes short vertical video scripts scene by scene.",
+            "added_by": "writer"
+          },
+          {
+            "agent": "fact-checker",
+            "reason": "Compares each claim with the supplied facts.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "chief-editor",
+            "reason": "Applies the fixes and returns finished copy.",
+            "added_by": "rule"
+          },
+          {
+            "agent": "calendar-planner",
+            "reason": "Proposes a day and time for each post.",
+            "added_by": "rule"
+          }
+        ]
+      },
+      "provider": null,
+      "model": null,
+      "skills_used": [],
+      "tokens": 0,
+      "started_at": "2026-12-22T20:04:11.687Z",
+      "finished_at": "2026-12-22T20:04:11.687Z"
+    },
+    {
+      "id": "discover:brief-reader",
+      "epoch": 0,
+      "step_key": "discover:brief-reader",
+      "stage": "discover",
+      "round": 0,
+      "agent_slug": "brief-reader",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "We need to get couples to book a Valentine's weekend stay at Pine Veranda using WhatsApp before the posting window closes.",
+        "points": [
+          "The single action for readers is to send a WhatsApp message to book.",
+          "Marketing can influence the number of messages sent, while the owner hopes for confirmed stays.",
+          "The campaign ends on 2027-02-10, after which posts promoting the stay stop.",
+          "The goal assumes couples will choose Pine Veranda over competitors, which may be false.",
+          "Replace booking with reserve a room.",
+          "The number of posts is missing from the facts."
+        ],
+        "questions": [
+          "What specific dates are included in the Valentine's weekend stay?",
+          "How many posts will be published during the posting window?"
+        ],
+        "booking": {
+          "wants_bookings": true,
+          "stay_from": ""
+        }
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "name-the-action",
+        "separate-goal-from-wish",
+        "find-the-deadline",
+        "spot-the-impossible-ask",
+        "one-sentence-brief",
+        "rank-the-readers",
+        "success-signal",
+        "scope-check",
+        "hidden-assumption",
+        "plain-words"
+      ],
+      "tokens": 956,
+      "started_at": "2026-12-22T20:04:11.687Z",
+      "finished_at": "2026-12-22T20:04:13.045Z"
+    },
+    {
+      "id": "discover:fact-keeper",
+      "epoch": 0,
+      "step_key": "discover:fact-keeper",
+      "stage": "discover",
+      "round": 0,
+      "agent_slug": "fact-keeper",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "Pine Veranda in Mukteshwar offers three rooms with specific nightly rates, breakfast, and clear booking terms via WhatsApp.",
+        "points": [
+          "The Garden Room costs ₹3,200 a night for two people including breakfast, giving couples a verified self-contained rate.",
+          "The Attic Room costs ₹4,100 a night for two people including breakfast, providing an alternative room tier.",
+          "Half the price is paid to book and is returned if cancelled 7 days before the stay, managing financial commitment.",
+          "Dinner costs ₹350 a person and must be ordered by 4 pm.",
+          "Free parking for three cars is a generic fact that could fit any company.",
+          "Prices and availability are tied to a stay, but the specific dates for the Valentine's weekend are missing from the facts."
+        ],
+        "questions": [
+          "What are the exact dates for the Valentine's weekend stay?",
+          "Is there a minimum night stay requirement?"
+        ]
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "sort-by-checkability",
+        "keep-exact-numbers",
+        "attach-conditions",
+        "detect-conflicts",
+        "date-sensitivity",
+        "fact-to-benefit",
+        "drop-the-filler",
+        "combine-two-facts",
+        "proof-ladder",
+        "never-fill-gaps"
+      ],
+      "tokens": 941,
+      "started_at": "2026-12-22T20:04:13.045Z",
+      "finished_at": "2026-12-22T20:04:48.981Z"
+    },
+    {
+      "id": "discover:audience-analyst",
+      "epoch": 0,
+      "step_key": "discover:audience-analyst",
+      "stage": "discover",
+      "round": 0,
+      "agent_slug": "audience-analyst",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "Couples seeking a quiet Valentine's weekend in Mukteshwar will read the posts, weighing the three rooms, home-cooked breakfast, and shared fireplace.",
+        "points": [
+          "The reader first needs Pine Veranda when planning a Valentine's trip and looking for a small place with breakfast included.",
+          "The person who pays and the person who uses the service are likely one of the couple booking together.",
+          "The customer would ask aloud: Can we book the Garden Room or Attic Room for Valentine's weekend?",
+          "Today, instead of booking, they are comparing hotels or homestays in Mukteshwar.",
+          "The posts must explain the room prices, breakfast times, and WhatsApp booking rule without sounding patronising.",
+          "The posts should gently turn away guests who want luxury resort facilities or dinner ordered after 4 pm."
+        ],
+        "questions": []
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "moment-of-need",
+        "decider-and-user",
+        "words-they-use",
+        "current-workaround",
+        "knowledge-level",
+        "family-influence",
+        "distance-and-access",
+        "trust-threshold",
+        "who-it-is-not-for",
+        "mark-as-assumption"
+      ],
+      "tokens": 915,
+      "started_at": "2026-12-22T20:04:48.982Z",
+      "finished_at": "2026-12-22T20:05:21.907Z"
+    },
+    {
+      "id": "discover:local-business-guide",
+      "epoch": 0,
+      "step_key": "discover:local-business-guide",
+      "stage": "discover",
+      "round": 0,
+      "agent_slug": "local-business-guide",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "Pine Veranda in Mukteshwar offers three cozy rooms with breakfast, a shared fireplace, and free parking for couples seeking a quiet Valentine's weekend stay.",
+        "points": [
+          "Pine Veranda offers three rooms with private bathrooms for a peaceful couples getaway in Mukteshwar, Uttarakhand.",
+          "The Garden Room is available for ₹3,200 a night and the Attic Room for ₹4,100 a night, both including breakfast.",
+          "Guests should have their WhatsApp ready to book or ask questions, as bookings require a 50 percent deposit.",
+          "Couples can enjoy home-cooked breakfast between 8 and 10 in the morning and order dinner by 4 pm.",
+          "Check-in begins at 1 pm and check-out is by 11 am, with free parking for three cars."
+        ],
+        "questions": []
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "service-in-one-line",
+        "before-you-call",
+        "area-served",
+        "job-walkthrough",
+        "quote-explainer",
+        "repair-or-replace",
+        "who-comes",
+        "upkeep-tip",
+        "busy-season-notice",
+        "ask-for-specialist-rules"
+      ],
+      "tokens": 910,
+      "started_at": "2026-12-22T20:05:21.907Z",
+      "finished_at": "2026-12-22T20:05:23.358Z"
+    },
+    {
+      "id": "strategy:campaign-planner",
+      "epoch": 0,
+      "step_key": "strategy:campaign-planner",
+      "stage": "strategy",
+      "round": 0,
+      "agent_slug": "campaign-planner",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "Proposed three-post Valentine's campaign for Pine Veranda on Instagram, moving from introduction to room choice and final booking via WhatsApp.",
+        "points": [
+          "Start with an Instagram post introducing Pine Veranda for a Valentine's weekend stay.",
+          "Follow with an Instagram carousel detailing the Garden Room and Attic Room options for Valentine's Day.",
+          "Conclude with an Instagram reel script detailing WhatsApp booking and cancellation terms for Valentine's weekend."
+        ]
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "teach-then-ask",
+        "one-job-each",
+        "open-strong",
+        "link-the-posts",
+        "vary-the-format",
+        "balance-channels",
+        "reminder-with-news",
+        "end-with-ease",
+        "cut-the-weakest",
+        "no-repeat-hook"
+      ],
+      "tokens": 1105,
+      "started_at": "2026-12-22T20:05:23.360Z",
+      "finished_at": "2026-12-22T20:05:24.550Z"
+    },
+    {
+      "id": "strategy:idea-generator",
+      "epoch": 0,
+      "step_key": "strategy:idea-generator",
+      "stage": "strategy",
+      "round": 0,
+      "agent_slug": "idea-generator",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "Here are six distinct Valentine's weekend post ideas for Pine Veranda, focusing on our rooms, food, and simple WhatsApp booking.",
+        "points": [
+          "Share a safe post for Valentine's Day introducing the shared fireplace in the sitting room for couples staying from February 13, 2027.",
+          "Help readers choose between the Garden Room at ₹3,200 a night and the Attic Room at ₹4,100 a night for their Valentine's weekend.",
+          "Walk through the first visit step by step, from checking in at 1 pm to enjoying home-cooked breakfast between 8 and 10 in the morning.",
+          "Make a whole post about the care put into ordering dinner by 4 pm for ₹350 a person during a Valentine's stay.",
+          "List what to ask before booking any Valentine's stay, highlighting our free parking for three cars and cancellation policy.",
+          "Offer a surprising reel script showing an ordinary working day preparing the three rooms, each with its own bathroom, for Valentine's Day."
+        ]
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "start-from-a-scene",
+        "behind-the-counter",
+        "myth-and-fact",
+        "before-you-decide",
+        "tiny-detail",
+        "a-day-with",
+        "compare-choices",
+        "first-visit-walkthrough",
+        "question-from-the-street",
+        "quantity-then-variety"
+      ],
+      "tokens": 1320,
+      "started_at": "2026-12-22T20:05:24.551Z",
+      "finished_at": "2026-12-22T20:05:59.847Z"
+    },
+    {
+      "id": "strategy:chair",
+      "epoch": 0,
+      "step_key": "strategy:chair",
+      "stage": "strategy",
+      "round": 0,
+      "agent_slug": "chair",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "Three Instagram posts planned for Pine Veranda focusing on a Valentine's weekend stay, highlighting the shared fireplace, room options, and WhatsApp booking.",
+        "brief": "Get couples to book a Valentine's weekend stay starting 2027-02-13 at Pine Veranda using WhatsApp.",
+        "theme": "A cozy Valentine's weekend stay for couples at Pine Veranda",
+        "items": [
+          {
+            "channel": "instagram",
+            "format": "post",
+            "purpose": "Introduce Pine Veranda for Valentine's weekend",
+            "angle": "Couples can spend their Valentine's weekend enjoying the shared fireplace in the sitting room at Pine Veranda starting February 13, 2027.",
+            "asks_to_book": false,
+            "date": "2027-01-20",
+            "key": "item-1"
+          },
+          {
+            "channel": "instagram",
+            "format": "carousel",
+            "purpose": "Compare rooms for Valentine's stay",
+            "angle": "Couples can choose between the Garden Room at ₹3,200 a night and the Attic Room at ₹4,100 a night for their Valentine's weekend.",
+            "asks_to_book": true,
+            "date": "2027-01-25",
+            "key": "item-2"
+          },
+          {
+            "channel": "instagram",
+            "format": "reel_script",
+            "purpose": "Explain booking and cancellation",
+            "angle": "Couples can book their Valentine's weekend by paying half the price via WhatsApp.",
+            "asks_to_book": true,
+            "date": "2027-01-28",
+            "key": "item-3"
+          }
+        ]
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "decide-not-average",
+        "facts-outrank-opinions",
+        "compliance-has-veto",
+        "one-theme",
+        "give-credit",
+        "fill-the-brief",
+        "specific-angles",
+        "mark-offers-correctly",
+        "avoid-the-gaps",
+        "protect-variety"
+      ],
+      "tokens": 1611,
+      "started_at": "2026-12-22T20:05:59.848Z",
+      "finished_at": "2026-12-22T20:07:21.414Z"
+    },
+    {
+      "id": "create:instagram-writer",
+      "epoch": 0,
+      "step_key": "create:instagram-writer",
+      "stage": "create",
+      "round": 0,
+      "agent_slug": "instagram-writer",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "An Instagram post introducing Pine Veranda for a cozy Valentine's weekend stay starting February 13, 2027.",
+        "items": [
+          {
+            "title": "Valentine's Weekend Fireplace",
+            "hook": "Warm up together by the shared fireplace this Valentine's weekend.",
+            "caption": "Spend your Valentine's weekend starting February 13, 2027, relaxing in our sitting room. You will hear the wood crackle while you plan your next day in the hills. Send us a message on WhatsApp to reserve your stay.",
+            "hashtags": [
+              "#PineVeranda",
+              "#Mukteshwar"
+            ],
+            "image_idea": "A close-up of a cup of tea resting on a wooden table near the warm sitting room fireplace.",
+            "scenes": [],
+            "slides": [],
+            "local_caption": "",
+            "key": "item-1"
+          }
+        ]
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "point-before-the-fold",
+        "one-visible-idea",
+        "short-paragraphs",
+        "single-action",
+        "place-hashtags",
+        "caption-adds",
+        "speak-to-one",
+        "save-worthy-line",
+        "emoji-restraint",
+        "fresh-opening"
+      ],
+      "tokens": 963,
+      "started_at": "2026-12-22T20:07:21.415Z",
+      "finished_at": "2026-12-22T20:07:24.725Z"
+    },
+    {
+      "id": "create:carousel-writer",
+      "epoch": 0,
+      "step_key": "create:carousel-writer",
+      "stage": "create",
+      "round": 0,
+      "agent_slug": "carousel-writer",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "A four-slide Instagram carousel comparing rooms at Pine Veranda for a Valentine's weekend stay.",
+        "items": [
+          {
+            "title": "Valentine Room Comparison",
+            "hook": "Compare two cozy rooms for your Valentine's weekend stay at Pine Veranda.",
+            "caption": "Plan your romantic getaway starting February 13, 2027. Choose the room that fits your couple's style best.",
+            "hashtags": [
+              "ValentinesStay",
+              "PineVeranda",
+              "Mukteshwar"
+            ],
+            "image_idea": "Photo of the Garden Room interior.",
+            "scenes": [],
+            "slides": [
+              "Know your room choices for a cozy Valentine's weekend at Pine Veranda.",
+              "The Garden Room costs ₹3,200 a night for two people, breakfast included.",
+              "The Attic Room costs ₹4,100 a night for two people, breakfast included.",
+              "Send a WhatsApp message to book your Valentine's stay today."
+            ],
+            "local_caption": "",
+            "key": "item-2"
+          }
+        ]
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "cover-promise",
+        "one-point-per-slide",
+        "twenty-word-limit",
+        "pull-forward",
+        "logical-order",
+        "payoff-before-ask",
+        "stand-alone-slide",
+        "caption-not-repeat",
+        "number-honestly",
+        "last-slide-one-action"
+      ],
+      "tokens": 1027,
+      "started_at": "2026-12-22T20:07:24.725Z",
+      "finished_at": "2026-12-22T20:07:26.654Z"
+    },
+    {
+      "id": "create:reel-scriptwriter",
+      "epoch": 0,
+      "step_key": "create:reel-scriptwriter",
+      "stage": "create",
+      "round": 0,
+      "agent_slug": "reel-scriptwriter",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "A short reel script explaining how couples can book their Valentine's weekend stay at Pine Veranda.",
+        "items": [
+          {
+            "title": "Valentine Booking",
+            "hook": "Book your Valentine's weekend at Pine Veranda.",
+            "caption": "Plan a cozy Valentine's weekend for two starting February 13, 2027. You can book your stay by paying half the price in advance via WhatsApp. If you need to cancel, we return your payment when you cancel seven days before your stay. Reach out on WhatsApp to reserve your room today. Pine Veranda in Mukteshwar offers three rooms with breakfast included, a shared fireplace, and free parking for three cars.",
+            "hashtags": [
+              "PineVeranda",
+              "Mukteshwar",
+              "ValentinesWeekend",
+              "CouplesGetaway"
+            ],
+            "image_idea": "The shared fireplace in the sitting room.",
+            "scenes": [
+              {
+                "seconds": 4,
+                "shot": "Owner talking to the camera in the sitting room",
+                "voice": "Plan your Valentine's weekend for two starting February 13.",
+                "on_screen": "Valentine's stay starts Feb 13"
+              },
+              {
+                "seconds": 4,
+                "shot": "Close up of phone showing WhatsApp",
+                "voice": "Just message us on WhatsApp to book your room.",
+                "on_screen": "Book via WhatsApp"
+              },
+              {
+                "seconds": 4,
+                "shot": "Owner pointing towards the garden",
+                "voice": "Pay half the price to confirm your booking.",
+                "on_screen": "Pay half to book"
+              },
+              {
+                "seconds": 4,
+                "shot": "Owner standing by the fireplace",
+                "voice": "Cancel seven days before and get your money back.",
+                "on_screen": "Easy cancellation"
+              }
+            ],
+            "slides": [],
+            "local_caption": "",
+            "key": "item-3"
+          }
+        ]
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "first-two-seconds",
+        "spoken-language",
+        "three-to-six-scenes",
+        "sound-off-version",
+        "one-change-per-scene",
+        "time-the-voice",
+        "no-actors-needed",
+        "close-the-loop",
+        "no-fake-testimony",
+        "under-forty-seconds"
+      ],
+      "tokens": 1255,
+      "started_at": "2026-12-22T20:07:26.655Z",
+      "finished_at": "2026-12-22T20:07:32.665Z"
+    },
+    {
+      "id": "refine:fact-checker",
+      "epoch": 0,
+      "step_key": "refine:fact-checker",
+      "stage": "refine",
+      "round": 0,
+      "agent_slug": "fact-checker",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "Reviewed three promotional drafts for Pine Veranda. Item 1 needs a fact for the hills. Item 2 and 3 need minor fixes for unsupported claims like cozy and romantic, and easy cancellation.",
+        "reviews": [
+          {
+            "key": "item-1",
+            "fixes": [
+              {
+                "quote": "plan your next day in the hills",
+                "problem": "Do not promise views or travel times unless the facts support them.",
+                "fix": "Remove the mention of the hills."
+              }
+            ]
+          },
+          {
+            "key": "item-2",
+            "fixes": [
+              {
+                "quote": "cozy",
+                "problem": "Treat cozy as an unsupported claim.",
+                "fix": "Remove cozy."
+              },
+              {
+                "quote": "romantic getaway",
+                "problem": "Treat romantic as an unsupported claim.",
+                "fix": "Change to Valentine's weekend stay."
+              }
+            ]
+          },
+          {
+            "key": "item-3",
+            "fixes": [
+              {
+                "quote": "cozy",
+                "problem": "Treat cozy as an unsupported claim.",
+                "fix": "Remove cozy."
+              },
+              {
+                "quote": "Easy cancellation",
+                "problem": "Treat easy as an unsupported claim.",
+                "fix": "Remove easy."
+              }
+            ]
+          }
+        ],
+        "questions": []
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "claim-by-claim",
+        "quote-the-words",
+        "soft-claims-count",
+        "number-and-unit",
+        "implied-claims",
+        "cause-and-effect",
+        "fact-not-stretched",
+        "scene-check",
+        "suggest-supported-words",
+        "pass-when-clean"
+      ],
+      "tokens": 1653,
+      "started_at": "2026-12-22T20:07:32.666Z",
+      "finished_at": "2026-12-22T20:07:34.676Z"
+    },
+    {
+      "id": "refine:chief-editor",
+      "epoch": 0,
+      "step_key": "refine:chief-editor",
+      "stage": "refine",
+      "round": 0,
+      "agent_slug": "chief-editor",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "Applied all required fixes to three posts about Pine Veranda for Valentine's weekend, ensuring compliance with facts and rules.",
+        "items": [
+          {
+            "title": "Introduce Pine Veranda",
+            "hook": "Warm up together by the shared fireplace this Valentine's weekend.",
+            "caption": "Spend your Valentine's weekend starting February 13, 2027, relaxing in our sitting room. You will hear the wood crackle. Send us a message on WhatsApp to reserve your stay.",
+            "hashtags": [
+              "#PineVeranda",
+              "#Mukteshwar",
+              "#ValentinesDay"
+            ],
+            "image_idea": "A close-up of a cup of tea resting on a wooden table near the warm sitting room fireplace.",
+            "scenes": [],
+            "slides": [],
+            "local_caption": "",
+            "key": "item-1"
+          },
+          {
+            "title": "Compare rooms for Valentine's stay",
+            "hook": "Compare two rooms for your Valentine's weekend stay at Pine Veranda.",
+            "caption": "Plan your Valentine's weekend stay starting February 13, 2027. Choose the room that fits your couple's style best for Valentine's Day.",
+            "hashtags": [
+              "ValentinesStay",
+              "PineVeranda",
+              "Mukteshwar"
+            ],
+            "image_idea": "Photo of the Garden Room interior.",
+            "scenes": [],
+            "slides": [
+              "Know your room choices for a Valentine's weekend at Pine Veranda.",
+              "The Garden Room costs ₹3,200 a night for two people, breakfast included.",
+              "The Attic Room costs ₹4,100 a night for two people, breakfast included.",
+              "Send a WhatsApp message to book your Valentine's stay today."
+            ],
+            "local_caption": "",
+            "key": "item-2"
+          },
+          {
+            "title": "Explain booking and cancellation",
+            "hook": "Book your Valentine's weekend at Pine Veranda.",
+            "caption": "Plan a Valentine's weekend for two starting February 13, 2027. You can book your stay for Valentine's Day by paying half the price in advance via WhatsApp. If you need to cancel, we return your payment when you cancel seven days before your stay. Reach out on WhatsApp to reserve your room today. Pine Veranda in Mukteshwar offers three rooms with breakfast included, a shared fireplace, and free parking for three cars.",
+            "hashtags": [
+              "PineVeranda",
+              "Mukteshwar",
+              "ValentinesWeekend",
+              "CouplesGetaway"
+            ],
+            "image_idea": "The shared fireplace in the sitting room.",
+            "scenes": [
+              {
+                "seconds": 4,
+                "shot": "Owner talking to the camera in the sitting room",
+                "voice": "Plan your Valentine's weekend for two starting February 13.",
+                "on_screen": "Valentine's stay starts Feb 13"
+              },
+              {
+                "seconds": 4,
+                "shot": "Close up of phone showing WhatsApp",
+                "voice": "Just message us on WhatsApp to book your room.",
+                "on_screen": "Book via WhatsApp"
+              },
+              {
+                "seconds": 4,
+                "shot": "Owner pointing towards the garden",
+                "voice": "Pay half the price to confirm your booking.",
+                "on_screen": "Pay half to book"
+              },
+              {
+                "seconds": 4,
+                "shot": "Owner standing by the fireplace",
+                "voice": "Cancel seven days before and get your money back.",
+                "on_screen": "Cancellation terms apply"
+              }
+            ],
+            "slides": [],
+            "local_caption": "",
+            "key": "item-3"
+          }
+        ]
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "law-then-truth-then-style",
+        "smallest-change",
+        "resolve-conflicts",
+        "both-languages",
+        "keep-required-line",
+        "no-new-claims",
+        "recheck-numbers",
+        "keep-the-hook-short",
+        "repair-scenes-too",
+        "finish-the-set"
+      ],
+      "tokens": 2204,
+      "started_at": "2026-12-22T20:07:34.676Z",
+      "finished_at": "2026-12-22T20:07:37.496Z"
+    },
+    {
+      "id": "check",
+      "epoch": 0,
+      "step_key": "check",
+      "stage": "check",
+      "round": 0,
+      "agent_slug": null,
+      "status": "done",
+      "status_note": null,
+      "output": null,
+      "provider": null,
+      "model": null,
+      "skills_used": [],
+      "tokens": 0,
+      "started_at": "2026-12-22T20:07:37.497Z",
+      "finished_at": "2026-12-22T20:07:37.501Z"
+    },
+    {
+      "id": "publish:calendar-planner",
+      "epoch": 0,
+      "step_key": "publish:calendar-planner",
+      "stage": "publish",
+      "round": 0,
+      "agent_slug": "calendar-planner",
+      "status": "done",
+      "status_note": null,
+      "output": {
+        "summary": "Proposed posting schedule for Valentine's weekend stay at Pine Veranda, with times chosen based on reasoning.",
+        "times": [
+          {
+            "key": "item-1",
+            "date": "2027-01-20",
+            "time": "10:00",
+            "reason": "Scheduled for a calmer time of day as an explaining post before the first offer. Times come from reasoning and not from analytics."
+          },
+          {
+            "key": "item-2",
+            "date": "2027-01-25",
+            "time": "14:00",
+            "reason": "Placed on a working day on a different day from other posts. Times come from reasoning and not from analytics."
+          },
+          {
+            "key": "item-3",
+            "date": "2027-01-28",
+            "time": "19:00",
+            "reason": "Scheduled for the evening for a reel since the audience works in the day. Times come from reasoning and not from analytics."
+          }
+        ]
+      },
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "skills_used": [
+        "inside-the-window",
+        "act-when-open",
+        "teach-in-quiet-hours",
+        "explain-before-offer",
+        "leave-room",
+        "reel-in-the-evening",
+        "deadline-buffer",
+        "say-it-is-a-guess",
+        "office-hours-for-linkedin",
+        "one-reason-each"
+      ],
+      "tokens": 1000,
+      "started_at": "2026-12-22T20:07:37.502Z",
+      "finished_at": "2026-12-22T20:07:44.063Z"
+    }
+  ],
+  "items": [
+    {
+      "id": "item-1",
+      "item_key": "item-1",
+      "channel": "instagram",
+      "format": "post",
+      "purpose": "Introduce Pine Veranda for Valentine's weekend",
+      "suggested_date": "2027-01-20",
+      "body": {
+        "title": "Introduce Pine Veranda",
+        "hook": "Warm up together by the shared fireplace this Valentine's weekend.",
+        "caption": "Spend your Valentine's weekend starting February 13, 2027, relaxing in our sitting room. You will hear the wood crackle. Send us a message on WhatsApp to reserve your stay.",
+        "hashtags": [
+          "#PineVeranda",
+          "#Mukteshwar",
+          "#ValentinesDay"
+        ],
+        "image_idea": "A close-up of a cup of tea resting on a wooden table near the warm sitting room fireplace.",
+        "scenes": [],
+        "slides": [],
+        "local_caption": ""
+      },
+      "version": 2,
+      "issues": [],
+      "time": "10:00"
+    },
+    {
+      "id": "item-2",
+      "item_key": "item-2",
+      "channel": "instagram",
+      "format": "carousel",
+      "purpose": "Compare rooms for Valentine's stay",
+      "suggested_date": "2027-01-25",
+      "body": {
+        "title": "Compare rooms for Valentine's stay",
+        "hook": "Compare two rooms for your Valentine's weekend stay at Pine Veranda.",
+        "caption": "Plan your Valentine's weekend stay starting February 13, 2027. Choose the room that fits your couple's style best for Valentine's Day.",
+        "hashtags": [
+          "ValentinesStay",
+          "PineVeranda",
+          "Mukteshwar"
+        ],
+        "image_idea": "Photo of the Garden Room interior.",
+        "scenes": [],
+        "slides": [
+          "Know your room choices for a Valentine's weekend at Pine Veranda.",
+          "The Garden Room costs ₹3,200 a night for two people, breakfast included.",
+          "The Attic Room costs ₹4,100 a night for two people, breakfast included.",
+          "Send a WhatsApp message to book your Valentine's stay today."
+        ],
+        "local_caption": ""
+      },
+      "version": 2,
+      "issues": [],
+      "time": "14:00"
+    },
+    {
+      "id": "item-3",
+      "item_key": "item-3",
+      "channel": "instagram",
+      "format": "reel_script",
+      "purpose": "Explain booking and cancellation",
+      "suggested_date": "2027-01-28",
+      "body": {
+        "title": "Explain booking and cancellation",
+        "hook": "Book your Valentine's weekend at Pine Veranda.",
+        "caption": "Plan a Valentine's weekend for two starting February 13, 2027. You can book your stay for Valentine's Day by paying half the price in advance via WhatsApp. If you need to cancel, we return your payment when you cancel seven days before your stay. Reach out on WhatsApp to reserve your room today. Pine Veranda in Mukteshwar offers three rooms with breakfast included, a shared fireplace, and free parking for three cars.",
+        "hashtags": [
+          "PineVeranda",
+          "Mukteshwar",
+          "ValentinesWeekend",
+          "CouplesGetaway"
+        ],
+        "image_idea": "The shared fireplace in the sitting room.",
+        "scenes": [
+          {
+            "seconds": 4,
+            "shot": "Owner talking to the camera in the sitting room",
+            "voice": "Plan your Valentine's weekend for two starting February 13.",
+            "on_screen": "Valentine's stay starts Feb 13"
+          },
+          {
+            "seconds": 4,
+            "shot": "Close up of phone showing WhatsApp",
+            "voice": "Just message us on WhatsApp to book your room.",
+            "on_screen": "Book via WhatsApp"
+          },
+          {
+            "seconds": 4,
+            "shot": "Owner pointing towards the garden",
+            "voice": "Pay half the price to confirm your booking.",
+            "on_screen": "Pay half to book"
+          },
+          {
+            "seconds": 4,
+            "shot": "Owner standing by the fireplace",
+            "voice": "Cancel seven days before and get your money back.",
+            "on_screen": "Cancellation terms apply"
+          }
+        ],
+        "slides": [],
+        "local_caption": ""
+      },
+      "version": 2,
+      "issues": [],
+      "time": "19:00"
+    }
+  ],
+  "mixed": [],
+  "score": {
+    "agents_that_worked": 13,
+    "calls": 13,
+    "tokens": 15860,
+    "seconds": 167,
+    "prompt_tokens_per_call": 1086,
+    "questions_asked": 4,
+    "repeated_facts": 7,
+    "drafts": 3,
+    "drafts_that_pass": 3,
+    "drafts_off_goal": 0,
+    "problems_left": 0
+  }
+}
