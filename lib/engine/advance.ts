@@ -8,12 +8,12 @@ import { groundReviews } from "./critic";
 import { answeredText, asked, asksForBooking, availabilityIssues, bookingTiming, fitDate, questionsFor, researchFrom, spread, timingNote } from "./owner";
 import { currentSteps, fixesOf, nextStep, type Planned } from "./plan";
 import { ITEMS, stepPrompt, systemPrompt, type StepContext } from "./prompts";
-import { fitScenes, reelProblem } from "./reel";
-import { selectTeam, writerFor } from "./select";
+import { fitScenes, REEL_RULE, reelProblem } from "./reel";
+import { playbooksFor, readTeam } from "../team";
 import type { Store } from "./store";
 import {
-  briefSchema, discoverSchema, draftSchema, imagesSchema, languageSchema, notesSchema, repliesSchema, reviewSchema, shotsSchema, strategySchema, timesSchema,
-  type Agent, type Body, type Coordination, type Discovery, type Notes, type PlanItem, type Refinement, type Run, type Step, type Strategy, type Times,
+  briefSchema, draftSchema, reviewSchema, strategySchema, timesSchema,
+  type Body, type Coordination, type Discovery, type Issue, type PlanItem, type Refinement, type Run, type Step, type Strategy, type Times,
 } from "./types";
 
 export type AdvanceResult = "stepped" | "busy" | "stopped" | "completed";
@@ -39,6 +39,13 @@ function covers(expected: string[], got: { key: string }[]) {
   return missing.length || new Set(keys).size !== keys.length ? `did not return each item once` : null;
 }
 
+/** Says what a draft lacks for its format, or null. */
+function formatProblem(format: string, b: Body): string | null {
+  if (format === "reel_script") return reelProblem(b);
+  const slides = b.slides?.length ?? 0;
+  return format === "carousel" && (slides < 4 || slides > 7) ? "returned a carousel without 4 to 7 slides" : null;
+}
+
 /** Runs exactly one saved step of a run. Safe to call again after any crash. */
 export async function advance(runId: string, store: Store, llm: Generate = generate, now = today()): Promise<AdvanceResult> {
   const token = crypto.randomUUID();
@@ -50,9 +57,8 @@ export async function advance(runId: string, store: Store, llm: Generate = gener
 
   let step: Step | null = null;
   try {
-    const agents = await store.agents();
     const saved = await store.steps(runId);
-    const planned = nextStep(run, saved, agents);
+    const planned = nextStep(run, saved);
     if (planned?.stage === "strategy") {
       const waiting = questionsFor(run, researchFrom(saved), await store.answers(runId), now);
       if (waiting.length) {
@@ -62,11 +68,11 @@ export async function advance(runId: string, store: Store, llm: Generate = gener
     }
     if (planned) {
       step = await store.startStep(run, planned);
-      await perform(run, token, planned, step, agents, store, llm, now);
+      await perform(run, token, planned, step, store, llm, now);
     }
 
     const after = await store.run(runId);
-    if (after.epoch === run.epoch && !nextStep(after, await store.steps(runId), agents)) {
+    if (after.epoch === run.epoch && !nextStep(after, await store.steps(runId))) {
       await store.complete(after);
       return "completed";
     }
@@ -84,26 +90,25 @@ export async function advance(runId: string, store: Store, llm: Generate = gener
   }
 }
 
-const STRICT = (slug: string) => slug === "fact-checker" || slug.endsWith("-compliance");
 const bullets = (list: string[]) => list.map((x) => `- ${x}`).join("\n");
 
-async function perform(run: Run, token: string, p: Planned, step: Step, agents: Agent[], store: Store, llm: Generate, now: string) {
+async function perform(run: Run, token: string, p: Planned, step: Step, store: Store, llm: Generate, now: string) {
   const steps = currentSteps(run, await store.steps(run.id)).filter((s) => s.status === "done");
-  const agent = agents.find((a) => a.slug === p.agentSlug);
+  const agent = readTeam().find((a) => a.slug === p.agentSlug);
   const finish = async (message: string, note: string | null = null) => {
     await store.say(run, step, message);
     await store.updateStep(step.id, { status: "done", status_note: note, finished_at: new Date().toISOString() });
   };
 
-  // Choosing the team needs no AI: the agents file says when each one runs.
+  // Choosing the playbooks needs no AI: the owner already chose the industry, channels and formats.
   if (p.stage === "coordinate") {
-    const picks = selectTeam(agents, { ...run, industry: run.brand_snapshot.industry_slug });
-    await store.updateStep(step.id, { output: { picks } satisfies Coordination });
-    const name = (slug: string) => agents.find((a) => a.slug === slug)!.name;
-    return finish(`This is a ${run.mode} run with ${picks.length} agents: ${picks.map((x) => name(x.agent)).join(", ")}. Each one works only if the plan needs it.`);
+    const playbooks = playbooksFor({ ...run, industry: run.brand_snapshot.industry_slug });
+    const picks = readTeam().map((a) => ({ agent: a.slug, reason: a.role, added_by: "rule" }));
+    await store.updateStep(step.id, { output: { picks, playbooks } satisfies Coordination });
+    return finish(`The team is ready: ${picks.map((x) => readTeam().find((a) => a.slug === x.agent)!.name).join(", ")}. Playbooks for this campaign: ${playbooks.map((x) => x.replace("industry/", "")).join(", ")}.`);
   }
 
-  const strategy = steps.find((s) => s.step_key === "strategy:chair")?.output as Strategy | undefined;
+  const strategy = steps.find((s) => s.step_key === "strategy:strategist")?.output as Strategy | undefined;
   const plan = strategy?.items ?? [];
   const answers = await store.answers(run.id);
   const comments = await store.comments(run.id);
@@ -113,23 +118,26 @@ async function perform(run: Run, token: string, p: Planned, step: Step, agents: 
   const items = await store.items(run.id, run.epoch);
   const facts = [run.brand_snapshot.facts, run.brand_snapshot.contact, answeredText(answers), ...comments].join("\n");
 
+  /** What code can prove is wrong with a draft. The same rules run before the Editor and after the correction. */
+  const problemsIn = (i: { format: string; body: Body }): Issue[] => {
+    const wrong = formatProblem(i.format, i.body);
+    return [
+      ...goalIssues(i.body, run),
+      ...ruleIssues(i.body, facts, industry.blocked_phrases),
+      ...availabilityIssues(i.body, timing),
+      ...(wrong ? [{ quote: "", problem: `This draft is not complete: the agent ${wrong}.`, suggestion: i.format === "reel_script" ? `Write it again in full. ${REEL_RULE}` : "Write it again with 4 to 7 slides.", source: "rule" as const }] : []),
+    ];
+  };
+
   // The last check is code, so no AI reply can hide a problem.
   if (p.stage === "check") {
-    const strict = fixesOf(steps).filter((f) => STRICT(f.by) && f.quote.trim());
+    // Words the Editor called untrue or against a rule must be gone. Style is only advice.
+    const strict = fixesOf(steps).filter((f) => f.kind !== "style" && f.quote.trim());
     const checks = items.map((i) => {
       const text = JSON.stringify(i.body);
-      const left = strict.filter((f) => f.key === i.item_key && text.includes(JSON.stringify(f.quote.trim()).slice(1, -1)));
-      const reel = i.format === "reel_script" ? reelProblem(i.body) : null;
-      return {
-        key: i.item_key,
-        issues: [
-          ...goalIssues(i.body, run),
-          ...left.map((f) => ({ quote: f.quote, problem: f.problem, suggestion: f.fix, source: "agent" as const })),
-          ...ruleIssues(i.body, facts, industry.blocked_phrases),
-          ...availabilityIssues(i.body, timing),
-          ...(reel ? [{ quote: "", problem: `This reel is not complete: the agent ${reel}.`, suggestion: "Edit the reel before you film it.", source: "rule" as const }] : []),
-        ],
-      };
+      const issues = problemsIn(i);
+      const left = strict.filter((f) => f.key === i.item_key && text.includes(JSON.stringify(f.quote.trim()).slice(1, -1)) && !issues.some((x) => x.quote === f.quote));
+      return { key: i.item_key, issues: [...issues, ...left.map((f) => ({ quote: f.quote, problem: f.problem, suggestion: f.fix, source: "agent" as const }))] };
     });
     await store.saveChecks(run, step.epoch, checks);
     const flagged = checks.filter((c) => c.issues.length).length;
@@ -152,18 +160,13 @@ async function perform(run: Run, token: string, p: Planned, step: Step, agents: 
       store.updateStep(step.id, { status: "waiting", status_note: `${provider} is ${why === "busy" ? "busy" : "at its rate limit"}. Trying again in ${seconds} seconds.` }),
   };
 
-  const mine = plan.filter((i) =>
-    agent.slug === "reel-director" ? i.format === "reel_script" : agent.stage !== "create" || ["visual-designer", "language-writer"].includes(agent.slug) || writerFor(i) === agent.slug,
-  );
-  const keys = mine.map((i) => i.key);
-  const skills = await store.skillsFor(agent.slug);
+  const keys = plan.map((i) => i.key);
+  const fixes = fixesOf(steps);
   const ctx: StepContext = {
-    run, today: now, answers: answeredText(answers), timing, comments, photos: agent.stage === "create" ? await store.photos(run) : [], industry, strategy, items, fixes: fixesOf(steps),
-    notes: steps
-      .filter((s) => s.output && "points" in (s.output as object))
-      .map((s) => ({ name: agents.find((a) => a.slug === s.agent_slug)?.name ?? "Agent", stage: s.stage, output: s.output as Notes })),
+    run, today: now, answers: answeredText(answers), timing, comments, photos: p.stage === "create" ? await store.photos(run) : [], industry, strategy, items, fixes,
+    found: steps.find((s) => s.stage === "discover")?.output as Discovery | undefined,
   };
-  const base = { system: systemPrompt(agent, skills), prompt: stepPrompt(agent, ctx, mine) };
+  const base = { system: systemPrompt(agent, run), prompt: stepPrompt(p.key, ctx) };
 
   /** Why the main AI was not used for this step. Kept on the finished step for the live room. */
   let switched: string | null = null;
@@ -173,15 +176,13 @@ async function perform(run: Run, token: string, p: Planned, step: Step, agents: 
     const res = await llm({ ...base, ...r, hooks });
     switched = res.switched;
     const out = tidy(res.value);
-    await store.updateStep(step.id, { output: out, provider: res.provider, model: res.model, tokens: res.tokens, skills_used: skills.map((s) => s.slug) });
+    await store.updateStep(step.id, { output: out, provider: res.provider, model: res.model, tokens: res.tokens, skills_used: agent!.skills.map((s) => s.slug) });
     await store.markRan(agent!.slug);
     return out;
   }
-  const same = <T,>(v: T) => v;
   const done = (...parts: (string | false | null | undefined)[]) => finish(parts.filter(Boolean).join("\n"), switched);
   const known = <T extends { key: string }>(list: T[], wanted = keys) => list.filter((x) => wanted.includes(x.key));
-  /** Changes drafts in place while they are still being put together, so they stay version 1. */
-  const patch = (version: number, bodies: { key: string; body: Body }[]) =>
+  const save = (version: number, bodies: { key: string; body: Body }[]) =>
     store.saveDrafts(run, step.epoch, version, bodies.map(({ key, body }) => {
       const position = plan.findIndex((x) => x.key === key);
       return { plan: plan[position], position, body };
@@ -189,34 +190,19 @@ async function perform(run: Run, token: string, p: Planned, step: Step, agents: 
   const first = run.post_from > now ? run.post_from : now;
   const bodyOf = (key: string) => items.find((i) => i.item_key === key)!.body;
   const format = (key: string) => plan.find((i) => i.key === key)!.format;
-  /** Checks full drafts, from a writer or the chief editor. */
-  const draftCheck = (wanted: string[]) => (v: { items: (Body & { key: string })[] }) => {
-    const gap = covers(wanted, v.items);
-    if (gap) return gap;
-    for (const i of v.items) {
-      const problem = format(i.key) === "reel_script" ? reelProblem(i) : null;
-      if (problem) return problem;
-      if (format(i.key) === "carousel" && ((i.slides?.length ?? 0) < 4 || i.slides!.length > 7)) return "returned a carousel without 4 to 7 slides";
-    }
-    return null;
-  };
   const shape = ({ key, ...b }: Body & { key: string }) => ({
     key,
     body: { ...b, scenes: format(key) === "reel_script" ? fitScenes(b.scenes) : [], slides: format(key) === "carousel" ? b.slides : [] },
   });
 
-  switch (agent.stage) {
-    case "discover": {
+  switch (p.key) {
+    case "discover:researcher": {
       // Stay dates and free rooms are questions for places to stay only.
-      const out: Discovery = agent.slug === "brief-reader" ? await ask({ schema: briefSchema, maxOutput: 700 }, (v) => (run.brand_snapshot.industry_slug === "hospitality" ? v : { ...v, booking: { wants_bookings: false, stay_from: "" } })) : await ask({ schema: discoverSchema, maxOutput: 600 }, same);
+      const out: Discovery = await ask({ schema: briefSchema, maxOutput: 900 }, (v) => (run.brand_snapshot.industry_slug === "hospitality" ? v : { ...v, booking: { wants_bookings: false, stay_from: "" } }));
       const note = out.booking && timingNote(bookingTiming(run, { missing: [], booking: out.booking }, answers, now));
       return done(out.summary, bullets(out.points), note, out.questions.length > 0 && `Questions for you:\n${bullets(out.questions)}`);
     }
-    case "strategy": {
-      if (agent.slug !== "chair") {
-        const out = await ask({ schema: notesSchema, maxOutput: 700 }, same);
-        return done(out.summary, bullets(out.points));
-      }
+    case "strategy:strategist": {
       const out = await ask(
         {
           schema: strategySchema,
@@ -236,68 +222,52 @@ async function perform(run: Run, token: string, p: Planned, step: Step, agents: 
       );
       return done(out.summary);
     }
-    case "create": {
-      if (agent.slug === "reel-director") {
-        const out = await ask(
-          { schema: shotsSchema, maxOutput: 1000, check: (v) => covers(keys, v.items) ?? (v.items.some((i) => i.scenes.length !== bodyOf(i.key).scenes.length) ? "changed the number of scenes" : null) },
-          (v) => ({ ...v, items: known(v.items) }),
-        );
-        // The director may change what is filmed, never the words.
-        await patch(1, out.items.map((i) => ({ key: i.key, body: { ...bodyOf(i.key), scenes: fitScenes(bodyOf(i.key).scenes.map((s, n) => ({ ...s, ...i.scenes[n] }))) } })));
-        return done(out.summary);
-      }
-      if (agent.slug === "visual-designer") {
-        const out = await ask({ schema: imagesSchema, maxOutput: 700, check: (v) => covers(keys, v.items) }, (v) => ({ ...v, items: known(v.items) }));
-        await patch(1, out.items.map((i) => ({ key: i.key, body: { ...bodyOf(i.key), image_idea: i.image_idea } })));
-        return done(out.summary);
-      }
-      if (agent.slug === "language-writer") {
-        const out = await ask({ schema: languageSchema, maxOutput: 2000, check: (v) => covers(keys, v.items) }, (v) => ({ ...v, items: known(v.items) }));
-        await patch(1, out.items.map((i) => ({ key: i.key, body: { ...bodyOf(i.key), local_caption: i.local_caption } })));
-        return done(out.summary);
-      }
-      const out = await ask({ schema: draftSchema, maxOutput: 2200, check: draftCheck(keys) }, (v) => ({ ...v, items: known(v.items) }));
-      await patch(1, out.items.map(shape));
+    case "create:writer": {
+      const out = await ask({ schema: draftSchema, maxOutput: 2800, check: (v) => covers(keys, v.items) }, (v) => ({ ...v, items: known(v.items) }));
+      // An incomplete reel or carousel is not refused here. That would throw away the good drafts too.
+      // The review finds it, and only that draft goes back for the correction.
+      await save(1, out.items.map(shape));
       return done(out.summary);
     }
-    case "refine": {
-      if (agent.slug === "chief-editor") {
-        const wanted = [...new Set(ctx.fixes.map((f) => f.key))];
-        const out = await ask({ schema: draftSchema, maxOutput: 2800, check: draftCheck(wanted) }, (v) => ({ ...v, items: known(v.items, wanted) }));
-        await patch(2, out.items.map(shape).map(({ key, body }) => ({ key, body: { ...body, image_idea: body.image_idea || bodyOf(key).image_idea, local_caption: body.local_caption || bodyOf(key).local_caption } })));
-        return done(out.summary);
-      }
-      const before = steps.flatMap((s) => (s.stage === "refine" ? ((s.output as Partial<Refinement>).questions ?? []) : []));
-      const out = await ask({ schema: reviewSchema, maxOutput: 1300, check: (v) => covers(keys, v.reviews) }, (v): Refinement => ({
-        ...v,
-        ...groundReviews(known(v.reviews), v.questions, facts, [...asked(answers), ...(research?.missing ?? []), ...before], STRICT(agent.slug)),
-      }));
-      const fixes = out.reviews.flatMap((r) => r.fixes.map((f) => `${bodyOf(r.key).title}: ${f.fix}`));
+    case "refine:editor": {
+      const out = await ask({ schema: reviewSchema, maxOutput: 1500, check: (v) => covers(keys, v.reviews) }, (v): Refinement => {
+        const grounded = groundReviews(known(v.reviews), v.questions, facts, [...asked(answers), ...(research?.missing ?? [])], (f) => f.kind !== "style");
+        // What code found goes to the Writer with the Editor's fixes, so one correction can cover both.
+        const reviews = grounded.reviews.map((r) => ({ ...r, fixes: [...problemsIn(items.find((i) => i.item_key === r.key)!).map((x) => ({ quote: x.quote, problem: x.problem, fix: x.suggestion, kind: "rule" as const })), ...r.fixes] }));
+        return { ...v, reviews, questions: grounded.questions };
+      });
+      const list = out.reviews.flatMap((r) => r.fixes.map((f) => `${bodyOf(r.key).title}: ${f.fix}`));
       return done(
-        out.summary, bullets(fixes),
+        out.summary, bullets(list),
         out.questions.length > 0 && `Questions for you. Answer in a comment while the run is open, or add the details to your business page:\n${bullets(out.questions)}`,
       );
     }
-    case "publish": {
-      if (agent.slug === "calendar-planner") {
-        const out = await ask({ schema: timesSchema, maxOutput: 800, check: (v) => covers(keys, v.times) ?? (v.times.some((t) => !isTime(t.time)) ? "gave a time that is not HH:MM" : null) }, (v): Times => ({ ...v, times: known(v.times) }));
-        // The finished words decide whether a post must go out early enough to win a booking.
-        const times = plan.flatMap((i) => out.times.filter((t) => t.key === i.key));
-        const dates = spread(times.map((t) => {
-          const i = plan.find((x) => x.key === t.key)!;
-          const asks = asksForBooking(bodyText(bodyOf(t.key)), i.asks_to_book);
-          return fit(t.date, asks) ?? (i.date && fit(i.date, asks));
-        }), first);
-        await store.saveTimes(run, step.epoch, times.map((t, n) => ({ key: t.key, time: t.time, date: dates[n] })));
-        return done(out.summary, bullets(out.times.map((t) => `${bodyOf(t.key).title}, ${t.time}: ${t.reason}`)));
-      }
-      if (agent.slug === "reply-planner") {
-        const out = await ask({ schema: repliesSchema, maxOutput: 900 }, same);
-        return done(out.summary, bullets(out.replies.map((r) => `“${r.question}” ${r.answer}`)));
-      }
-      const out = await ask({ schema: notesSchema, maxOutput: 700 }, same);
-      return done(out.summary, bullets(out.points));
+    case "refine:writer": {
+      const wanted = [...new Set(fixes.map((f) => f.key))];
+      const out = await ask({ schema: draftSchema, maxOutput: 2800, check: (v) => covers(wanted, v.items) }, (v) => ({ ...v, items: known(v.items, wanted) }));
+      // One correction means one. An incomplete reply is not asked for again, because that can use up every call.
+      // A complete first draft is kept over an incomplete correction, and the check after this warns the owner.
+      const better = out.items.map(shape).filter(({ key, body }) => !formatProblem(format(key), body) || formatProblem(format(key), bodyOf(key)));
+      await save(2, better.map(({ key, body }) => ({ key, body: { ...body, image_idea: body.image_idea || bodyOf(key).image_idea, local_caption: body.local_caption || bodyOf(key).local_caption } })));
+      return done(out.summary);
     }
+    case "publish:scheduler": {
+      const out = await ask({ schema: timesSchema, maxOutput: 1200, check: (v) => covers(keys, v.times) ?? (v.times.some((t) => !isTime(t.time)) ? "gave a time that is not HH:MM" : null) }, (v): Times => ({ ...v, times: known(v.times) }));
+      // The finished words decide whether a post must go out early enough to win a booking.
+      const times = plan.flatMap((i) => out.times.filter((t) => t.key === i.key));
+      const dates = spread(times.map((t) => {
+        const i = plan.find((x) => x.key === t.key)!;
+        const asks = asksForBooking(bodyText(bodyOf(t.key)), i.asks_to_book);
+        return fit(t.date, asks) ?? (i.date && fit(i.date, asks));
+      }), first);
+      await store.saveTimes(run, step.epoch, times.map((t, n) => ({ key: t.key, time: t.time, date: dates[n] })));
+      return done(
+        out.summary, bullets(out.times.map((t) => `${bodyOf(t.key).title}, ${t.time}: ${t.reason}`)),
+        out.replies.length > 0 && `If someone asks:\n${bullets(out.replies.map((r) => `“${r.question}” ${r.answer}`))}`, out.watch,
+      );
+    }
+    default:
+      throw new Error(`Unknown step ${p.key}`);
   }
 
   /** Keeps a date only if it can be used, and moves a booking post early enough. */

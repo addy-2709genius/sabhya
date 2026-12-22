@@ -1,4 +1,4 @@
-import type { Refinement } from "./types";
+import type { Fix, Refinement } from "./types";
 
 export const MONEY = /(?:₹|\brs\.?|\binr|\$|\busd)\s*\d|\d\s*(?:rupees|\/-)/i;
 
@@ -29,10 +29,10 @@ export const sameTopic = (a: string, b: string) => a.trim().toLowerCase() === b.
 
 /**
  * A reviewer may only ask for changes the facts support. Any part of a fix that needs a missing fact is
- * taken out and becomes a question for the owner, whatever the AI said. When the reviewer checks truth or
- * rules (`keepProblem`), the problem still stands, so the fix becomes taking the words out.
+ * taken out and becomes a question for the owner, whatever the AI said. When a fix is about truth or a
+ * rule (`keepProblem`), the problem still stands, so the fix becomes taking the words out.
  */
-export function groundReviews(reviews: Refinement["reviews"], own: string[], facts: string, asked: string[], keepProblem = false) {
+export function groundReviews(reviews: Refinement["reviews"], own: string[], facts: string, asked: string[], keepProblem: (f: Fix) => boolean = () => false) {
   const questions: string[] = [];
   const ask = (q: string) => {
     if (q.trim() && ![...asked, ...questions].some((x) => sameTopic(x, q))) questions.push(q.trim());
@@ -47,7 +47,7 @@ export function groundReviews(reviews: Refinement["reviews"], own: string[], fac
         return s.trim() && !missing.length;
       });
       if (kept.length) return [{ ...f, fix: kept.join(" ") }];
-      return keepProblem && f.quote.trim() ? [{ ...f, fix: "Remove these words, or say only what the business facts say." }] : [];
+      return keepProblem(f) && f.quote.trim() ? [{ ...f, fix: "Remove these words, or say only what the business facts say." }] : [];
     }),
   }));
   return { reviews: out, questions: questions.slice(0, 5) };

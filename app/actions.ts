@@ -6,7 +6,7 @@ import { z } from "zod";
 import { daysBetween, isDate, MAX_WINDOW_DAYS } from "@/lib/dates";
 import { loadFacts } from "@/lib/brand";
 import { agentFacts, readProfile } from "@/lib/profile";
-import { LIMITS } from "@/lib/engine/select";
+import { LIMITS } from "@/lib/engine/plan";
 import { supabaseReady } from "@/lib/env";
 import { adminClient, getUserId, requireBrand, userClient } from "@/lib/supabase/server";
 
@@ -95,7 +95,7 @@ const Goal = z
     goal: z.string().trim().min(10, "Describe the goal in a few more words.").max(500, "Keep the goal under 500 characters."),
     post_from: z.string().refine(isDate, "Choose the first posting day."),
     post_until: z.string().refine(isDate, "Choose the last posting day."),
-    mode: z.enum(["quick", "full"], "Choose a quick or a full run."),
+    mode: z.enum(["quick", "full"], "Choose how many drafts you want."),
     channels: z.array(z.string()).min(1, "Choose at least one place to post."),
     formats: z.array(z.string()).min(1, "Choose at least one thing to make."),
     media_ids: z.array(z.uuid()).max(12, "Choose up to 12 photos."),

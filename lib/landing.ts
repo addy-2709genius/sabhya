@@ -8,14 +8,6 @@ export const STEPS = [
   ["Approve and post", "Edit the words, pick a layout for your photo, and download the image or reel. You post it yourself."],
 ] as const;
 
-export const STAGE_WORDS = {
-  discover: ["Discover", "They read your goal and facts, and ask about anything missing."],
-  strategy: ["Strategy", "They argue over ideas. The chair makes the final plan."],
-  create: ["Create", "They write the posts, carousels and reels."],
-  refine: ["Refine", "They check every claim against your facts and fix the words."],
-  publish: ["Publish", "They suggest days, times and replies. Posting stays with you."],
-} as const;
-
 export const EXAMPLES = [
   { business: "Pine Veranda, a homestay", image: "/examples/homestay.png", hook: "Tea tastes better at 1,900 metres", caption: "Breakfast is served on the veranda until 10, so there is no need to set an alarm. Message us on WhatsApp to ask about your dates." },
   { business: "Tamarind Table, a restaurant", image: "/examples/restaurant.png", hook: "The dosa we make only on Sundays", caption: "Stone-ground batter, left overnight, and a coconut chutney made while you wait. We open at 8." },

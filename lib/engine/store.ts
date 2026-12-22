@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ALBUMS, type Album } from "../media";
-import type { Agent, Body, Industry, Issue, Item, PlanItem, Run, Skill, Step } from "./types";
+import type { Body, Industry, Issue, Item, PlanItem, Run, Step } from "./types";
 import type { Planned } from "./plan";
 
 /** Everything the engine reads or writes. Tests supply an in-memory version. */
@@ -10,8 +10,6 @@ export interface Store {
   release(runId: string, token: string): Promise<void>;
   run(runId: string): Promise<Run>;
   steps(runId: string): Promise<Step[]>;
-  agents(): Promise<Agent[]>;
-  skillsFor(agentSlug: string): Promise<Skill[]>;
   industry(slug: string): Promise<Industry>;
   comments(runId: string): Promise<string[]>;
   /** The owner's answers to the agents' questions, as saved by formatAnswers. */
@@ -50,11 +48,6 @@ export function supabaseStore(db: SupabaseClient): Store {
     },
     run: (id) => must(db.from("runs").select("*").eq("id", id).single()),
     steps: (id) => must(db.from("run_steps").select("*").eq("run_id", id).order("started_at")),
-    agents: () => must(db.from("agents").select("*").order("sort")),
-    async skillsFor(slug) {
-      const rows = await must(db.from("agent_skills").select("skills(slug, how, sort)").eq("agent_slug", slug));
-      return (rows as unknown as { skills: Skill & { sort: number } }[]).map((r) => r.skills).sort((a, b) => a.sort - b.sort);
-    },
     industry: (slug) => must(db.from("industries").select("*").eq("slug", slug).single()),
     async comments(id) {
       const rows = await must(

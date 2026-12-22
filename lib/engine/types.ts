@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export type AgentStage = "discover" | "strategy" | "create" | "refine" | "publish";
-/** The last five are only found in runs made before the 44 agents. */
+/** The last four are only found in runs made by the first version. */
 export type Stage = "coordinate" | AgentStage | "check" | "research" | "draft" | "critique" | "revise" | "compliance";
 export type Format = "post" | "carousel" | "reel_script";
 export type Channel = "instagram" | "facebook" | "linkedin";
@@ -51,7 +51,7 @@ export type Step = {
   started_at: string;
 };
 
-export type Agent = { slug: string; name: string; role: string; stage: AgentStage; runs_when: string; core: boolean; sort: number };
+export type Agent = { slug: string; name: string; role: string; stage: AgentStage; sort: number };
 export type Skill = { slug: string; how: string };
 export type Industry = { slug: string; name: string; rules: string[]; blocked_phrases: string[] };
 
@@ -64,11 +64,8 @@ const key = z.string().overwrite((k) => k.replace(/[[\]\s]/g, "")).describe("the
 
 export const notesSchema = z.object({ summary, points });
 
-export const discoverSchema = notesSchema.extend({
+export const briefSchema = notesSchema.extend({
   questions: z.array(z.string()).describe("facts that are missing and would change the posts, as short questions to the owner, two at most; empty if none"),
-});
-
-export const briefSchema = discoverSchema.extend({
   booking: z.object({
     wants_bookings: z.boolean().describe("true if the goal is to fill a stay, event or date, even if it does not say so directly"),
     stay_from: z.string().describe("first date guests would stay or attend, YYYY-MM-DD, only if the goal or facts give it or it is a fixed-date holiday; otherwise empty"),
@@ -105,9 +102,6 @@ export const bodySchema = z.object({
 });
 
 export const draftSchema = z.object({ summary, items: z.array(bodySchema.extend({ key })) });
-export const shotsSchema = z.object({ summary, items: z.array(z.object({ key, scenes: z.array(z.object({ seconds: z.number(), shot: z.string() })) })) });
-export const imagesSchema = z.object({ summary, items: z.array(z.object({ key, image_idea: z.string() })) });
-export const languageSchema = z.object({ summary, items: z.array(z.object({ key, local_caption: z.string() })) });
 
 export const reviewSchema = z.object({
   summary,
@@ -115,7 +109,7 @@ export const reviewSchema = z.object({
     z.object({
       key,
       fixes: z
-        .array(z.object({ quote: z.string().describe("the exact words"), problem: z.string(), fix: z.string().describe("one change the business facts already support") }))
+        .array(z.object({ quote: z.string().describe("the exact words"), problem: z.string(), fix: z.string().describe("one change the business facts already support"), kind: z.enum(["truth", "rule", "style"]).describe("truth if the facts do not support the words, rule if an industry rule is broken, otherwise style") }))
         .describe("empty if this draft passes"),
     }),
   ),
@@ -125,14 +119,15 @@ export const reviewSchema = z.object({
 export const timesSchema = z.object({
   summary,
   times: z.array(z.object({ key, date: z.string().describe("YYYY-MM-DD"), time: z.string().describe("HH:MM, 24-hour, India time"), reason: z.string() })),
+  replies: z.array(z.object({ question: z.string(), answer: z.string() })).describe("two likely questions from readers, answered from the facts only"),
+  watch: z.string().describe("one sign of success the owner can see without tools, and how many days to wait before judging"),
 });
-export const repliesSchema = z.object({ summary, replies: z.array(z.object({ question: z.string(), answer: z.string() })) });
 
-/** `slides` and `local_caption` are missing from drafts saved before the 44 agents. */
+/** `slides` and `local_caption` are missing from drafts saved by the first version. */
 type FullBody = z.infer<typeof bodySchema>;
 export type Body = Omit<FullBody, "slides" | "local_caption"> & Partial<Record<"local_caption", string>> & { slides?: string[] };
 export type Notes = z.infer<typeof notesSchema>;
-export type Discovery = z.infer<typeof discoverSchema> & { booking?: Booking };
+export type Discovery = Omit<z.infer<typeof briefSchema>, "booking"> & { booking?: Booking };
 export type Booking = { wants_bookings: boolean; stay_from: string };
 /** What the owner still has to say, gathered from every agent that looked at the business. */
 export type Research = { missing: string[]; booking?: Booking };
@@ -143,5 +138,6 @@ export type Issue = { quote: string; problem: string; suggestion: string; source
 
 export type PlanItem = { key: string; channel?: Channel; format: Format; purpose: string; angle: string; date: string | null; asks_to_book?: boolean };
 export type Strategy = { summary: string; brief: string; theme: string; items: PlanItem[] };
-export type Coordination = { picks: { agent: string; reason: string; added_by: string }[] };
+/** `playbooks` is missing from runs made by the 44 agents, whose rules chose agents instead. */
+export type Coordination = { picks: { agent: string; reason: string; added_by: string }[]; playbooks?: string[] };
 export type Item = { id: string; item_key: string; channel?: Channel; format: Format; purpose: string; suggested_date?: string | null; body: Body };
