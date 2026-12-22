@@ -1,17 +1,18 @@
 import "server-only";
 import { generate, LlmUnavailable, type LlmRequest, type LlmResult } from "../llm";
 import { isDate } from "../dates";
-import { today } from "../calendar";
-import { ruleIssues } from "./claims";
+import { isTime, today } from "../calendar";
+import { bodyText, ruleIssues } from "./claims";
 import { groundReviews } from "./critic";
-import { answeredText, asked, availabilityIssues, bookingTiming, fitDate, questionsFor, timingNote } from "./owner";
+import { answeredText, asked, asksForBooking, availabilityIssues, bookingTiming, fitDate, questionsFor, researchFrom, spread, timingNote } from "./owner";
+import { currentSteps, fixesOf, nextStep, type Planned } from "./plan";
+import { ITEMS, stepPrompt, systemPrompt, type StepContext } from "./prompts";
 import { fitScenes, reelProblem } from "./reel";
-import { currentSteps, nextStep, settleTeam, type Planned } from "./plan";
-import { COORDINATOR_SYSTEM, coordinatorPrompt, MAX_ITEMS, pickSkills, stepPrompt, systemPrompt, type StepContext } from "./prompts";
+import { selectTeam, writerFor } from "./select";
 import type { Store } from "./store";
 import {
-  complianceSchema, coordinateSchema, critiqueSchema, draftSchema, researchSchema, strategySchema,
-  type Agent, type Compliance, type Coordination, type Critique, type Research, type Run, type Step, type Strategy,
+  briefSchema, discoverSchema, draftSchema, imagesSchema, languageSchema, notesSchema, repliesSchema, reviewSchema, shotsSchema, strategySchema, timesSchema,
+  type Agent, type Body, type Coordination, type Discovery, type Notes, type PlanItem, type Refinement, type Run, type Step, type Strategy, type Times,
 } from "./types";
 
 export type AdvanceResult = "stepped" | "busy" | "stopped" | "completed";
@@ -52,8 +53,7 @@ export async function advance(runId: string, store: Store, llm: Generate = gener
     const saved = await store.steps(runId);
     const planned = nextStep(run, saved, agents);
     if (planned?.stage === "strategy") {
-      const research = saved.find((s) => s.stage === "research" && s.status === "done")?.output as Research | undefined;
-      const waiting = questionsFor(run, research, await store.answers(runId), now);
+      const waiting = questionsFor(run, researchFrom(saved), await store.answers(runId), now);
       if (waiting.length) {
         await store.pause(runId, "owner", `The agents have ${waiting.length === 1 ? "a question" : `${waiting.length} questions`} for you. Answer or skip ${waiting.length === 1 ? "it" : "them"} to start the plan.`);
         return "stopped";
@@ -83,34 +83,66 @@ export async function advance(runId: string, store: Store, llm: Generate = gener
   }
 }
 
+const STRICT = (slug: string) => slug === "fact-checker" || slug.endsWith("-compliance");
+const bullets = (list: string[]) => list.map((x) => `- ${x}`).join("\n");
+
 async function perform(run: Run, token: string, p: Planned, step: Step, agents: Agent[], store: Store, llm: Generate, now: string) {
   const steps = currentSteps(run, await store.steps(run.id)).filter((s) => s.status === "done");
-  const output = <T>(stage: string, round?: number) =>
-    steps.find((s) => s.stage === stage && (round === undefined || s.round === round))?.output as T | undefined;
-
-  const industry = await store.industry(run.brand_snapshot.industry_slug);
-  const answers = await store.answers(run.id);
-  const timing = bookingTiming(run, output<Research>("research"), answers, now);
-  const ctx: StepContext = {
-    run,
-    today: now,
-    answers: answeredText(answers),
-    timing,
-    comments: await store.comments(run.id),
-    industry,
-    research: output<Research>("research"),
-    strategy: output<Strategy>("strategy"),
-    items: await store.items(run.id, run.epoch),
-    critique: p.stage === "revise" ? output<Critique>("critique", p.round) : undefined,
+  const agent = agents.find((a) => a.slug === p.agentSlug);
+  const finish = async (message: string, note: string | null = null) => {
+    await store.say(run, step, message);
+    await store.updateStep(step.id, { status: "done", status_note: note, finished_at: new Date().toISOString() });
   };
+
+  // Choosing the team needs no AI: the agents file says when each one runs.
+  if (p.stage === "coordinate") {
+    const picks = selectTeam(agents, { ...run, industry: run.brand_snapshot.industry_slug });
+    await store.updateStep(step.id, { output: { picks } satisfies Coordination });
+    const name = (slug: string) => agents.find((a) => a.slug === slug)!.name;
+    return finish(`This is a ${run.mode} run with ${picks.length} agents: ${picks.map((x) => name(x.agent)).join(", ")}. Each one works only if the plan needs it.`);
+  }
+
+  const strategy = steps.find((s) => s.step_key === "strategy:chair")?.output as Strategy | undefined;
+  const plan = strategy?.items ?? [];
+  const answers = await store.answers(run.id);
+  const comments = await store.comments(run.id);
+  const research = researchFrom(steps);
+  const timing = bookingTiming(run, research, answers, now);
+  const industry = await store.industry(run.brand_snapshot.industry_slug);
+  const items = await store.items(run.id, run.epoch);
+  const facts = [run.brand_snapshot.facts, run.brand_snapshot.contact, answeredText(answers), ...comments].join("\n");
+
+  // The last check is code, so no AI reply can hide a problem.
+  if (p.stage === "check") {
+    const strict = fixesOf(steps).filter((f) => STRICT(f.by) && f.quote.trim());
+    const checks = items.map((i) => {
+      const text = JSON.stringify(i.body);
+      const left = strict.filter((f) => f.key === i.item_key && text.includes(JSON.stringify(f.quote.trim()).slice(1, -1)));
+      const reel = i.format === "reel_script" ? reelProblem(i.body) : null;
+      return {
+        key: i.item_key,
+        issues: [
+          ...left.map((f) => ({ quote: f.quote, problem: f.problem, suggestion: f.fix, source: "agent" as const })),
+          ...ruleIssues(i.body, facts, industry.blocked_phrases),
+          ...availabilityIssues(i.body, timing),
+          ...(reel ? [{ quote: "", problem: `This reel is not complete: the agent ${reel}.`, suggestion: "Edit the reel before you film it.", source: "rule" as const }] : []),
+        ],
+      };
+    });
+    await store.saveChecks(run, step.epoch, checks);
+    const flagged = checks.filter((c) => c.issues.length).length;
+    return finish(flagged ? `Drafts that need a change before use: ${flagged} of ${checks.length}.` : `All ${checks.length} drafts passed the final check.`);
+  }
+
+  if (!agent) throw new Error(`Unknown agent ${p.agentSlug}`);
 
   const hooks = {
     beforeCall: async () => {
-      const now = await store.run(run.id);
-      if (now.tokens_used + TOKENS_PER_CALL > now.token_limit)
-        throw new Stop("token_limit", `This run is close to its limit of ${now.token_limit.toLocaleString("en-IN")} tokens. What was finished is saved. Start a new run to continue.`);
+      const r = await store.run(run.id);
+      if (r.tokens_used + TOKENS_PER_CALL > r.token_limit)
+        throw new Stop("token_limit", `This run is close to its limit of ${r.token_limit.toLocaleString("en-IN")} tokens. What was finished is saved. Start a new run to continue.`);
       if (!(await store.reserveCall(run.id, token)))
-        throw new Stop("call_limit", `This run has used all ${now.call_limit} of its AI calls. What was finished is saved. Start a new run to continue.`);
+        throw new Stop("call_limit", `This run has used all ${r.call_limit} of its AI calls. What was finished is saved. Start a new run to continue.`);
       await store.updateStep(step.id, { status: "working", status_note: null });
     },
     afterCall: (r: { refund: boolean; tokens: number }) => store.settleCall(run.id, r.refund, r.tokens),
@@ -118,126 +150,156 @@ async function perform(run: Run, token: string, p: Planned, step: Step, agents: 
       store.updateStep(step.id, { status: "waiting", status_note: `${provider} is ${why === "busy" ? "busy" : "at its rate limit"}. Trying again in ${seconds} seconds.` }),
   };
 
+  const mine = plan.filter((i) =>
+    agent.slug === "reel-director" ? i.format === "reel_script" : agent.stage !== "create" || ["visual-designer", "language-writer"].includes(agent.slug) || writerFor(i) === agent.slug,
+  );
+  const keys = mine.map((i) => i.key);
+  const skills = await store.skillsFor(agent.slug);
+  const ctx: StepContext = {
+    run, today: now, answers: answeredText(answers), timing, comments, industry, strategy, items, fixes: fixesOf(steps),
+    notes: steps
+      .filter((s) => s.output && "points" in (s.output as object))
+      .map((s) => ({ name: agents.find((a) => a.slug === s.agent_slug)?.name ?? "Agent", stage: s.stage, output: s.output as Notes })),
+  };
+  const base = { system: systemPrompt(agent, skills), prompt: stepPrompt(agent, ctx, mine) };
+
   /** Why the main AI was not used for this step. Kept on the finished step for the live room. */
   let switched: string | null = null;
-
   /** Asks the AI once and saves the reply at once, or reuses the reply an earlier try saved. */
-  async function ask<T, O>(r: Omit<LlmRequest<T>, "hooks">, skills: string[], tidy: (v: T) => O): Promise<O> {
+  async function ask<T, O>(r: Pick<LlmRequest<T>, "schema" | "maxOutput" | "check">, tidy: (v: T) => O): Promise<O> {
     if (step.output) return step.output as O;
-    const res = await llm({ ...r, hooks });
+    const res = await llm({ ...base, ...r, hooks });
     switched = res.switched;
     const out = tidy(res.value);
-    await store.updateStep(step.id, { output: out, provider: res.provider, model: res.model, tokens: res.tokens, skills_used: skills });
+    await store.updateStep(step.id, { output: out, provider: res.provider, model: res.model, tokens: res.tokens, skills_used: skills.map((s) => s.slug) });
+    await store.markRan(agent!.slug);
     return out;
   }
   const same = <T,>(v: T) => v;
-  const facts = [run.brand_snapshot.facts, run.brand_snapshot.contact, ctx.answers, ...ctx.comments].join("\n");
-  const list = (qs: string[]) => qs.map((q) => `- ${q}`).join("\n");
-  const finish = async (message: string) => {
-    await store.say(run, step, message);
-    await store.updateStep(step.id, { status: "done", status_note: switched, finished_at: new Date().toISOString() });
+  const done = (...parts: (string | false | null | undefined)[]) => finish(parts.filter(Boolean).join("\n"), switched);
+  const known = <T extends { key: string }>(list: T[], wanted = keys) => list.filter((x) => wanted.includes(x.key));
+  /** Changes drafts in place while they are still being put together, so they stay version 1. */
+  const patch = (version: number, bodies: { key: string; body: Body }[]) =>
+    store.saveDrafts(run, step.epoch, version, bodies.map(({ key, body }) => {
+      const position = plan.findIndex((x) => x.key === key);
+      return { plan: plan[position], position, body };
+    }));
+  const first = run.post_from > now ? run.post_from : now;
+  const bodyOf = (key: string) => items.find((i) => i.item_key === key)!.body;
+  const format = (key: string) => plan.find((i) => i.key === key)!.format;
+  /** Checks full drafts, from a writer or the chief editor. */
+  const draftCheck = (wanted: string[]) => (v: { items: (Body & { key: string })[] }) => {
+    const gap = covers(wanted, v.items);
+    if (gap) return gap;
+    for (const i of v.items) {
+      const problem = format(i.key) === "reel_script" ? reelProblem(i) : null;
+      if (problem) return problem;
+      if (format(i.key) === "carousel" && ((i.slides?.length ?? 0) < 4 || i.slides!.length > 7)) return "returned a carousel without 4 to 7 slides";
+    }
+    return null;
   };
+  const shape = ({ key, ...b }: Body & { key: string }) => ({
+    key,
+    body: { ...b, scenes: format(key) === "reel_script" ? fitScenes(b.scenes) : [], slides: format(key) === "carousel" ? b.slides : [] },
+  });
 
-  if (p.stage === "coordinate") {
-    const out = await ask(
-      { system: COORDINATOR_SYSTEM, prompt: coordinatorPrompt(run, agents), schema: coordinateSchema, maxOutput: 700 },
-      [],
-      (v): Coordination => ({ picks: settleTeam(v.picks, agents) }),
-    );
-    const name = (slug: string) => agents.find((a) => a.slug === slug)!.name;
-    return finish(`I chose ${out.picks.length} agents for this goal.\n${out.picks.map((x) => `${name(x.agent)}: ${x.reason}`).join("\n")}`);
-  }
-
-  const agent = agents.find((a) => a.slug === p.agentSlug)!;
-  const formats = ctx.strategy?.items.map((i) => i.format) ?? [];
-  const skills = pickSkills(await store.skillsFor(agent.slug), industry.slug, formats);
-  const used = skills.map((s) => s.slug);
-  const base = { system: systemPrompt(agent, skills), prompt: stepPrompt(p.stage, ctx) };
-
-  switch (p.stage) {
-    case "research": {
-      const out = await ask({ ...base, schema: researchSchema, maxOutput: 1200 }, used, same);
-      const questions = questionsFor(run, out, answers, now).map((q) => q.text);
-      const note = timingNote(bookingTiming(run, out, answers, now));
-      return finish([out.summary, note, questions.length && `Questions for you:\n${list(questions)}`].filter(Boolean).join("\n\n"));
+  switch (agent.stage) {
+    case "discover": {
+      const out: Discovery = agent.slug === "brief-reader" ? await ask({ schema: briefSchema, maxOutput: 700 }, same) : await ask({ schema: discoverSchema, maxOutput: 600 }, same);
+      const note = out.booking && timingNote(bookingTiming(run, { missing: [], booking: out.booking }, answers, now));
+      return done(out.summary, bullets(out.points), note, out.questions.length > 0 && `Questions for you:\n${bullets(out.questions)}`);
     }
     case "strategy": {
-      const out = await ask(
-        { ...base, schema: strategySchema, maxOutput: 1200, check: (v) => (!v.items.length ? "returned an empty plan" : timing?.late && !timing.roomsFree && v.items.some((i) => i.asks_to_book) ? "asked for bookings although the owner has not confirmed that rooms are free" : null) },
-        used,
-        (v): Strategy => ({
-          ...v,
-          items: v.items.slice(0, MAX_ITEMS).map((i, n) => {
-            const date = isDate(i.date) ? fitDate(i.date, i.asks_to_book, timing) : "";
-            return { ...i, key: `item-${n + 1}`, date: date >= run.post_from && date >= now && date <= run.post_until ? date : null };
-          }),
-        }),
-      );
-      return finish(out.summary);
-    }
-    case "draft":
-    case "revise": {
-      const plan = ctx.strategy!.items;
-      const wanted =
-        p.stage === "draft" ? plan.map((i) => i.key) : ctx.critique!.reviews.filter((r) => r.verdict === "revise").map((r) => r.key);
+      if (agent.slug !== "chair") {
+        const out = await ask({ schema: notesSchema, maxOutput: 700 }, same);
+        return done(out.summary, bullets(out.points));
+      }
       const out = await ask(
         {
-          ...base,
-          schema: draftSchema,
-          maxOutput: 2600,
+          schema: strategySchema,
+          maxOutput: 1300,
           check: (v) => {
-            const gap = covers(wanted, v.items);
-            if (gap) return gap;
-            const reels = v.items.filter((i) => plan.find((x) => x.key === i.key)?.format === "reel_script");
-            return reels.map(reelProblem).find(Boolean) ?? null;
+            if (!v.items.length) return "returned an empty plan";
+            const odd = v.items.find((i) => !run.channels.includes(i.channel) || !run.formats.includes(i.format));
+            if (odd) return `planned a ${odd.format} on ${odd.channel}, which the owner did not choose`;
+            return timing?.late && !timing.roomsFree && v.items.some((i) => i.asks_to_book) ? "asked for bookings although the owner has not confirmed that rooms are free" : null;
           },
         },
-        used,
-        (v) => ({ ...v, items: v.items.filter((i) => wanted.includes(i.key)).map((i) => ({ ...i, scenes: fitScenes(i.scenes) })) }),
+        (v): Strategy => {
+          const kept = v.items.slice(0, ITEMS[run.mode]).map((i) => ({ ...i, asks_to_book: asksForBooking(`${i.purpose} ${i.angle}`, i.asks_to_book) }));
+          const dates = spread(kept.map((i) => fit(i.date, i.asks_to_book)), first);
+          return { ...v, items: kept.map((i, n): PlanItem => ({ ...i, key: `item-${n + 1}`, date: dates[n] })) };
+        },
       );
-      await store.saveDrafts(
-        run,
-        step.epoch,
-        p.round + 1,
-        out.items.map(({ key, ...body }) => {
-          const position = plan.findIndex((x) => x.key === key);
-          return { plan: plan[position], position, body: plan[position].format === "post" ? { ...body, scenes: [] } : body };
-        }),
-      );
-      return finish(out.summary);
+      return done(out.summary);
     }
-    case "critique": {
-      const keys = ctx.items.map((i) => i.item_key);
-      const out = await ask(
-        { ...base, schema: critiqueSchema, maxOutput: 1000, check: (v) => covers(keys, v.reviews) },
-        used,
-        (v): Critique => ({
-          ...v,
-          ...groundReviews(v.reviews.filter((r) => keys.includes(r.key)), facts, [...asked(answers), ...(output<Research>("research")?.missing ?? []), ...(output<Critique>("critique", p.round - 1)?.questions ?? [])]),
-        }),
-      );
-      const fixes = out.reviews.filter((r) => r.verdict === "revise");
-      const label = (k: string) => ctx.items.find((i) => i.item_key === k)!.body.title;
-      return finish([out.summary, ...fixes.map((f) => `${label(f.key)}: ${f.fix}`), ...(out.questions?.length ? [`\nQuestions for you. Answer in a comment while the run is open, or add the details to your business page:\n${list(out.questions)}`] : [])].join("\n"));
+    case "create": {
+      if (agent.slug === "reel-director") {
+        const out = await ask(
+          { schema: shotsSchema, maxOutput: 1000, check: (v) => covers(keys, v.items) ?? (v.items.some((i) => i.scenes.length !== bodyOf(i.key).scenes.length) ? "changed the number of scenes" : null) },
+          (v) => ({ ...v, items: known(v.items) }),
+        );
+        // The director may change what is filmed, never the words.
+        await patch(1, out.items.map((i) => ({ key: i.key, body: { ...bodyOf(i.key), scenes: fitScenes(bodyOf(i.key).scenes.map((s, n) => ({ ...s, ...i.scenes[n] }))) } })));
+        return done(out.summary);
+      }
+      if (agent.slug === "visual-designer") {
+        const out = await ask({ schema: imagesSchema, maxOutput: 700, check: (v) => covers(keys, v.items) }, (v) => ({ ...v, items: known(v.items) }));
+        await patch(1, out.items.map((i) => ({ key: i.key, body: { ...bodyOf(i.key), image_idea: i.image_idea } })));
+        return done(out.summary);
+      }
+      if (agent.slug === "language-writer") {
+        const out = await ask({ schema: languageSchema, maxOutput: 2000, check: (v) => covers(keys, v.items) }, (v) => ({ ...v, items: known(v.items) }));
+        await patch(1, out.items.map((i) => ({ key: i.key, body: { ...bodyOf(i.key), local_caption: i.local_caption } })));
+        return done(out.summary);
+      }
+      const out = await ask({ schema: draftSchema, maxOutput: 2200, check: draftCheck(keys) }, (v) => ({ ...v, items: known(v.items) }));
+      await patch(1, out.items.map(shape));
+      return done(out.summary);
     }
-    case "compliance": {
-      const keys = ctx.items.map((i) => i.item_key);
-      const out: Compliance = await ask(
-        { ...base, schema: complianceSchema, maxOutput: 1400, check: (v) => covers(keys, v.checks) },
-        used,
-        (v) => ({ ...v, checks: v.checks.filter((c) => keys.includes(c.key)) }),
+    case "refine": {
+      if (agent.slug === "chief-editor") {
+        const wanted = [...new Set(ctx.fixes.map((f) => f.key))];
+        const out = await ask({ schema: draftSchema, maxOutput: 2800, check: draftCheck(wanted) }, (v) => ({ ...v, items: known(v.items, wanted) }));
+        await patch(2, out.items.map(shape).map(({ key, body }) => ({ key, body: { ...body, image_idea: body.image_idea || bodyOf(key).image_idea, local_caption: body.local_caption || bodyOf(key).local_caption } })));
+        return done(out.summary);
+      }
+      const before = steps.flatMap((s) => (s.stage === "refine" ? ((s.output as Partial<Refinement>).questions ?? []) : []));
+      const out = await ask({ schema: reviewSchema, maxOutput: 1300, check: (v) => covers(keys, v.reviews) }, (v): Refinement => ({
+        ...v,
+        ...groundReviews(known(v.reviews), v.questions, facts, [...asked(answers), ...(research?.missing ?? []), ...before], STRICT(agent.slug)),
+      }));
+      const fixes = out.reviews.flatMap((r) => r.fixes.map((f) => `${bodyOf(r.key).title}: ${f.fix}`));
+      return done(
+        out.summary, bullets(fixes),
+        out.questions.length > 0 && `Questions for you. Answer in a comment while the run is open, or add the details to your business page:\n${bullets(out.questions)}`,
       );
-      const checks = ctx.items.map((i) => {
-        const c = out.checks.find((x) => x.key === i.item_key)!;
-        const found = c.verdict === "fix" ? c.issues.map((x) => ({ ...x, source: "agent" as const })) : [];
-        // A "fix" with no detail still must not show as ready.
-        if (c.verdict === "fix" && !found.length)
-          found.push({ quote: "", problem: "The checker asked for a change but gave no detail. Read this one closely.", suggestion: "", source: "agent" });
-        return { key: i.item_key, issues: [...found, ...ruleIssues(i.body, facts, industry.blocked_phrases), ...availabilityIssues(i.body, timing)] };
-      });
-      await store.saveChecks(run, step.epoch, checks);
-      const flagged = checks.filter((c) => c.issues.length).length;
-      return finish(`${out.summary}\n${flagged ? `Drafts that need a change before use: ${flagged} of ${checks.length}.` : `All ${checks.length} drafts passed.`}`);
     }
+    case "publish": {
+      if (agent.slug === "calendar-planner") {
+        const out = await ask({ schema: timesSchema, maxOutput: 800, check: (v) => covers(keys, v.times) ?? (v.times.some((t) => !isTime(t.time)) ? "gave a time that is not HH:MM" : null) }, (v): Times => ({ ...v, times: known(v.times) }));
+        // The finished words decide whether a post must go out early enough to win a booking.
+        const times = plan.flatMap((i) => out.times.filter((t) => t.key === i.key));
+        const dates = spread(times.map((t) => {
+          const i = plan.find((x) => x.key === t.key)!;
+          const asks = asksForBooking(bodyText(bodyOf(t.key)), i.asks_to_book);
+          return fit(t.date, asks) ?? (i.date && fit(i.date, asks));
+        }), first);
+        await store.saveTimes(run, step.epoch, times.map((t, n) => ({ key: t.key, time: t.time, date: dates[n] })));
+        return done(out.summary, bullets(out.times.map((t) => `${bodyOf(t.key).title}, ${t.time}: ${t.reason}`)));
+      }
+      if (agent.slug === "reply-planner") {
+        const out = await ask({ schema: repliesSchema, maxOutput: 900 }, same);
+        return done(out.summary, bullets(out.replies.map((r) => `“${r.question}” ${r.answer}`)));
+      }
+      const out = await ask({ schema: notesSchema, maxOutput: 700 }, same);
+      return done(out.summary, bullets(out.points));
+    }
+  }
+
+  /** Keeps a date only if it can be used, and moves a booking post early enough. */
+  function fit(date: string, asksToBook = false) {
+    const d = isDate(date) ? fitDate(date, asksToBook, timing) : "";
+    return d >= run.post_from && d >= now && d <= run.post_until ? d : null;
   }
 }

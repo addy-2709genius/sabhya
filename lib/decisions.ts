@@ -1,4 +1,9 @@
-import type { Compliance, Coordination, Critique, Issue, Step, Strategy } from "./engine/types";
+import { agentName } from "./engine/names";
+import type { Coordination, Refinement, Step, Strategy, Times } from "./engine/types";
+
+// Shapes saved by runs made before the 44 agents.
+type OldCritique = { reviews: { key: string; verdict: string; weakest_line: string; fix: string }[] };
+type OldCompliance = { checks: { key: string; verdict: string; issues: { problem: string }[] }[] };
 
 export type Decision = { id: string; at: string; who: string; what: string; why: string; ai: string | null };
 type Source = {
@@ -13,7 +18,7 @@ const clean = (s: string) => s.trim().replace(/\s+/g, " ");
 
 /** Builds the log from saved work, so it always matches what really happened. Oldest first. */
 export function decisions({ steps, agents, redirects, approvals }: Source): Decision[] {
-  const name = (slug: string | null) => agents.find((a) => a.slug === slug)?.name ?? "Coordinator";
+  const name = (slug: string | null) => agentName(slug, agents);
   const out: Decision[] = [];
 
   for (const s of steps) {
@@ -23,18 +28,23 @@ export function decisions({ steps, agents, redirects, approvals }: Source): Deci
     const add = (key: string | number, what: string, why: string, who = name(s.agent_slug)) => out.push({ id: `${s.id}-${key}`, at, who, what, why: clean(why) || "No reason was given.", ai: who === RULE ? null : ai });
 
     if (s.stage === "coordinate")
-      for (const p of (s.output as Coordination).picks) add(p.agent, `Chose the ${name(p.agent)}`, p.reason, p.added_by === "rule" ? RULE : "Coordinator");
-    if (s.stage === "strategy") {
+      for (const p of (s.output as Coordination).picks) add(p.agent, `Chose the ${name(p.agent)}`, p.reason, p.added_by === "coordinator" ? "Coordinator" : RULE);
+    if (s.stage === "strategy" && "items" in (s.output as object)) {
       const plan = s.output as Strategy;
       add("theme", `Set the theme: ${clean(plan.theme)}`, plan.brief);
-      for (const i of plan.items) add(i.key, `Planned a ${i.format === "post" ? "post" : "reel"}: ${clean(i.angle)}`, i.purpose);
+      for (const i of plan.items) add(i.key, `Planned a ${i.format === "reel_script" ? "reel" : i.format}: ${clean(i.angle)}`, i.purpose);
     }
+    if (s.stage === "refine" && "reviews" in (s.output as object))
+      for (const r of (s.output as Refinement).reviews)
+        r.fixes.forEach((f, n) => add(`${r.key}-${n}`, `Asked for a change to ${r.key.replace("item-", "draft ")}`, `${f.quote ? `“${clean(f.quote)}”: ` : ""}${f.problem} ${f.fix}`));
+    if (s.stage === "publish" && "times" in (s.output as object))
+      for (const t of (s.output as Times).times) add(t.key, `Suggested ${t.time} for ${t.key.replace("item-", "draft ")}`, t.reason);
     if (s.stage === "critique")
-      for (const r of (s.output as Critique).reviews)
+      for (const r of (s.output as OldCritique).reviews)
         if (r.verdict === "revise") add(r.key, `Sent ${r.key.replace("item-", "draft ")} back for changes`, `${r.weakest_line ? `Weakest line: “${clean(r.weakest_line)}”. ` : ""}${r.fix}`);
     if (s.stage === "compliance")
-      for (const c of (s.output as Compliance).checks)
-        if (c.verdict === "fix") add(c.key, `Flagged ${c.key.replace("item-", "draft ")}`, c.issues.map((i: Omit<Issue, "source">) => i.problem).join(" "));
+      for (const c of (s.output as OldCompliance).checks)
+        if (c.verdict === "fix") add(c.key, `Flagged ${c.key.replace("item-", "draft ")}`, c.issues.map((i) => i.problem).join(" "));
   }
   for (const r of redirects) out.push({ id: r.id, at: r.created_at, who: "You", what: "Changed the direction", why: clean(r.body), ai: null });
   for (const a of approvals)

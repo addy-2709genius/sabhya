@@ -1,49 +1,62 @@
+import { z } from "zod";
+import { imagesSchema } from "@/lib/engine/types";
 import { describe, expect, it } from "vitest";
 import { oneModel } from "@/lib/benchmark";
 import { ruleIssues } from "@/lib/engine/claims";
 import { groundReviews } from "@/lib/engine/critic";
-import { answeredText, availabilityIssues, bookingTiming, formatAnswers, questionsFor, timingBlock, timingNote } from "@/lib/engine/owner";
+import { answeredText, availabilityIssues, bookingTiming, formatAnswers, questionsFor, researchFrom, timingBlock, timingNote } from "@/lib/engine/owner";
 import { fitScenes, reelProblem } from "@/lib/engine/reel";
 import type { Body, Research } from "@/lib/engine/types";
 
 const FACTS = "8 bedrooms for up to 23 guests. Infinity swimming pool. Meals are charged separately.";
-const review = (fix: string, over = {}) => ({ key: "item-4", verdict: "revise" as const, weakest_line: "Plan your stay with no guesswork.", fix, question: "", ...over });
+const Q = "Plan your stay with no guesswork.";
+const ground = (fix: string, facts = FACTS, asked: string[] = [], strict = false, own: string[] = []) => {
+  const out = groundReviews([{ key: "item-4", fixes: fix ? [{ quote: Q, problem: "Weak", fix }] : [] }], own, facts, asked, strict);
+  return { fixes: out.reviews[0].fixes.map((f) => f.fix), questions: out.questions };
+};
 
-describe("the critic", () => {
+describe("the critic and every other reviewer", () => {
   it("cannot ask for pricing transparency when no price was given, and asks the owner instead", () => {
-    const out = groundReviews([review("Change the hook to mention pricing transparency at The Mansion Kasauli for the New Year.")], FACTS, []);
-    expect(out.reviews[0]).toMatchObject({ verdict: "pass", fix: "" });
-    expect(out.questions).toEqual(["What are your prices, and what do they include?"]);
+    expect(ground("Change the hook to mention pricing transparency at The Mansion Kasauli for the New Year.")).toEqual({ fixes: [], questions: ["What are your prices, and what do they include?"] });
   });
   it("can ask for the price when the owner gave one", () => {
-    const out = groundReviews([review("Mention the price.")], `${FACTS} ₹40,000 a night.`, []);
-    expect(out.reviews[0].verdict).toBe("revise");
-    expect(out.questions).toEqual([]);
+    expect(ground("Mention the price.", `${FACTS} ₹40,000 a night.`)).toEqual({ fixes: ["Mention the price."], questions: [] });
   });
   it("keeps the supported part of a fix and drops the rest", () => {
-    const out = groundReviews([review("Name the infinity pool in the hook. Add the early-bird discount.")], FACTS, []);
-    expect(out.reviews[0]).toMatchObject({ verdict: "revise", fix: "Name the infinity pool in the hook." });
+    const out = ground("Name the infinity pool in the hook. Add the early-bird discount.");
+    expect(out.fixes).toEqual(["Name the infinity pool in the hook."]);
     expect(out.questions).toHaveLength(1);
   });
   it.each(["Remove the price claim.", "Cut the words about a discount."])("may ask to take an unsupported claim out: %s", (fix) => {
-    expect(groundReviews([review(fix)], FACTS, []).reviews[0].fix).toBe(fix);
+    expect(ground(fix).fixes).toEqual([fix]);
   });
   it.each(["Mention the sauna.", "Mention the sea view.", "Explain the refund policy.", "Say rooms are available."])("cannot ask for something missing: %s", (fix) => {
-    const out = groundReviews([review(fix)], FACTS, []);
-    expect(out.reviews[0].verdict).toBe("pass");
+    const out = ground(fix);
+    expect(out.fixes).toEqual([]);
     expect(out.questions).toHaveLength(1);
   });
   it("does not ask again about something the owner was already asked", () => {
-    expect(groundReviews([review("Mention pricing.")], FACTS, ["What are the room rates per night?"]).questions).toEqual([]);
+    expect(ground("Mention pricing.", FACTS, ["What are the room rates per night?"]).questions).toEqual([]);
   });
-  it("passes on a question the critic wrote itself", () => {
-    const out = groundReviews([review("", { question: "Is breakfast included?" })], FACTS, []);
-    expect(out).toMatchObject({ reviews: [{ verdict: "pass" }], questions: ["Is breakfast included?"] });
+  it("passes on a question the reviewer wrote itself", () => {
+    expect(ground("", FACTS, [], false, ["Is breakfast included?"]).questions).toEqual(["Is breakfast included?"]);
+  });
+  it("still has a fact problem removed when the suggested replacement is not supported", () => {
+    expect(ground("Replace it with the exact price.", FACTS, [], true).fixes).toEqual(["Remove these words, or say only what the business facts say."]);
   });
 });
 
 const body = (over: Partial<Body> = {}): Body => ({ title: "T", hook: "H", caption: "A calm start.", hashtags: [], image_idea: "", scenes: [], ...over });
 const quotes = (caption: string, facts: string) => ruleIssues(body({ caption }), facts, []).map((i) => i.quote);
+
+describe("deadlines", () => {
+  it("flags one the owner never gave, and accepts one they did", () => {
+    expect(quotes("Send a WhatsApp message to book by 30 January 2027.", FACTS)).toHaveLength(1);
+    expect(quotes("Offer ends before Sunday.", FACTS)).toHaveLength(1);
+    expect(quotes("Book by 30 January 2027.", `${FACTS} Book by 30 January.`)).toEqual([]);
+    expect(quotes("Stay by the river in January. Message us to book.", FACTS)).toEqual([]);
+  });
+});
 
 describe("claims about prices", () => {
   it("flags wording such as clear pricing when there is no price to show", () => {
@@ -92,6 +105,11 @@ describe("booking timing", () => {
 });
 
 describe("answers", () => {
+  it("are gathered from every agent, without asking the same thing twice", () => {
+    const step = (questions: string[], over = {}) => ({ stage: "discover" as const, status: "done" as const, output: { summary: "", points: [], questions, ...over } });
+    expect(researchFrom([step(["What are your prices?"], { booking: { wants_bookings: true, stay_from: "" } }), step(["What is the room rate?", "Is there parking?"])])).toEqual({ missing: ["What are your prices?", "Is there parking?"], booking: { wants_bookings: true, stay_from: "" } });
+    expect(researchFrom([])).toBeUndefined();
+  });
   it("stay settled when skipped, and only real answers count as facts", () => {
     const r = research("2027-06-01", ["What are the room rates?", "Is there parking?"]);
     r.booking!.wants_bookings = false;
@@ -105,7 +123,7 @@ describe("answers", () => {
 
 describe("reels", () => {
   const scene = (seconds: number, voice = "Come in") => ({ seconds, shot: "s", voice, on_screen: "o" });
-  const caption = "word ".repeat(30);
+  const caption = "word ".repeat(45);
   it("needs four scenes and a full caption", () => {
     expect(reelProblem(body({ caption, scenes: [scene(5), scene(5)] }))).toMatch(/4 scenes/);
     expect(reelProblem(body({ caption: "", scenes: Array(4).fill(scene(5)) }))).toMatch(/caption/);
@@ -129,5 +147,13 @@ describe("the benchmark", () => {
     expect(oneModel([s("a", "m"), s("b", "m")], "m")).toEqual([]);
     expect(oneModel([s("a", "m"), s("b", "n")], "m")).toEqual(["b used n"]);
     expect(oneModel([], "m")).toEqual(["no finished steps"]);
+  });
+});
+
+describe("item ids", () => {
+  it("accepts an id copied with its brackets, and still describes itself to the AI", () => {
+    const item = { key: "[item-1]", image_idea: "Pool" };
+    expect(imagesSchema.parse({ summary: "s", items: [item] }).items[0].key).toBe("item-1");
+    expect(JSON.stringify(z.toJSONSchema(imagesSchema))).toContain("without the brackets");
   });
 });

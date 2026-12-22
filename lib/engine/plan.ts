@@ -1,75 +1,44 @@
-import type { Agent, Coordination, Critique, Pick, Run, Stage, Step } from "./types";
-
-export const MAX_REVISIONS = 2;
-export const MIN_AGENTS = 4;
-export const MAX_AGENTS = 7;
-const REQUIRED: Agent["stage"][] = ["research", "strategy", "draft", "critique", "compliance"];
+import { writerFor } from "./select";
+import type { Agent, Coordination, Refinement, Run, Stage, Step, Strategy } from "./types";
 
 export type Planned = { key: string; stage: Stage; round: number; agentSlug: string | null };
 
-/** Research and team choice survive a redirect. Everything after them is redone. */
-const SHARED: Stage[] = ["coordinate", "research"];
+/** The team and what it learned survive a redirect. Everything after that is redone. "research" is from older runs. */
+const SHARED: Stage[] = ["coordinate", "discover", "research"];
 
-export function currentSteps(run: Only<Run, "epoch">, steps: Step[]) {
+export function currentSteps<T extends { stage: Stage; epoch: number }>(run: { epoch: number }, steps: T[]): T[] {
   return steps.filter((s) => SHARED.includes(s.stage) || s.epoch === run.epoch);
 }
-type Only<T, K extends keyof T> = { [P in K]: T[P] };
+
+/** Every fix the reviewers asked for, with who asked. */
+export function fixesOf(steps: Pick<Step, "stage" | "status" | "agent_slug" | "output">[]) {
+  return steps
+    .filter((s) => s.stage === "refine" && s.status === "done" && s.output && "reviews" in (s.output as object))
+    .flatMap((s) => (s.output as Refinement).reviews.flatMap((r) => r.fixes.map((f) => ({ ...f, key: r.key, by: s.agent_slug! }))));
+}
 
 /** Decides what to do next, from saved steps only. Null means the run is finished. */
-export function nextStep(
-  run: Only<Run, "epoch" | "calls_used" | "call_limit">,
-  steps: Step[],
-  agents: Only<Agent, "slug" | "stage">[],
-): Planned | null {
-  const done = new Map(currentSteps(run, steps).filter((s) => s.status === "done").map((s) => [s.step_key, s]));
-  const left = run.call_limit - run.calls_used;
-
+export function nextStep(run: Pick<Run, "epoch">, steps: Step[], agents: Pick<Agent, "slug" | "stage" | "sort">[]): Planned | null {
+  const finished = currentSteps(run, steps).filter((s) => s.status === "done");
+  const done = new Map(finished.map((s) => [s.step_key, s]));
   const coordinate = done.get("coordinate");
   if (!coordinate) return { key: "coordinate", stage: "coordinate", round: 0, agentSlug: null };
 
-  const picks = (coordinate.output as Coordination).picks.map((p) => p.agent);
-  const team = (stage: Agent["stage"]) => picks.filter((slug) => agents.some((a) => a.slug === slug && a.stage === stage));
+  const picked = new Set((coordinate.output as Coordination).picks.map((p) => p.agent));
+  const plan = (done.get("strategy:chair")?.output as Strategy | undefined)?.items ?? [];
+  const check: Planned = { key: "check", stage: "check", round: 0, agentSlug: null };
+  const needed = (slug: string) => {
+    if (slug === "chief-editor") return fixesOf(finished).length > 0;
+    if (slug === "reel-director") return plan.some((i) => i.format === "reel_script");
+    if (slug.endsWith("-writer") && slug !== "language-writer" || slug === "reel-scriptwriter") return plan.some((i) => writerFor(i) === slug);
+    return true;
+  };
 
-  for (const stage of ["research", "strategy", "draft"] as const)
-    for (const slug of team(stage)) {
-      const key = `${stage}:${slug}`;
-      if (!done.has(key)) return { key, stage, round: 0, agentSlug: slug };
-    }
-
-  const critic = team("critique")[0];
-  const writer = team("draft")[0];
-  for (let round = 1; round <= MAX_REVISIONS; round++) {
-    const critique = done.get(`critique:${round}`);
-    if (!critique) {
-      // Always keep one call for the compliance check. A second review is only useful if a revision can follow.
-      if (left >= (round === 1 ? 2 : 3)) return { key: `critique:${round}`, stage: "critique", round, agentSlug: critic };
-      break;
-    }
-    if (!(critique.output as Critique).reviews.some((r) => r.verdict === "revise")) break;
-    if (!done.has(`revise:${round}`)) {
-      if (left >= 2) return { key: `revise:${round}`, stage: "revise", round, agentSlug: writer };
-      break;
-    }
+  for (const a of agents.filter((x) => picked.has(x.slug)).sort((x, y) => x.sort - y.sort)) {
+    const key = `${a.stage}:${a.slug}`;
+    if (done.has(key)) continue;
+    if (a.stage === "publish" && !done.has("check")) return check;
+    if (needed(a.slug)) return { key, stage: a.stage, round: 0, agentSlug: a.slug };
   }
-
-  if (!done.has("compliance")) return { key: "compliance", stage: "compliance", round: 0, agentSlug: team("compliance")[0] };
-  return null;
-}
-
-/** Keeps the coordinator's valid choices and adds any agent the workflow cannot run without. */
-export function settleTeam(picks: { agent: string; reason: string }[], agents: Agent[]): Pick[] {
-  const known = new Map(agents.map((a) => [a.slug, a]));
-  const team: Pick[] = [];
-  for (const p of picks)
-    if (known.has(p.agent) && !team.some((t) => t.agent === p.agent))
-      team.push({ agent: p.agent, reason: p.reason, added_by: "coordinator" });
-
-  const has = (stage: string) => team.some((t) => known.get(t.agent)!.stage === stage);
-  const missing = REQUIRED.filter((s) => !has(s)).map((s) => agents.find((a) => a.stage === s)!);
-  const optional = team.filter((t) => !REQUIRED.includes(known.get(t.agent)!.stage));
-  while (team.length + missing.length > MAX_AGENTS && optional.length) team.splice(team.indexOf(optional.pop()!), 1);
-  for (const a of missing) team.push({ agent: a.slug, reason: "Every run needs this step.", added_by: "rule" });
-
-  const order = ["research", "strategy", "draft", "critique", "compliance"];
-  return team.sort((a, b) => order.indexOf(known.get(a.agent)!.stage) - order.indexOf(known.get(b.agent)!.stage));
+  return done.has("check") ? null : check;
 }

@@ -1,7 +1,8 @@
 import { addDays } from "../calendar";
 import { formatDate, isDate } from "../dates";
 import { bodyText } from "./claims";
-import type { Body, Issue, Research, Run } from "./types";
+import { sameTopic } from "./critic";
+import type { Body, Discovery, Issue, Research, Run, Step } from "./types";
 
 /** Questions for the owner, their answers, and what those mean for booking posts. */
 
@@ -23,6 +24,15 @@ function parse(notes: string[]) {
 export const asked = (notes: string[]) => [...parse(notes).keys()];
 /** Only real answers. A skipped question is never treated as a fact. */
 export const answeredText = (notes: string[]) => [...parse(notes)].filter(([, a]) => a && a !== SKIPPED).map(([q, a]) => `${q} ${a}`).join("\n");
+
+/** Gathers the booking dates and open questions from the finished steps, whichever agents asked. */
+export function researchFrom(steps: Pick<Step, "stage" | "status" | "output">[]): Research | undefined {
+  const found = steps.filter((s) => (s.stage === "discover" || s.stage === "research") && s.status === "done" && s.output).map((s) => s.output as Partial<Discovery & Research>);
+  if (!found.length) return undefined;
+  const missing: string[] = [];
+  for (const q of found.flatMap((o) => o.questions ?? o.missing ?? [])) if (!missing.some((m) => sameTopic(m, q))) missing.push(q);
+  return { missing, booking: found.find((o) => o.booking)?.booking };
+}
 
 export type Timing = { stayFrom: string; bookBy: string; start: string; late: boolean; windowLate: boolean; roomsFree: boolean };
 const freeQuestion = (stayFrom: string) => `Are rooms still free for stays from ${formatDate(stayFrom, true)}? Answer yes only if you have checked.`;
@@ -62,10 +72,26 @@ export function timingNote(t: Timing | null): string | null {
 /** For the agents. */
 export function timingBlock(t: Timing | null): string {
   if (!t) return "";
-  if (!t.late) return `Booking timing: set asks_to_book to true for every item that asks for a booking, and date it on or before ${t.bookBy}. Later items must do another job.`;
+  if (!t.late) return `Booking timing: set asks_to_book to true for every item that asks for a booking, and date it on or before ${t.bookBy}. Later items must do another job. This date is for our planning only: it is not a booking deadline, so never mention it in a post.`;
   return t.roomsFree
     ? `Booking timing: it is late for stays from ${t.stayFrom}, and the owner has confirmed rooms are free. Make last-minute availability the main booking message. Do not say how many rooms are left or that they are running out.`
     : `Booking timing: it is late for stays from ${t.stayFrom}, and the owner has not confirmed that rooms are free. Do not say or hint that rooms are free, and do not ask readers to book this stay. Set asks_to_book to false for every item. Invite questions, or show what a stay is like.`;
+}
+
+const ASKS = /\b(?:book|booking|bookings|reserve|reservations?|secure your)\b/i;
+/** Does this ask for a booking? The words decide, because an agent's own label can be wrong. */
+export const asksForBooking = (text: string, label = false) => label || ASKS.test(text);
+
+/** Gives each post its own day where it can, by moving clashes earlier. Works from the last post back, so the plan keeps its order. */
+export function spread(dates: (string | null)[], first: string) {
+  const used = new Set<string>();
+  return dates.toReversed().map((d) => {
+    let day = d;
+    while (day && used.has(day) && addDays(day, -1) >= first) day = addDays(day, -1);
+    if (day && used.has(day)) day = d;
+    if (day) used.add(day);
+    return day;
+  }).toReversed();
 }
 
 export function fitDate(date: string, asksToBook: boolean, t: Timing | null) {
@@ -74,8 +100,8 @@ export function fitDate(date: string, asksToBook: boolean, t: Timing | null) {
   return date > lastDay ? (lastDay > t.start ? lastDay : t.start) : date;
 }
 
-const AVAILABLE = /\blast.minute\b[^.!?\n]{0,40}|\b(?:rooms?|dates?|villas?|stays?|slots?)\b[^.!?\n]{0,25}\b(?:available|free|open|left)\b|\bavailability\b/i;
-/** Flags wording that says rooms are free when the owner has not confirmed it. */
+const AVAILABLE = /\blast.minute\b[^.!?\n]{0,40}|\b(?:rooms?|dates?|villas?|stays?|slots?)\b[^.!?\n]{0,25}\b(?:available|free|open|left)\b|\bavailability\b|\b(?:book|reserve|secure)\b[^.!?\n]{0,30}\b(?:now|today|stay|dates?|rooms?)\b/i;
+/** Flags wording that says or implies rooms are free when the owner has not confirmed it. */
 export function availabilityIssues(body: Body, t: Timing | null): Issue[] {
   const m = t?.late && !t.roomsFree ? bodyText(body).match(AVAILABLE) : null;
   return m ? [{ quote: m[0].trim(), problem: "You have not confirmed that rooms are free for these dates.", suggestion: "Check your bookings first, or remove this line.", source: "rule" }] : [];

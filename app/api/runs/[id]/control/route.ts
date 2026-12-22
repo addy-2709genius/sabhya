@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { isDate } from "@/lib/dates";
 import { formatAnswers } from "@/lib/engine/owner";
+import { REDO_CALLS } from "@/lib/engine/select";
 import { canSeeRun, loadSnapshot } from "@/lib/runs";
 import { adminClient } from "@/lib/supabase/server";
 
@@ -57,9 +58,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   }
 
   if (a.action === "redirect") {
+    const { data: run, error: missing } = await db.from("runs").select("mode, calls_used, call_limit").eq("id", id).single();
+    if (missing) return fail("Could not redirect the run. Try again.", 500);
+    const need = REDO_CALLS[run.mode as keyof typeof REDO_CALLS];
+    if (run.call_limit - run.calls_used < need) return fail(`A new direction can need ${need} AI calls, and this run does not have them left. Start a new run instead.`);
     const { data, error } = await db.rpc("redirect_run", { p_run: id, p_direction: a.text });
     if (error) return fail("Could not redirect the run. Try again.", 500);
-    if (!data) return fail("A new direction needs at least 4 AI calls, and this run does not have them left. Start a new run instead.");
+    if (!data) return fail("This run can no longer change direction. Start a new run instead.");
   }
   return Response.json({ ok: true });
 }

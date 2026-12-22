@@ -8,9 +8,10 @@ import { requireBrand, userClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Calendar" };
 
-type Row = { id: string; run_id: string; epoch: number; format: string; status: string; body: Body; suggested_date: string | null; runs: { epoch: number } | null };
-type Entry = { id: string; href: string; date: string; time: string | null; title: string; format: string; status: string };
-const FIELDS = "id, run_id, epoch, format, status, body, suggested_date, runs(epoch)";
+type Row = { id: string; run_id: string; epoch: number; format: string; status: string; body: Body; suggested_date: string | null; suggested_time: string | null; runs: { epoch: number } | null };
+type Entry = { id: string; href: string; date: string; time: string | null; idea: string | null; title: string; format: string; status: string };
+const FIELDS = "id, run_id, epoch, format, status, body, suggested_date, suggested_time, runs(epoch)";
+const FORMAT: Record<string, string> = { post: "Post", carousel: "Carousel", reel_script: "Reel" };
 const STATUS: Record<string, string> = { approved: "Approved", needs_changes: "Needs a change" };
 
 async function load(from: string, until: string): Promise<Entry[]> {
@@ -22,7 +23,7 @@ async function load(from: string, until: string): Promise<Entry[]> {
   if (events.error) throw new Error(events.error.message);
   if (suggested.error) throw new Error(suggested.error.message);
   const entry = (r: Row, date: string, time: string | null): Entry => ({
-    id: r.id, href: `/runs/${r.run_id}#draft-${r.id}`, date, time, title: r.body.title, format: r.format === "post" ? "Post" : "Reel", status: r.status,
+    id: r.id, href: `/runs/${r.run_id}#draft-${r.id}`, date, time, idea: r.suggested_time, title: r.body.title, format: FORMAT[r.format], status: r.status,
   });
   const planned = (events.data as unknown as { scheduled_for: string; content_items: Row }[]).map((e) => {
     const t = toIndia(e.scheduled_for);
@@ -39,7 +40,7 @@ function Item({ e }: { e: Entry }) {
   return (
     <Link href={e.href} className={`block break-words rounded border px-2 py-1.5 text-sm leading-snug hover:border-green ${e.time ? "border-line bg-green-soft" : "border-dashed border-[#a5a89d] bg-surface"}`}>
       <span className="font-medium">{e.title}</span>
-      <span className="block text-muted">{e.format}, {e.time ?? "suggested day"}{STATUS[e.status] && `. ${STATUS[e.status]}`}</span>
+      <span className="block text-muted">{e.format}, {e.time ?? (e.idea ? `suggested ${e.idea}` : "suggested day")}{STATUS[e.status] && `. ${STATUS[e.status]}`}</span>
     </Link>
   );
 }
@@ -68,7 +69,7 @@ export default async function Calendar({ searchParams }: { searchParams: Promise
           <Link className={`btn ${view === "week" ? "border-green text-green" : ""}`} aria-current={view === "week" ? "true" : undefined} href={url("week", date)}>Week</Link>
         </nav>
       </div>
-      <p className="mt-3 text-[0.9375rem] text-muted">Times are in India time. A dashed border means the agents suggested the day and you have not set a time. Sabhya does not post for you.</p>
+      <p className="mt-3 text-[0.9375rem] text-muted">Times are in India time. A dashed border means the agents suggested it and you have not set a time. They reason from your dates, not from your account’s figures. Sabhya does not post for you.</p>
       {!entries.length && <p className="mt-6 border-t border-line pt-4 text-muted">Nothing is planned for this {view}. Finish a run, then use “Set date” on a draft.</p>}
 
       {/* Phones get a list, because seven columns do not fit. */}

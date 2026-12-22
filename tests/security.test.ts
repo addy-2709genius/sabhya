@@ -36,8 +36,8 @@ beforeAll(async () => {
   for (const f of readdirSync("supabase/migrations").sort()) await db.exec(readFileSync(`supabase/migrations/${f}`, "utf8"));
 
   await db.exec(`insert into industries (slug, name, is_ready) values ('hospitality','Hospitality',true), ('fintech','Fintech',false)`);
-  await db.exec(`insert into agents values ('w','W','r','content','draft','g','i','o','s',1)`);
-  await db.exec(`insert into skills values ('s','S','d','{all}','{}','w','{a,b,c}','i','o')`);
+  await db.exec(`insert into agents (slug, name, role, stage, runs_when, core) values ('w','W','r','create','always',true)`);
+  await db.exec(`insert into skills (slug, how) values ('s','Do it')`);
   await db.exec(`insert into agent_skills values ('w','s')`);
   for (const [uid, name] of [[A, "A stays"], [B, "B stays"]]) {
     await db.query("insert into auth.users values ($1, $2)", [uid, `${name}@example.com`]);

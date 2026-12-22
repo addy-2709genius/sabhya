@@ -24,7 +24,7 @@ export default async function Home() {
       {agents.count ? (
         <>
           <GoalForm />
-          <p className="mt-4 text-[0.9375rem] text-muted">{agents.count} agents and {skills.count} skills are available. Agents do not search the web or publish to social media.</p>
+          <p className="mt-4 text-[0.9375rem] text-muted"><Link href="/library" className="link">{agents.count} agents and {skills.count} skills</Link> are available. Agents do not search the web or publish to social media.</p>
         </>
       ) : (
         <p role="alert" className="mt-6 border-l-2 border-alert pl-3 text-alert">The database has no agents yet. Run “npm run db:seed”, then reload this page.</p>

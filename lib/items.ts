@@ -14,6 +14,8 @@ export const editSchema = z.object({
   caption: line(2000, "caption").min(1, "Write a caption."),
   hashtags: z.array(line(60, "hashtag").min(1)).max(30, "Instagram allows 30 hashtags."),
   image_idea: line(600, "photo idea"),
+  slides: z.array(line(300, "slide")).max(10, "Use 10 slides or fewer.").optional(),
+  local_caption: line(2000, "local caption").optional(),
   scenes: z
     .array(z.object({ seconds: z.number("Give each scene a length in seconds.").min(1, "Each scene needs at least 1 second.").max(90, "Keep each scene under 90 seconds."), shot: line(500, "shot"), voice: line(500, "voice line"), on_screen: line(300, "on-screen text") }))
     .max(12, "Use 12 scenes or fewer."),
@@ -63,7 +65,7 @@ export async function applyAction(id: string, a: ItemAction, userId: string, sto
       if (a.action === "restore" && !old) return "That version was not found.";
       const next: Body = a.action === "edit" ? a.body : old!;
       if (item.format === "reel_script" && !next.scenes.length) return "A reel needs at least one scene.";
-      const body = item.format === "post" ? { ...next, scenes: [] } : next;
+      const body = { ...next, scenes: item.format === "reel_script" ? next.scenes : [], ...(next.slides && { slides: item.format === "carousel" ? next.slides : [] }) };
       const number = Math.max(item.current_version, ...versions.map((v) => v.version)) + 1;
       await store.addVersion(item, number, body);
       const issues = ruleIssues(body, item.run.facts, item.run.blocked);

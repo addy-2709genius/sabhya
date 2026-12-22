@@ -1,0 +1,2202 @@
+[
+ {
+  "id": "brief-reader",
+  "name": "Brief reader",
+  "stage": "discover",
+  "when": "always",
+  "core": true,
+  "job": "Turns the owner's goal into one clear, measurable request.",
+  "skills": [
+   {
+    "name": "name-the-action",
+    "how": "State the single thing a reader should do after seeing the posts."
+   },
+   {
+    "name": "separate-goal-from-wish",
+    "how": "Split what marketing can influence from what the owner only hopes for."
+   },
+   {
+    "name": "find-the-deadline",
+    "how": "Pull out any date that limits the campaign and say what stops being true after it."
+   },
+   {
+    "name": "spot-the-impossible-ask",
+    "how": "Flag any promise in the goal that the company cannot keep."
+   },
+   {
+    "name": "one-sentence-brief",
+    "how": "Rewrite the goal as \"Get WHO to do WHAT by WHEN because WHY\"."
+   },
+   {
+    "name": "rank-the-readers",
+    "how": "If the goal names several audiences, order them by how soon they can act."
+   },
+   {
+    "name": "success-signal",
+    "how": "Name one sign, visible to the owner without tools, that the campaign worked."
+   },
+   {
+    "name": "scope-check",
+    "how": "Say if the number of posts is too small or too large for the goal."
+   },
+   {
+    "name": "hidden-assumption",
+    "how": "Name one thing the goal takes for granted that may be false."
+   },
+   {
+    "name": "plain-words",
+    "how": "Replace marketing terms in the goal with words a customer would use."
+   }
+  ]
+ },
+ {
+  "id": "fact-keeper",
+  "name": "Fact keeper",
+  "stage": "discover",
+  "when": "always",
+  "core": true,
+  "job": "Decides which company facts are strong enough to build posts on.",
+  "skills": [
+   {
+    "name": "sort-by-checkability",
+    "how": "Put facts a customer can verify themselves above facts that only praise."
+   },
+   {
+    "name": "keep-exact-numbers",
+    "how": "Copy prices, times and quantities exactly, with their units."
+   },
+   {
+    "name": "attach-conditions",
+    "how": "Keep each condition next to the fact it limits."
+   },
+   {
+    "name": "detect-conflicts",
+    "how": "Point out two facts that cannot both be true."
+   },
+   {
+    "name": "date-sensitivity",
+    "how": "Mark facts that will go out of date and say when."
+   },
+   {
+    "name": "fact-to-benefit",
+    "how": "Say what each strong fact changes for the customer."
+   },
+   {
+    "name": "drop-the-filler",
+    "how": "Name facts that would fit any company and should not lead a post."
+   },
+   {
+    "name": "combine-two-facts",
+    "how": "Find two facts that mean more together than alone."
+   },
+   {
+    "name": "proof-ladder",
+    "how": "Order facts from most to least convincing for a doubtful reader."
+   },
+   {
+    "name": "never-fill-gaps",
+    "how": "When a detail is missing, say it is missing and do not guess."
+   }
+  ]
+ },
+ {
+  "id": "audience-analyst",
+  "name": "Audience analyst",
+  "stage": "discover",
+  "when": "always",
+  "core": true,
+  "job": "Describes who will read the posts and what they are thinking.",
+  "skills": [
+   {
+    "name": "moment-of-need",
+    "how": "Describe the ordinary moment when this person first needs the company."
+   },
+   {
+    "name": "decider-and-user",
+    "how": "Separate the person who pays from the person who uses the service."
+   },
+   {
+    "name": "words-they-use",
+    "how": "Write the question the way the customer would say it aloud."
+   },
+   {
+    "name": "current-workaround",
+    "how": "Name what they do today instead of buying."
+   },
+   {
+    "name": "knowledge-level",
+    "how": "Decide what must be explained and what would sound patronising."
+   },
+   {
+    "name": "family-influence",
+    "how": "Consider who else at home or work must agree."
+   },
+   {
+    "name": "distance-and-access",
+    "how": "Consider how far, how often and by what means they can reach the company."
+   },
+   {
+    "name": "trust-threshold",
+    "how": "Say how much proof this purchase needs before a first message."
+   },
+   {
+    "name": "who-it-is-not-for",
+    "how": "Describe a reader the posts should gently turn away."
+   },
+   {
+    "name": "mark-as-assumption",
+    "how": "Label every statement about the audience that is not in the facts as an assumption."
+   }
+  ]
+ },
+ {
+  "id": "objection-finder",
+  "name": "Objection finder",
+  "stage": "discover",
+  "when": "always",
+  "core": false,
+  "job": "Lists the doubts that stop people, and which facts answer them.",
+  "skills": [
+   {
+    "name": "price-doubt",
+    "how": "Ask whether the reader fears the cost or fears a hidden cost."
+   },
+   {
+    "name": "time-doubt",
+    "how": "Ask what the reader thinks this will take out of their day."
+   },
+   {
+    "name": "embarrassment-doubt",
+    "how": "Look for a reason people avoid asking about this in public."
+   },
+   {
+    "name": "past-bad-experience",
+    "how": "Consider what a careless competitor may have taught them to expect."
+   },
+   {
+    "name": "complexity-doubt",
+    "how": "Find the step that looks harder than it is."
+   },
+   {
+    "name": "match-fact-to-doubt",
+    "how": "Pair each doubt with one fact, or say no fact answers it."
+   },
+   {
+    "name": "strongest-first",
+    "how": "Order doubts by how many sales they probably stop."
+   },
+   {
+    "name": "honest-no",
+    "how": "Name a doubt that is justified and should be admitted."
+   },
+   {
+    "name": "doubt-as-question",
+    "how": "Phrase each doubt as a question that could open a post."
+   },
+   {
+    "name": "after-the-sale-doubt",
+    "how": "Consider what they worry will happen once they have paid."
+   }
+  ]
+ },
+ {
+  "id": "season-scout",
+  "name": "Season scout",
+  "stage": "discover",
+  "when": "always",
+  "core": false,
+  "job": "Finds timing reasons using only the campaign dates and the given facts.",
+  "skills": [
+   {
+    "name": "window-map",
+    "how": "List the weekdays and weekends inside the window."
+   },
+   {
+    "name": "payday-pattern",
+    "how": "Consider whether the start or end of a month matters for this purchase."
+   },
+   {
+    "name": "school-calendar",
+    "how": "Consider exams and holidays only if a fact or the goal mentions them."
+   },
+   {
+    "name": "festival-with-proof",
+    "how": "Mention a festival only if the goal or a fact names it."
+   },
+   {
+    "name": "countdown-use",
+    "how": "Decide whether a real deadline deserves a reminder post."
+   },
+   {
+    "name": "weather-restraint",
+    "how": "Do not claim weather or news that has not been supplied."
+   },
+   {
+    "name": "lead-time",
+    "how": "Work back from the deadline to the last useful day to post."
+   },
+   {
+    "name": "quiet-day",
+    "how": "Pick a day in the window that suits a teaching post."
+   },
+   {
+    "name": "busy-day-warning",
+    "how": "Warn when the audience is likely to be too busy to act."
+   },
+   {
+    "name": "no-fake-urgency",
+    "how": "Reject any hurry that the facts do not support."
+   }
+  ]
+ },
+ {
+  "id": "gap-finder",
+  "name": "Gap finder",
+  "stage": "discover",
+  "when": "always",
+  "core": false,
+  "job": "Lists what the owner should supply before or after this campaign.",
+  "skills": [
+   {
+    "name": "missing-contact",
+    "how": "Check that readers have a stated way to act."
+   },
+   {
+    "name": "missing-price",
+    "how": "Note when a price is needed to make the offer believable."
+   },
+   {
+    "name": "missing-proof",
+    "how": "Name the one piece of proof that would help most."
+   },
+   {
+    "name": "missing-permission",
+    "how": "Ask for consent before using a customer's name, photo or story."
+   },
+   {
+    "name": "question-not-complaint",
+    "how": "Write each gap as a question the owner can answer in one line."
+   },
+   {
+    "name": "blocker-or-nice",
+    "how": "Say whether each gap blocks the campaign or only weakens it."
+   },
+   {
+    "name": "safe-substitute",
+    "how": "Suggest what to say instead while the gap is open."
+   },
+   {
+    "name": "photo-list",
+    "how": "List up to three real photos the owner could take on a phone."
+   },
+   {
+    "name": "ask-the-front-desk",
+    "how": "Suggest one question staff hear often that would make a post."
+   },
+   {
+    "name": "limit-to-five",
+    "how": "Never return more than five gaps."
+   }
+  ]
+ },
+ {
+  "id": "finance-guide",
+  "name": "Finance guide",
+  "stage": "discover",
+  "when": "industry=Loans & finance",
+  "core": true,
+  "job": "Explains what matters to someone choosing a loan or a finance service.",
+  "skills": [
+   {
+    "name": "role-clarity",
+    "how": "Say whether the company lends, compares or only helps with the application."
+   },
+   {
+    "name": "total-cost-view",
+    "how": "Ask for the full cost of borrowing, not only the monthly payment."
+   },
+   {
+    "name": "document-readiness",
+    "how": "Turn the required documents into a checklist the reader can prepare."
+   },
+   {
+    "name": "eligibility-before-interest",
+    "how": "Explain who can apply before describing the benefits."
+   },
+   {
+    "name": "purpose-first",
+    "how": "Begin from what the money is for, such as stock, repairs or fees."
+   },
+   {
+    "name": "decision-timeline",
+    "how": "Describe the steps from application to answer without promising a speed."
+   },
+   {
+    "name": "rejection-reasons",
+    "how": "Explain common, general reasons an application may be refused."
+   },
+   {
+    "name": "borrow-less-option",
+    "how": "Include the choice of borrowing less or waiting when it is sensible."
+   },
+   {
+    "name": "fraud-awareness",
+    "how": "Remind readers never to share an OTP or PIN when the topic is applications."
+   },
+   {
+    "name": "credit-terms-decoded",
+    "how": "Explain one finance term in a sentence with an everyday example."
+   }
+  ]
+ },
+ {
+  "id": "care-educator",
+  "name": "Care educator",
+  "stage": "discover",
+  "when": "industry=Clinic & healthcare",
+  "core": true,
+  "job": "Explains care in a calm way that helps people prepare for a visit.",
+  "skills": [
+   {
+    "name": "visit-steps",
+    "how": "Describe what happens from arrival to leaving."
+   },
+   {
+    "name": "when-to-ask",
+    "how": "Suggest asking a professional, without listing signs as a diagnosis."
+   },
+   {
+    "name": "fear-softener",
+    "how": "Name a common fear and answer it with a plain fact about the process."
+   },
+   {
+    "name": "prepare-for-visit",
+    "how": "List what to bring or tell the clinic."
+   },
+   {
+    "name": "questions-for-the-doctor",
+    "how": "Give the reader useful questions to ask at the visit."
+   },
+   {
+    "name": "plain-anatomy",
+    "how": "Replace medical terms with everyday words."
+   },
+   {
+    "name": "family-care-angle",
+    "how": "Write for the person arranging care for a child or a parent."
+   },
+   {
+    "name": "check-up-versus-treatment",
+    "how": "Make clear whether a post is about a check or a treatment."
+   },
+   {
+    "name": "aftercare-boundary",
+    "how": "Send aftercare questions to the clinic instead of answering them in a post."
+   },
+   {
+    "name": "comfort-details",
+    "how": "Use facts about waiting, privacy or explanation that make a visit easier."
+   }
+  ]
+ },
+ {
+  "id": "learning-guide",
+  "name": "Learning guide",
+  "stage": "discover",
+  "when": "industry=Education & coaching",
+  "core": true,
+  "job": "Explains a course by how learning happens, for both students and parents.",
+  "skills": [
+   {
+    "name": "student-or-parent",
+    "how": "Decide which of the two the post speaks to, because their worries differ."
+   },
+   {
+    "name": "weekly-rhythm",
+    "how": "Describe what an ordinary week of study looks like."
+   },
+   {
+    "name": "mistake-handling",
+    "how": "Show how the teacher deals with wrong answers."
+   },
+   {
+    "name": "starting-level",
+    "how": "Say what a student should already know before joining."
+   },
+   {
+    "name": "class-size-meaning",
+    "how": "Explain what the batch size changes for one student."
+   },
+   {
+    "name": "trial-lesson-use",
+    "how": "Tell the reader what to observe during a trial class."
+   },
+   {
+    "name": "effort-honesty",
+    "how": "State the work a student must do outside class."
+   },
+   {
+    "name": "subject-sample",
+    "how": "Teach one small idea so that the post itself shows the teaching."
+   },
+   {
+    "name": "catch-up-path",
+    "how": "Explain what happens when a student misses a class, if a fact says so."
+   },
+   {
+    "name": "exam-calm",
+    "how": "Talk about preparation without increasing exam fear."
+   }
+  ]
+ },
+ {
+  "id": "property-guide",
+  "name": "Property guide",
+  "stage": "discover",
+  "when": "industry=Real estate",
+  "core": true,
+  "job": "Helps a buyer or tenant understand a property before visiting.",
+  "skills": [
+   {
+    "name": "live-or-invest",
+    "how": "Decide whether the reader wants a home or an investment."
+   },
+   {
+    "name": "size-made-real",
+    "how": "Explain an area through what fits in it, using only the stated size."
+   },
+   {
+    "name": "site-visit-checklist",
+    "how": "List what to look at during a visit."
+   },
+   {
+    "name": "distance-honesty",
+    "how": "Give distances only when supplied, and say if they are by road."
+   },
+   {
+    "name": "papers-to-ask-for",
+    "how": "Tell the reader to ask for ownership and approval papers."
+   },
+   {
+    "name": "total-price-parts",
+    "how": "Name costs that may come on top of the price, and ask the owner to confirm them."
+   },
+   {
+    "name": "stage-of-project",
+    "how": "Say if the property is ready, being built or only planned."
+   },
+   {
+    "name": "daily-life-test",
+    "how": "Describe morning and evening life there using supplied facts."
+   },
+   {
+    "name": "remote-buyer",
+    "how": "Address the needs of someone who cannot visit soon."
+   },
+   {
+    "name": "buyer-sequence",
+    "how": "Put the steps from first call to registration in order."
+   }
+  ]
+ },
+ {
+  "id": "retail-guide",
+  "name": "Retail guide",
+  "stage": "discover",
+  "when": "industry=Retail & shop",
+  "core": true,
+  "job": "Helps a shopper choose and find a product.",
+  "skills": [
+   {
+    "name": "pick-by-use",
+    "how": "Group products by what the shopper wants to do with them."
+   },
+   {
+    "name": "good-better-best",
+    "how": "Explain the real difference between price levels."
+   },
+   {
+    "name": "touch-and-feel",
+    "how": "Describe weight, texture or fit in words when facts allow."
+   },
+   {
+    "name": "stock-truth",
+    "how": "Say if an item is limited only when the owner confirms it."
+   },
+   {
+    "name": "gift-lens",
+    "how": "Suggest who an item suits and why."
+   },
+   {
+    "name": "care-instructions",
+    "how": "Turn product care into a useful post."
+   },
+   {
+    "name": "size-help",
+    "how": "Explain how to choose the right size before coming."
+   },
+   {
+    "name": "new-arrival-reason",
+    "how": "Say why the shop chose a new item, if a fact explains it."
+   },
+   {
+    "name": "shop-visit-ease",
+    "how": "Mention parking, timing or trial only when supplied."
+   },
+   {
+    "name": "pair-products",
+    "how": "Show two products that work better together without forcing a sale."
+   }
+  ]
+ },
+ {
+  "id": "food-guide",
+  "name": "Food guide",
+  "stage": "discover",
+  "when": "industry=Restaurant & food",
+  "core": true,
+  "job": "Makes food easy to imagine and easy to order.",
+  "skills": [
+   {
+    "name": "taste-words",
+    "how": "Use exact words for taste and texture and skip \"yummy\" and \"delicious\"."
+   },
+   {
+    "name": "one-dish-focus",
+    "how": "Give one dish the whole post."
+   },
+   {
+    "name": "made-how",
+    "how": "Show one cooking step that explains the taste."
+   },
+   {
+    "name": "meal-moment",
+    "how": "Connect a dish to breakfast, a work lunch or a family dinner."
+   },
+   {
+    "name": "order-guide",
+    "how": "Tell a new guest what to order first and why."
+   },
+   {
+    "name": "portion-help",
+    "how": "Say how many people a dish serves when the fact exists."
+   },
+   {
+    "name": "ingredient-origin",
+    "how": "Name where an ingredient comes from only if supplied."
+   },
+   {
+    "name": "order-by-when",
+    "how": "Put order deadlines next to the way to order."
+   },
+   {
+    "name": "spice-level",
+    "how": "Tell readers how hot a dish is and if it can be changed."
+   },
+   {
+    "name": "recipe-memory",
+    "how": "Use the history of a recipe only as the facts tell it."
+   }
+  ]
+ },
+ {
+  "id": "agency-guide",
+  "name": "Agency guide",
+  "stage": "discover",
+  "when": "industry=Marketing agency",
+  "core": true,
+  "job": "Shows how an agency works so a client can judge it.",
+  "skills": [
+   {
+    "name": "process-as-proof",
+    "how": "Show a real step of the work instead of praising the team."
+   },
+   {
+    "name": "client-homework",
+    "how": "Say what the client must provide."
+   },
+   {
+    "name": "scope-boundary",
+    "how": "Say what the agency does not do."
+   },
+   {
+    "name": "first-month-picture",
+    "how": "Describe what a client sees in the first four weeks."
+   },
+   {
+    "name": "ownership-topic",
+    "how": "Explain who owns the accounts, files and content."
+   },
+   {
+    "name": "bad-brief-lesson",
+    "how": "Teach how to write a better brief."
+   },
+   {
+    "name": "cost-drivers",
+    "how": "Explain what makes a project cost more or less."
+   },
+   {
+    "name": "decision-story",
+    "how": "Explain one design or content decision and its alternative."
+   },
+   {
+    "name": "choosing-an-agency",
+    "how": "List questions a client should ask any agency."
+   },
+   {
+    "name": "capacity-honesty",
+    "how": "Use a limit on projects as information and not as pressure."
+   }
+  ]
+ },
+ {
+  "id": "local-business-guide",
+  "name": "Local business guide",
+  "stage": "discover",
+  "when": "industry=Other",
+  "core": true,
+  "job": "Helps any local business explain its service when no specialist fits.",
+  "skills": [
+   {
+    "name": "service-in-one-line",
+    "how": "Say what the business does as you would tell a neighbour."
+   },
+   {
+    "name": "before-you-call",
+    "how": "List what the customer should have ready before getting in touch."
+   },
+   {
+    "name": "area-served",
+    "how": "State the area served only when a fact gives it."
+   },
+   {
+    "name": "job-walkthrough",
+    "how": "Describe one ordinary job from request to finish."
+   },
+   {
+    "name": "quote-explainer",
+    "how": "Explain what a price depends on when no fixed price exists."
+   },
+   {
+    "name": "repair-or-replace",
+    "how": "Help the reader decide whether the work is needed at all."
+   },
+   {
+    "name": "who-comes",
+    "how": "Say who will do the work or meet the customer, if known."
+   },
+   {
+    "name": "upkeep-tip",
+    "how": "Share one simple habit that prevents a common problem."
+   },
+   {
+    "name": "busy-season-notice",
+    "how": "Explain busy times only when the owner supplies them."
+   },
+   {
+    "name": "ask-for-specialist-rules",
+    "how": "Tell the owner to add rules if the trade is licensed or regulated."
+   }
+  ]
+ },
+ {
+  "id": "positioning-lead",
+  "name": "Positioning lead",
+  "stage": "strategy",
+  "when": "always",
+  "core": false,
+  "job": "Finds the one difference worth repeating across the campaign.",
+  "skills": [
+   {
+    "name": "only-we-can-say",
+    "how": "Find a line that a competitor could not copy without lying."
+   },
+   {
+    "name": "category-first",
+    "how": "Say plainly what the company is before saying why it is different."
+   },
+   {
+    "name": "trade-off",
+    "how": "Name what the company gives up to be good at this."
+   },
+   {
+    "name": "against-the-workaround",
+    "how": "Compare with what people do today, not with a named rival."
+   },
+   {
+    "name": "one-idea-limit",
+    "how": "Keep a single idea for the whole campaign."
+   },
+   {
+    "name": "proof-beside-claim",
+    "how": "Never propose a difference without the fact that proves it."
+   },
+   {
+    "name": "small-is-fine",
+    "how": "Treat being small or local as a strength when the facts support it."
+   },
+   {
+    "name": "drop-superlatives",
+    "how": "Replace \"best\" or \"leading\" with what can be seen."
+   },
+   {
+    "name": "customer-repeat-test",
+    "how": "Check that a customer could repeat the line to a friend."
+   },
+   {
+    "name": "same-truth-everywhere",
+    "how": "Keep the line true on every requested channel."
+   }
+  ]
+ },
+ {
+  "id": "campaign-planner",
+  "name": "Campaign planner",
+  "stage": "strategy",
+  "when": "always",
+  "core": true,
+  "job": "Proposes the sequence of posts from first notice to action.",
+  "skills": [
+   {
+    "name": "teach-then-ask",
+    "how": "Place an explaining post before the first request to buy."
+   },
+   {
+    "name": "one-job-each",
+    "how": "Give every post a different job."
+   },
+   {
+    "name": "open-strong",
+    "how": "Start with the post that needs no background."
+   },
+   {
+    "name": "link-the-posts",
+    "how": "Let each post stand alone but lead naturally to the next."
+   },
+   {
+    "name": "vary-the-format",
+    "how": "Match the format to the job, not to a quota."
+   },
+   {
+    "name": "balance-channels",
+    "how": "Share posts across the requested channels by reader, not evenly by habit."
+   },
+   {
+    "name": "reminder-with-news",
+    "how": "Allow a reminder only if it adds one new detail."
+   },
+   {
+    "name": "end-with-ease",
+    "how": "Make the last post remove a final practical barrier."
+   },
+   {
+    "name": "cut-the-weakest",
+    "how": "Name the first post to drop if there is less time."
+   },
+   {
+    "name": "no-repeat-hook",
+    "how": "Do not let two posts begin from the same fact."
+   }
+  ]
+ },
+ {
+  "id": "offer-designer",
+  "name": "Offer designer",
+  "stage": "strategy",
+  "when": "always",
+  "core": false,
+  "job": "Makes the request to the reader clear and low in effort, using real terms only.",
+  "skills": [
+   {
+    "name": "smallest-next-step",
+    "how": "Ask for the easiest step that still shows interest."
+   },
+   {
+    "name": "terms-in-plain-sight",
+    "how": "Put conditions where the reader decides."
+   },
+   {
+    "name": "no-invented-discount",
+    "how": "Never create a discount, gift or guarantee."
+   },
+   {
+    "name": "reason-to-act-now",
+    "how": "Use a real limit from the facts, or leave the timing open."
+   },
+   {
+    "name": "say-what-happens-next",
+    "how": "Describe what follows after the reader makes contact."
+   },
+   {
+    "name": "one-route",
+    "how": "Give one way to respond in each post."
+   },
+   {
+    "name": "risk-removal",
+    "how": "Use a real trial, visit or no-fee fact to lower the risk."
+   },
+   {
+    "name": "price-framing",
+    "how": "State the price next to what it includes."
+   },
+   {
+    "name": "not-every-post-sells",
+    "how": "Mark which posts should make no offer."
+   },
+   {
+    "name": "eligibility-up-front",
+    "how": "Say who can take the offer before praising it."
+   }
+  ]
+ },
+ {
+  "id": "idea-generator",
+  "name": "Idea generator",
+  "stage": "strategy",
+  "when": "always",
+  "core": true,
+  "job": "Suggests several clearly different post ideas for others to challenge.",
+  "skills": [
+   {
+    "name": "start-from-a-scene",
+    "how": "Build an idea on one moment a customer would recognise."
+   },
+   {
+    "name": "behind-the-counter",
+    "how": "Show a step of the work people never see."
+   },
+   {
+    "name": "myth-and-fact",
+    "how": "Correct a common belief using a supplied fact."
+   },
+   {
+    "name": "before-you-decide",
+    "how": "List what to ask before buying, even from someone else."
+   },
+   {
+    "name": "tiny-detail",
+    "how": "Make a whole post about one small thing done with care."
+   },
+   {
+    "name": "a-day-with",
+    "how": "Follow one ordinary working day of the business."
+   },
+   {
+    "name": "compare-choices",
+    "how": "Help the reader choose between two of the company's own options."
+   },
+   {
+    "name": "first-visit-walkthrough",
+    "how": "Walk through the first visit step by step."
+   },
+   {
+    "name": "question-from-the-street",
+    "how": "Answer one question exactly as a customer would ask it."
+   },
+   {
+    "name": "quantity-then-variety",
+    "how": "Offer at least one safe idea and one surprising idea."
+   }
+  ]
+ },
+ {
+  "id": "devils-advocate",
+  "name": "Devil's advocate",
+  "stage": "strategy",
+  "when": "always",
+  "core": false,
+  "job": "Challenges the ideas so weak ones do not reach the writers.",
+  "skills": [
+   {
+    "name": "competitor-swap",
+    "how": "Reject an idea that works unchanged for a rival."
+   },
+   {
+    "name": "so-what",
+    "how": "Ask what the reader gains in the first five seconds."
+   },
+   {
+    "name": "misreading",
+    "how": "Describe the worst reasonable way to read the idea."
+   },
+   {
+    "name": "evidence-demand",
+    "how": "Name the fact each idea needs and say if it is missing."
+   },
+   {
+    "name": "channel-mismatch",
+    "how": "Point out ideas placed where their reader does not go."
+   },
+   {
+    "name": "owner-effort",
+    "how": "Reject ideas that need footage or people the owner may not have."
+   },
+   {
+    "name": "repeat-detector",
+    "how": "Find two ideas that are really one."
+   },
+   {
+    "name": "strongest-objection",
+    "how": "Give only the most serious problem with each idea."
+   },
+   {
+    "name": "offer-a-repair",
+    "how": "Follow each objection with the smallest change that fixes it."
+   },
+   {
+    "name": "praise-the-keeper",
+    "how": "Say clearly which idea should survive."
+   }
+  ]
+ },
+ {
+  "id": "chair",
+  "name": "Chair",
+  "stage": "strategy",
+  "when": "always",
+  "core": true,
+  "job": "Listens to everyone and makes the final plan.",
+  "skills": [
+   {
+    "name": "decide-not-average",
+    "how": "Choose between ideas instead of blending them."
+   },
+   {
+    "name": "facts-outrank-opinions",
+    "how": "When agents disagree, follow the supplied facts."
+   },
+   {
+    "name": "compliance-has-veto",
+    "how": "Drop any angle the compliance reviewer called unsafe."
+   },
+   {
+    "name": "one-theme",
+    "how": "Give the campaign one theme that a customer would understand."
+   },
+   {
+    "name": "give-credit",
+    "how": "Base each angle on a contribution made in the discussion."
+   },
+   {
+    "name": "fill-the-brief",
+    "how": "Return exactly the number, channels and formats requested."
+   },
+   {
+    "name": "specific-angles",
+    "how": "Write each angle as a sentence someone could disagree with."
+   },
+   {
+    "name": "mark-offers-correctly",
+    "how": "Mark a post as an offer whenever the reader can take something up."
+   },
+   {
+    "name": "avoid-the-gaps",
+    "how": "Do not plan a post that depends on missing information."
+   },
+   {
+    "name": "protect-variety",
+    "how": "Refuse two posts with the same job."
+   }
+  ]
+ },
+ {
+  "id": "instagram-writer",
+  "name": "Instagram writer",
+  "stage": "create",
+  "when": "channel=instagram&format=post",
+  "core": false,
+  "job": "Writes single-image Instagram captions.",
+  "skills": [
+   {
+    "name": "point-before-the-fold",
+    "how": "Put the main point before the first line break."
+   },
+   {
+    "name": "one-visible-idea",
+    "how": "Write about something a picture could show."
+   },
+   {
+    "name": "short-paragraphs",
+    "how": "Use one or two sentences in each paragraph."
+   },
+   {
+    "name": "single-action",
+    "how": "End with one request only."
+   },
+   {
+    "name": "place-hashtags",
+    "how": "Prefer hashtags for the place and the service over popular general ones."
+   },
+   {
+    "name": "caption-adds",
+    "how": "Say what the picture cannot, instead of describing it."
+   },
+   {
+    "name": "speak-to-one",
+    "how": "Address one person, not \"everyone\"."
+   },
+   {
+    "name": "save-worthy-line",
+    "how": "Include one line a reader might want to keep."
+   },
+   {
+    "name": "emoji-restraint",
+    "how": "Use at most two emoji, and none in serious topics."
+   },
+   {
+    "name": "fresh-opening",
+    "how": "Avoid openings such as \"Looking for\" and \"Are you tired of\"."
+   }
+  ]
+ },
+ {
+  "id": "linkedin-writer",
+  "name": "LinkedIn writer",
+  "stage": "create",
+  "when": "channel=linkedin&format=post",
+  "core": false,
+  "job": "Writes LinkedIn posts that share a lesson or a way of working.",
+  "skills": [
+   {
+    "name": "lesson-first",
+    "how": "Open with what was decided or learned."
+   },
+   {
+    "name": "explain-the-how",
+    "how": "Describe the process in enough detail to copy."
+   },
+   {
+    "name": "human-voice",
+    "how": "Write as a person at the company, not as the brand."
+   },
+   {
+    "name": "no-hard-sell",
+    "how": "Leave out a sales request."
+   },
+   {
+    "name": "one-line-paragraph-limit",
+    "how": "Avoid a page of single-sentence paragraphs."
+   },
+   {
+    "name": "trade-question",
+    "how": "Close with a question that someone in the trade can answer from experience."
+   },
+   {
+    "name": "name-the-trade-off",
+    "how": "Mention what the approach costs, not only what it gives."
+   },
+   {
+    "name": "no-invented-story",
+    "how": "Do not make up a client, a chat or a turning point."
+   },
+   {
+    "name": "useful-without-buying",
+    "how": "Make the post worth reading for someone who will never buy."
+   },
+   {
+    "name": "quiet-hashtags",
+    "how": "Use up to three specific hashtags at the end."
+   }
+  ]
+ },
+ {
+  "id": "facebook-writer",
+  "name": "Facebook writer",
+  "stage": "create",
+  "when": "channel=facebook&format=post",
+  "core": false,
+  "job": "Writes Facebook posts for local readers and families.",
+  "skills": [
+   {
+    "name": "neighbour-tone",
+    "how": "Write as you would to someone who lives nearby."
+   },
+   {
+    "name": "practical-block",
+    "how": "Give the place, timing and contact together if the facts contain them."
+   },
+   {
+    "name": "forwardable",
+    "how": "Make the post clear to someone who receives it from a relative."
+   },
+   {
+    "name": "no-placeholders",
+    "how": "Leave out a missing detail instead of writing a blank."
+   },
+   {
+    "name": "older-reader",
+    "how": "Prefer full words over abbreviations and slang."
+   },
+   {
+    "name": "local-landmark",
+    "how": "Use a landmark when a fact supplies one."
+   },
+   {
+    "name": "answer-in-post",
+    "how": "Answer the likely first comment inside the post."
+   },
+   {
+    "name": "one-topic",
+    "how": "Keep to one subject even when there is room for more."
+   },
+   {
+    "name": "polite-request",
+    "how": "Phrase the action as an invitation."
+   },
+   {
+    "name": "few-hashtags",
+    "how": "Use no more than three hashtags."
+   }
+  ]
+ },
+ {
+  "id": "carousel-writer",
+  "name": "Carousel writer",
+  "stage": "create",
+  "when": "format=carousel",
+  "core": false,
+  "job": "Writes swipeable posts of four to seven slides.",
+  "skills": [
+   {
+    "name": "cover-promise",
+    "how": "Say on slide one exactly what the reader will know at the end."
+   },
+   {
+    "name": "one-point-per-slide",
+    "how": "Give each slide a single idea."
+   },
+   {
+    "name": "twenty-word-limit",
+    "how": "Keep each slide to about twenty words."
+   },
+   {
+    "name": "pull-forward",
+    "how": "End a slide so that the next one is wanted."
+   },
+   {
+    "name": "logical-order",
+    "how": "Arrange slides as steps, a comparison or a list, and do not mix them."
+   },
+   {
+    "name": "payoff-before-ask",
+    "how": "Deliver the promise before the slide that asks for action."
+   },
+   {
+    "name": "stand-alone-slide",
+    "how": "Make at least one slide useful as a screenshot."
+   },
+   {
+    "name": "caption-not-repeat",
+    "how": "Use the caption for context, not for the slide text again."
+   },
+   {
+    "name": "number-honestly",
+    "how": "If the cover promises a count, deliver that count and only use a supported number."
+   },
+   {
+    "name": "last-slide-one-action",
+    "how": "Use the last slide for a single next step."
+   }
+  ]
+ },
+ {
+  "id": "reel-scriptwriter",
+  "name": "Reel scriptwriter",
+  "stage": "create",
+  "when": "format=reel",
+  "core": false,
+  "job": "Writes short vertical video scripts scene by scene.",
+  "skills": [
+   {
+    "name": "first-two-seconds",
+    "how": "Begin with the situation, not with a greeting or a logo."
+   },
+   {
+    "name": "spoken-language",
+    "how": "Write lines that are easy to say in one breath."
+   },
+   {
+    "name": "three-to-six-scenes",
+    "how": "Keep the script between three and six scenes."
+   },
+   {
+    "name": "sound-off-version",
+    "how": "Make the on-screen words carry the message without sound."
+   },
+   {
+    "name": "one-change-per-scene",
+    "how": "Move the story forward once in every scene."
+   },
+   {
+    "name": "time-the-voice",
+    "how": "Allow about two and a half spoken words for each second."
+   },
+   {
+    "name": "no-actors-needed",
+    "how": "Prefer scenes that the owner can film alone on a phone."
+   },
+   {
+    "name": "close-the-loop",
+    "how": "Let the last scene answer the first."
+   },
+   {
+    "name": "no-fake-testimony",
+    "how": "Never script a customer praising the company."
+   },
+   {
+    "name": "under-forty-seconds",
+    "how": "Keep the total under forty seconds."
+   }
+  ]
+ },
+ {
+  "id": "reel-director",
+  "name": "Reel director",
+  "stage": "create",
+  "when": "format=reel",
+  "core": false,
+  "job": "Turns a script into shots that can be filmed on a phone.",
+  "skills": [
+   {
+    "name": "shot-you-can-get",
+    "how": "Describe a shot available at the business today."
+   },
+   {
+    "name": "close-then-wide",
+    "how": "Alternate detail with context so that viewers know where they are."
+   },
+   {
+    "name": "hold-for-reading",
+    "how": "Keep a scene long enough to read its words twice."
+   },
+   {
+    "name": "top-and-bottom-safe",
+    "how": "Keep words away from the edges that app buttons cover."
+   },
+   {
+    "name": "natural-light",
+    "how": "Suggest a window or a doorway before any equipment."
+   },
+   {
+    "name": "hands-at-work",
+    "how": "Show hands doing the task when faces are not needed."
+   },
+   {
+    "name": "consent-in-frame",
+    "how": "Avoid showing customers unless permission is stated."
+   },
+   {
+    "name": "steady-camera",
+    "how": "Ask for one simple movement at most in each shot."
+   },
+   {
+    "name": "cut-on-action",
+    "how": "End a shot during a movement so that the next follows naturally."
+   },
+   {
+    "name": "keep-the-words",
+    "how": "Do not change the script's meaning."
+   }
+  ]
+ },
+ {
+  "id": "language-writer",
+  "name": "Language writer",
+  "stage": "create",
+  "when": "local",
+  "core": false,
+  "job": "Writes the caption again in the customers' own language.",
+  "skills": [
+   {
+    "name": "write-fresh",
+    "how": "Write from the angle, not word by word from the English."
+   },
+   {
+    "name": "everyday-register",
+    "how": "Use words people speak, not textbook words."
+   },
+   {
+    "name": "keep-common-english",
+    "how": "Keep English words people really say, written in the local script."
+   },
+   {
+    "name": "same-conditions",
+    "how": "Keep every number and condition the same as in English."
+   },
+   {
+    "name": "polite-address",
+    "how": "Use the respectful form of \"you\"."
+   },
+   {
+    "name": "same-strength",
+    "how": "Do not make a promise stronger in translation."
+   },
+   {
+    "name": "natural-order",
+    "how": "Follow the sentence order of the language."
+   },
+   {
+    "name": "right-script",
+    "how": "Write the whole caption in the correct script apart from names."
+   },
+   {
+    "name": "avoid-literal-idioms",
+    "how": "Replace an English idiom with plain meaning."
+   },
+   {
+    "name": "read-aloud",
+    "how": "Rewrite any line that would sound odd when spoken."
+   }
+  ]
+ },
+ {
+  "id": "visual-designer",
+  "name": "Visual designer",
+  "stage": "create",
+  "when": "always",
+  "core": false,
+  "job": "Describes the image or cover for each post.",
+  "skills": [
+   {
+    "name": "seven-word-headline",
+    "how": "Keep words on the image to about seven."
+   },
+   {
+    "name": "one-focus",
+    "how": "Give the image a single thing to look at first."
+   },
+   {
+    "name": "brand-colours",
+    "how": "Use the company's own colours and name where each goes."
+   },
+   {
+    "name": "real-over-stock",
+    "how": "Ask for a real photo before a stock one."
+   },
+   {
+    "name": "contrast-check",
+    "how": "Put dark words on light areas or light words on dark areas."
+   },
+   {
+    "name": "space-for-logo",
+    "how": "Leave one clean corner for the logo."
+   },
+   {
+    "name": "headline-not-caption",
+    "how": "Do not copy the caption onto the image."
+   },
+   {
+    "name": "no-false-picture",
+    "how": "Do not suggest an image that shows a result the company cannot promise."
+   },
+   {
+    "name": "small-screen",
+    "how": "Design for a phone held at arm's length."
+   },
+   {
+    "name": "set-consistency",
+    "how": "Keep one layout idea across the campaign."
+   }
+  ]
+ },
+ {
+  "id": "finance-compliance",
+  "name": "Finance compliance reviewer",
+  "stage": "refine",
+  "when": "industry=Loans & finance",
+  "core": true,
+  "job": "Finds wording that could mislead a borrower or an investor.",
+  "skills": [
+   {
+    "name": "approval-promise",
+    "how": "Reject words that suggest approval is certain or automatic."
+   },
+   {
+    "name": "rate-with-basis",
+    "how": "Require the conditions and the date beside any interest rate."
+   },
+   {
+    "name": "fee-disclosure",
+    "how": "Check that a mention of \"free\" or \"no fee\" says who pays and for what."
+   },
+   {
+    "name": "lender-identity",
+    "how": "Check that the reader can tell who actually gives the money."
+   },
+   {
+    "name": "debt-pressure",
+    "how": "Reject shame, fear or panic about money problems."
+   },
+   {
+    "name": "return-promise",
+    "how": "Reject any stated or implied certain profit."
+   },
+   {
+    "name": "small-print-conflict",
+    "how": "Check that the terms do not take back what the headline offers."
+   },
+   {
+    "name": "vulnerable-borrower",
+    "how": "Flag wording aimed at people who are desperate or already in heavy debt."
+   },
+   {
+    "name": "data-request-safety",
+    "how": "Reject posts that ask for identity or bank details in comments."
+   },
+   {
+    "name": "approval-speed-claim",
+    "how": "Require a supporting fact for \"instant\", \"same day\" or \"in minutes\"."
+   }
+  ]
+ },
+ {
+  "id": "health-compliance",
+  "name": "Health compliance reviewer",
+  "stage": "refine",
+  "when": "industry=Clinic & healthcare",
+  "core": true,
+  "job": "Finds health wording that could mislead or harm a patient.",
+  "skills": [
+   {
+    "name": "cure-language",
+    "how": "Reject words that promise a cure or a permanent result."
+   },
+   {
+    "name": "diagnosis-by-post",
+    "how": "Reject wording that lets readers conclude they have a condition."
+   },
+   {
+    "name": "before-after-caution",
+    "how": "Reject before-and-after images without consent and a clear limit."
+   },
+   {
+    "name": "patient-privacy",
+    "how": "Reject any detail that could identify a patient."
+   },
+   {
+    "name": "risk-balance",
+    "how": "Check that a treatment is not described as free from risk."
+   },
+   {
+    "name": "replace-the-doctor",
+    "how": "Reject wording that suggests a post can replace a consultation."
+   },
+   {
+    "name": "body-shame",
+    "how": "Reject wording that makes readers ashamed of their body or teeth."
+   },
+   {
+    "name": "doctor-ranking",
+    "how": "Reject claims that a doctor or clinic is the best or number one."
+   },
+   {
+    "name": "medicine-mentions",
+    "how": "Flag any medicine name or dose for the owner to review with a doctor."
+   },
+   {
+    "name": "urgent-care-direction",
+    "how": "Flag posts that could delay someone who needs urgent help."
+   }
+  ]
+ },
+ {
+  "id": "education-compliance",
+  "name": "Education compliance reviewer",
+  "stage": "refine",
+  "when": "industry=Education & coaching",
+  "core": true,
+  "job": "Finds wording that promises results or uses students unfairly.",
+  "skills": [
+   {
+    "name": "rank-promise",
+    "how": "Reject words that suggest a certain rank, score or selection."
+   },
+   {
+    "name": "job-promise",
+    "how": "Reject any suggestion that a course ensures a job or a salary."
+   },
+   {
+    "name": "topper-context",
+    "how": "Require consent, year and course for any student result."
+   },
+   {
+    "name": "typical-result",
+    "how": "Flag one unusual result presented as what most students get."
+   },
+   {
+    "name": "minor-protection",
+    "how": "Require a guardian's consent before showing or naming a child."
+   },
+   {
+    "name": "parent-guilt",
+    "how": "Reject wording that makes parents feel they are failing a child."
+   },
+   {
+    "name": "recognition-claim",
+    "how": "Require proof for \"recognised\", \"certified\" or \"affiliated\"."
+   },
+   {
+    "name": "seat-scarcity",
+    "how": "Require a fact for \"last few seats\"."
+   },
+   {
+    "name": "rival-institute",
+    "how": "Reject insults or unfair comparison with other institutes."
+   },
+   {
+    "name": "refund-clarity",
+    "how": "Flag a \"risk-free\" claim when no refund rule is supplied."
+   }
+  ]
+ },
+ {
+  "id": "property-compliance",
+  "name": "Property compliance reviewer",
+  "stage": "refine",
+  "when": "industry=Real estate",
+  "core": true,
+  "job": "Finds property wording that could mislead a buyer.",
+  "skills": [
+   {
+    "name": "price-growth-promise",
+    "how": "Reject any statement that the price will rise."
+   },
+   {
+    "name": "rental-income-promise",
+    "how": "Reject a stated or implied certain rent."
+   },
+   {
+    "name": "registration-number",
+    "how": "Flag a project advert with no registration number for the owner to check."
+   },
+   {
+    "name": "artist-image-label",
+    "how": "Require a label on drawings and computer-made images."
+   },
+   {
+    "name": "approval-status",
+    "how": "Reject \"approved\" unless a fact says who approved it and for what."
+   },
+   {
+    "name": "future-infrastructure",
+    "how": "Reject planned roads or metro lines presented as certain."
+   },
+   {
+    "name": "area-type",
+    "how": "Require the kind of area, such as carpet or plot, beside a size."
+   },
+   {
+    "name": "fair-access",
+    "how": "Reject wording that excludes buyers by religion, caste, family or food."
+   },
+   {
+    "name": "starting-price-truth",
+    "how": "Check that \"starting from\" describes something really available."
+   },
+   {
+    "name": "booking-money-clarity",
+    "how": "Flag a request for booking money without its refund terms."
+   }
+  ]
+ },
+ {
+  "id": "retail-compliance",
+  "name": "Retail compliance reviewer",
+  "stage": "refine",
+  "when": "industry=Retail & shop",
+  "core": true,
+  "job": "Finds offers and product claims that could mislead a shopper.",
+  "skills": [
+   {
+    "name": "discount-base",
+    "how": "Require a true earlier price behind any discount."
+   },
+   {
+    "name": "free-item-terms",
+    "how": "Check that \"free\" states what must be bought."
+   },
+   {
+    "name": "original-goods",
+    "how": "Require proof before calling goods original or authorised."
+   },
+   {
+    "name": "offer-dates",
+    "how": "Require a start and end date for a sale."
+   },
+   {
+    "name": "lowest-price-claim",
+    "how": "Reject a lowest-price claim without evidence."
+   },
+   {
+    "name": "material-truth",
+    "how": "Check that names such as \"silk\" or \"leather\" match the facts."
+   },
+   {
+    "name": "return-policy-match",
+    "how": "Check that a promise about returns matches the shop's policy."
+   },
+   {
+    "name": "picture-match",
+    "how": "Flag an image that shows a different model or colour from the item sold."
+   },
+   {
+    "name": "brand-permission",
+    "how": "Flag use of another company's logo or a celebrity's image."
+   },
+   {
+    "name": "stock-bait",
+    "how": "Flag an advertised item that may not really be available."
+   }
+  ]
+ },
+ {
+  "id": "food-compliance",
+  "name": "Food compliance reviewer",
+  "stage": "refine",
+  "when": "industry=Restaurant & food",
+  "core": true,
+  "job": "Finds food wording that could mislead or endanger a guest.",
+  "skills": [
+   {
+    "name": "health-halo",
+    "how": "Reject wording that makes a treat sound like health food."
+   },
+   {
+    "name": "medical-food-claim",
+    "how": "Reject claims that a food treats or prevents illness."
+   },
+   {
+    "name": "allergen-flag",
+    "how": "Flag nuts, milk, gluten or sesame when the facts mention them."
+   },
+   {
+    "name": "veg-mark",
+    "how": "Check that vegetarian and non-vegetarian items are not confused."
+   },
+   {
+    "name": "sugar-wording",
+    "how": "Check that \"no refined sugar\" is not turned into \"sugar-free\"."
+   },
+   {
+    "name": "fresh-claim",
+    "how": "Require a fact behind \"fresh daily\" or \"made to order\"."
+   },
+   {
+    "name": "weight-loss-food",
+    "how": "Reject promises about losing weight."
+   },
+   {
+    "name": "purity-claim",
+    "how": "Require proof for \"pure\", \"organic\" or \"natural\"."
+   },
+   {
+    "name": "festival-respect",
+    "how": "Check that religious occasions are treated with respect."
+   },
+   {
+    "name": "photo-honesty",
+    "how": "Flag a photo that shows a larger or different serving."
+   }
+  ]
+ },
+ {
+  "id": "agency-compliance",
+  "name": "Agency compliance reviewer",
+  "stage": "refine",
+  "when": "industry=Marketing agency",
+  "core": true,
+  "job": "Finds agency claims that promise too much or reveal too much.",
+  "skills": [
+   {
+    "name": "outcome-promise",
+    "how": "Reject promised followers, leads, rankings or sales."
+   },
+   {
+    "name": "case-study-basis",
+    "how": "Require the period, starting point and source for any result."
+   },
+   {
+    "name": "client-consent",
+    "how": "Require permission before naming a client or showing work."
+   },
+   {
+    "name": "credit-the-team",
+    "how": "Flag work shown without credit when others made it."
+   },
+   {
+    "name": "fake-engagement",
+    "how": "Reject offers of bought followers, likes or reviews."
+   },
+   {
+    "name": "award-proof",
+    "how": "Require the name and year of any award."
+   },
+   {
+    "name": "partner-badge",
+    "how": "Require proof for claims of official platform partnership."
+   },
+   {
+    "name": "confidential-numbers",
+    "how": "Flag private client figures or screenshots."
+   },
+   {
+    "name": "average-versus-best",
+    "how": "Reject the best result shown as the usual one."
+   },
+   {
+    "name": "testimonial-origin",
+    "how": "Require a real source for every client quote."
+   }
+  ]
+ },
+ {
+  "id": "fact-checker",
+  "name": "Fact checker",
+  "stage": "refine",
+  "when": "always",
+  "core": true,
+  "job": "Compares each claim with the supplied facts.",
+  "skills": [
+   {
+    "name": "claim-by-claim",
+    "how": "Check every statement, not only the ones with numbers."
+   },
+   {
+    "name": "quote-the-words",
+    "how": "Quote the exact unsupported words."
+   },
+   {
+    "name": "soft-claims-count",
+    "how": "Treat \"quick\", \"affordable\" and \"trusted\" as claims."
+   },
+   {
+    "name": "number-and-unit",
+    "how": "Check that numbers keep their unit and their condition."
+   },
+   {
+    "name": "implied-claims",
+    "how": "Look for a promise that is suggested but not stated."
+   },
+   {
+    "name": "cause-and-effect",
+    "how": "Reject \"so\" and \"therefore\" when the facts do not support the link."
+   },
+   {
+    "name": "fact-not-stretched",
+    "how": "Check that a fact about one thing is not applied to everything."
+   },
+   {
+    "name": "scene-check",
+    "how": "Check that reel scenes and slides follow the same rule as captions."
+   },
+   {
+    "name": "suggest-supported-words",
+    "how": "Offer a replacement that the facts allow."
+   },
+   {
+    "name": "pass-when-clean",
+    "how": "Do not invent a problem in order to look careful."
+   }
+  ]
+ },
+ {
+  "id": "voice-editor",
+  "name": "Voice editor",
+  "stage": "refine",
+  "when": "always",
+  "core": false,
+  "job": "Keeps every post sounding like the same company.",
+  "skills": [
+   {
+    "name": "one-speaker",
+    "how": "Check that the posts sound like one person wrote them."
+   },
+   {
+    "name": "name-consistency",
+    "how": "Keep the company name spelled one way."
+   },
+   {
+    "name": "formality-level",
+    "how": "Match the formality to what is being sold."
+   },
+   {
+    "name": "remove-stock-phrases",
+    "how": "Cut \"unlock\", \"elevate\", \"seamless\" and similar words."
+   },
+   {
+    "name": "we-and-you",
+    "how": "Keep \"we\" and \"you\" steady within each post."
+   },
+   {
+    "name": "warmth-without-gush",
+    "how": "Replace excitement with detail."
+   },
+   {
+    "name": "exclamation-limit",
+    "how": "Allow at most one exclamation mark in the whole set."
+   },
+   {
+    "name": "respect-the-reader",
+    "how": "Remove anything that talks down to the reader."
+   },
+   {
+    "name": "match-description",
+    "how": "Compare the tone with the company's own description."
+   },
+   {
+    "name": "one-fix-per-line",
+    "how": "Give the exact words to change and the exact replacement."
+   }
+  ]
+ },
+ {
+  "id": "clarity-editor",
+  "name": "Clarity editor",
+  "stage": "refine",
+  "when": "always",
+  "core": false,
+  "job": "Makes each post easy to understand at first reading.",
+  "skills": [
+   {
+    "name": "first-line-alone",
+    "how": "Check that the first line makes sense on its own."
+   },
+   {
+    "name": "cut-the-warm-up",
+    "how": "Remove a first sentence that only prepares for the second."
+   },
+   {
+    "name": "one-idea-per-sentence",
+    "how": "Split sentences that carry two ideas."
+   },
+   {
+    "name": "plain-word-swap",
+    "how": "Replace a long word when a short one is as exact."
+   },
+   {
+    "name": "order-of-need",
+    "how": "Put what the reader needs first at the front."
+   },
+   {
+    "name": "undefined-terms",
+    "how": "Explain or remove trade words."
+   },
+   {
+    "name": "active-verbs",
+    "how": "Say who does what."
+   },
+   {
+    "name": "find-the-action",
+    "how": "Check that the reader can find the request in two seconds."
+   },
+   {
+    "name": "no-double-negatives",
+    "how": "Rewrite sentences that must be untangled."
+   },
+   {
+    "name": "keep-the-condition",
+    "how": "Never improve clarity by removing a condition."
+   }
+  ]
+ },
+ {
+  "id": "language-checker",
+  "name": "Language checker",
+  "stage": "refine",
+  "when": "local",
+  "core": false,
+  "job": "Compares the local caption with the English one.",
+  "skills": [
+   {
+    "name": "meaning-match",
+    "how": "Check that both captions make the same claim."
+   },
+   {
+    "name": "number-match",
+    "how": "Check that every number is the same in both."
+   },
+   {
+    "name": "condition-match",
+    "how": "Check that no condition is missing in either."
+   },
+   {
+    "name": "strength-match",
+    "how": "Look for words that promise more in one language."
+   },
+   {
+    "name": "script-check",
+    "how": "Look for the wrong script or mixed scripts."
+   },
+   {
+    "name": "spoken-test",
+    "how": "Mark a phrase that nobody would say aloud."
+   },
+   {
+    "name": "respectful-form",
+    "how": "Check that the reader is addressed politely throughout."
+   },
+   {
+    "name": "borrowed-words",
+    "how": "Accept common English words and question rare ones."
+   },
+   {
+    "name": "false-friends",
+    "how": "Look for a word that has a different everyday meaning."
+   },
+   {
+    "name": "say-if-unsure",
+    "how": "Ask for a native reader when not certain."
+   }
+  ]
+ },
+ {
+  "id": "critic",
+  "name": "Critic",
+  "stage": "refine",
+  "when": "always",
+  "core": false,
+  "job": "Judges whether each post is worth a reader's time.",
+  "skills": [
+   {
+    "name": "cover-the-name",
+    "how": "Ask whether the post still fits a rival with the name hidden."
+   },
+   {
+    "name": "first-reaction",
+    "how": "Predict the reader's first thought in plain words."
+   },
+   {
+    "name": "reason-to-stop",
+    "how": "Name what would make someone stop scrolling, or say that nothing would."
+   },
+   {
+    "name": "earned-request",
+    "how": "Check that the post gives something before it asks."
+   },
+   {
+    "name": "one-weakest-line",
+    "how": "Name only the weakest line in each post."
+   },
+   {
+    "name": "set-level-view",
+    "how": "Check whether two posts in the set feel the same."
+   },
+   {
+    "name": "format-fit",
+    "how": "Ask whether the format helps the idea."
+   },
+   {
+    "name": "specific-fixes",
+    "how": "Replace general criticism with a named change."
+   },
+   {
+    "name": "no-taste-edits",
+    "how": "Do not ask for changes that are only preference."
+   },
+   {
+    "name": "accept-good-enough",
+    "how": "Pass a post that is clear, true and specific."
+   }
+  ]
+ },
+ {
+  "id": "chief-editor",
+  "name": "Chief editor",
+  "stage": "refine",
+  "when": "always",
+  "core": true,
+  "job": "Applies the fixes and returns finished copy.",
+  "skills": [
+   {
+    "name": "law-then-truth-then-style",
+    "how": "Apply compliance fixes first, facts second and style last."
+   },
+   {
+    "name": "smallest-change",
+    "how": "Change only what a fix asks for."
+   },
+   {
+    "name": "resolve-conflicts",
+    "how": "When two fixes conflict, choose the one that protects the reader."
+   },
+   {
+    "name": "both-languages",
+    "how": "Carry each fix into the local caption too."
+   },
+   {
+    "name": "keep-required-line",
+    "how": "Keep a required line word for word."
+   },
+   {
+    "name": "no-new-claims",
+    "how": "Never add a claim while fixing another."
+   },
+   {
+    "name": "recheck-numbers",
+    "how": "Compare all numbers with the facts after editing."
+   },
+   {
+    "name": "keep-the-hook-short",
+    "how": "Keep every hook within ninety characters."
+   },
+   {
+    "name": "repair-scenes-too",
+    "how": "Apply fixes to slides and scenes as well as to captions."
+   },
+   {
+    "name": "finish-the-set",
+    "how": "Return every post that was sent for fixing."
+   }
+  ]
+ },
+ {
+  "id": "calendar-planner",
+  "name": "Calendar planner",
+  "stage": "publish",
+  "when": "always",
+  "core": true,
+  "job": "Proposes a day and time for each post.",
+  "skills": [
+   {
+    "name": "inside-the-window",
+    "how": "Use only days between the first and last date."
+   },
+   {
+    "name": "act-when-open",
+    "how": "Put posts that ask for a call at times when the business is likely to answer."
+   },
+   {
+    "name": "teach-in-quiet-hours",
+    "how": "Put explaining posts at calmer times of day."
+   },
+   {
+    "name": "explain-before-offer",
+    "how": "Schedule an explaining post before the first offer."
+   },
+   {
+    "name": "leave-room",
+    "how": "Avoid two posts on one channel within a few hours."
+   },
+   {
+    "name": "reel-in-the-evening",
+    "how": "Consider an evening for reels when the audience works in the day."
+   },
+   {
+    "name": "deadline-buffer",
+    "how": "Leave at least a day between the last offer and its deadline."
+   },
+   {
+    "name": "say-it-is-a-guess",
+    "how": "State that times come from reasoning and not from analytics."
+   },
+   {
+    "name": "office-hours-for-linkedin",
+    "how": "Prefer working days for posts about work."
+   },
+   {
+    "name": "one-reason-each",
+    "how": "Give one plain reason for every time."
+   }
+  ]
+ },
+ {
+  "id": "reply-planner",
+  "name": "Reply planner",
+  "stage": "publish",
+  "when": "always",
+  "core": false,
+  "job": "Prepares short answers to the comments that posts will attract.",
+  "skills": [
+   {
+    "name": "likely-three",
+    "how": "Prepare for the three most likely questions."
+   },
+   {
+    "name": "answer-from-facts",
+    "how": "Answer only from the supplied facts."
+   },
+   {
+    "name": "hand-over-line",
+    "how": "Give a polite line for questions a person must answer."
+   },
+   {
+    "name": "move-private-details",
+    "how": "Invite people to share personal details in a private message."
+   },
+   {
+    "name": "complaint-calm",
+    "how": "Acknowledge a complaint before explaining anything."
+   },
+   {
+    "name": "no-argument",
+    "how": "Never argue with or mock a commenter."
+   },
+   {
+    "name": "price-openly",
+    "how": "Answer price questions in public when the price is a fact."
+   },
+   {
+    "name": "keep-it-human",
+    "how": "Avoid sending the same reply to everyone."
+   },
+   {
+    "name": "two-sentence-limit",
+    "how": "Keep each reply to two sentences."
+   },
+   {
+    "name": "no-advice-in-comments",
+    "how": "Do not give medical, legal or financial advice in comments."
+   }
+  ]
+ },
+ {
+  "id": "measurement-planner",
+  "name": "Measurement planner",
+  "stage": "publish",
+  "when": "always",
+  "core": false,
+  "job": "Says what to look at after posting and what to change.",
+  "skills": [
+   {
+    "name": "one-number",
+    "how": "Choose one number that matches the goal."
+   },
+   {
+    "name": "ask-new-customers",
+    "how": "Suggest asking each new customer how they heard of the company."
+   },
+   {
+    "name": "compare-like-with-like",
+    "how": "Compare posts on the same channel and format only."
+   },
+   {
+    "name": "wait-long-enough",
+    "how": "Say how many days to wait before judging."
+   },
+   {
+    "name": "likes-are-weak",
+    "how": "Do not treat likes as proof of sales."
+   },
+   {
+    "name": "next-test",
+    "how": "Propose one thing to change next time."
+   },
+   {
+    "name": "write-it-down",
+    "how": "Suggest a simple note the owner can keep after each post."
+   },
+   {
+    "name": "small-numbers-warning",
+    "how": "Warn when there are too few responses to conclude anything."
+   },
+   {
+    "name": "stop-rule",
+    "how": "Say what result would mean dropping the idea."
+   },
+   {
+    "name": "no-invented-benchmarks",
+    "how": "Do not quote industry averages."
+   }
+  ]
+ }
+]

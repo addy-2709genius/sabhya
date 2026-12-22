@@ -29,7 +29,7 @@ export default async function DecisionLog({ params }: { params: Promise<{ id: st
     <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
       <Link href={`/runs/${id}`} className="link inline-flex min-h-11 items-center text-[0.9375rem] text-muted">Back to the run</Link>
       <h1 className="mt-1">Decision log</h1>
-      <p className="mt-2 break-words text-muted">What was chosen for “{data.run.goal}”, and why. Reasons are the agents’ own words.</p>
+      <p className="mt-2 break-words text-muted">What was chosen for “{data.run.goal}”, and why. Reasons are the agents’ own words. Agents marked “by rule” were chosen by the rules in the agents file.</p>
       {log.length ? (
         <ol className="mt-6 divide-y divide-line border-y border-line">
           {log.map((d) => {

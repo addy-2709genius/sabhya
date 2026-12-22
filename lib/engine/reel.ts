@@ -1,6 +1,6 @@
 import type { Body } from "./types";
 
-export const REEL = { minSeconds: 15, maxSeconds: 30, minScenes: 4, minCaptionWords: 25 };
+export const REEL = { minSeconds: 15, maxSeconds: 30, minScenes: 4, minCaptionWords: 40 };
 export const REEL_RULE = `Every reel_script needs ${REEL.minScenes} to 7 scenes, ${REEL.minSeconds} to ${REEL.maxSeconds} seconds in total, and its own full caption of 40 to 120 words with a first line, hashtags and a cover photo idea.`;
 const WORDS_PER_SECOND = 2.5;
 

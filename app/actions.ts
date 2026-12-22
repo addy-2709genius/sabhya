@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { daysBetween, isDate, MAX_WINDOW_DAYS } from "@/lib/dates";
+import { LIMITS } from "@/lib/engine/select";
 import { supabaseReady } from "@/lib/env";
 import { adminClient, getUserId, requireBrand, userClient } from "@/lib/supabase/server";
 
@@ -61,6 +62,10 @@ const Goal = z
     goal: z.string().trim().min(10, "Describe the goal in a few more words.").max(500, "Keep the goal under 500 characters."),
     post_from: z.string().refine(isDate, "Choose the first posting day."),
     post_until: z.string().refine(isDate, "Choose the last posting day."),
+    mode: z.enum(["quick", "full"], "Choose a quick or a full run."),
+    channels: z.array(z.string()).min(1, "Choose at least one place to post."),
+    formats: z.array(z.string()).min(1, "Choose at least one thing to make."),
+    language: z.string().trim().max(40, "Keep the language name under 40 characters."),
   })
   .refine((v) => v.post_until >= v.post_from, "The last posting day must be on or after the first.")
   .refine((v) => daysBetween(v.post_from, v.post_until) <= MAX_WINDOW_DAYS, `Choose a window of ${MAX_WINDOW_DAYS} days or less.`);
@@ -69,12 +74,18 @@ export async function startRun(_: FormState, form: FormData): Promise<FormState>
   const brand = await requireBrand();
   if (!brand) redirect("/setup");
   const values = read(form);
-  const p = Goal.safeParse(values);
+  const ticked = (name: string, options: string[]) => options.filter((o) => values[`${name}_${o}`]);
+  const p = Goal.safeParse({
+    ...values,
+    channels: ticked("channel", ["instagram", "facebook", "linkedin"]),
+    formats: ticked("format", ["post", "carousel", "reel_script"]),
+    language: values.mode === "full" ? (values.language ?? "") : "",
+  });
   if (!p.success) return { error: p.error.issues[0].message, values };
   const { name, industry_slug, location, facts, contact, voice } = brand;
   const { data, error } = await adminClient()
     .from("runs")
-    .insert({ workspace_id: brand.workspace_id, created_by: await getUserId(), ...p.data, brand_snapshot: { name, industry_slug, location, facts, contact, voice } })
+    .insert({ workspace_id: brand.workspace_id, created_by: await getUserId(), ...p.data, ...LIMITS[p.data.mode], brand_snapshot: { name, industry_slug, location, facts, contact, voice } })
     .select("id")
     .single();
   if (error) return { error: "The run could not be started. Try again.", values };

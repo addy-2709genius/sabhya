@@ -3,14 +3,17 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { formatDate } from "@/lib/dates";
+import { agentName } from "@/lib/engine/names";
+import { REDO_CALLS } from "@/lib/engine/select";
 import type { Coordination } from "@/lib/engine/types";
 import type { Message, Snapshot } from "@/lib/runs";
+import { currentSteps } from "@/lib/engine/plan";
 import { browserClient } from "@/lib/supabase/browser";
 import { Drafts } from "./drafts";
 import { Questions } from "./questions";
 
-type State = "waiting" | "working" | "done" | "stopped";
-const STATE_LABEL: Record<State, string> = { waiting: "Waiting", working: "Working", done: "Done", stopped: "Did not finish" };
+type State = "waiting" | "working" | "done" | "stopped" | "unused";
+const STATE_LABEL: Record<State, string> = { waiting: "Waiting", working: "Working", done: "Done", stopped: "Did not finish", unused: "Not needed" };
 const TABS = ["Agents", "Conversation", "Drafts"] as const;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -24,18 +27,18 @@ function usedAi(s: Snapshot["steps"][number]) {
 
 function teamState(s: Snapshot) {
   const { run, steps, agents } = s;
-  const now = steps.filter((x) => x.epoch === run.epoch || x.stage === "coordinate" || x.stage === "research");
+  const now = currentSteps(run, steps);
   const picks = (now.find((x) => x.stage === "coordinate" && x.status === "done")?.output as Coordination | undefined)?.picks ?? [];
   const state = (slug: string | null) => {
     const mine = now.filter((x) => x.agent_slug === slug);
     const last = mine.at(-1);
     const st: State =
-      !last || last.status === "waiting" ? "waiting" : last.status === "failed" ? "stopped" : last.status === "working" ? "working" : "done";
+      !last ? (run.status === "completed" ? "unused" : "waiting") : last.status === "waiting" ? "waiting" : last.status === "failed" ? "stopped" : last.status === "working" ? "working" : "done";
     return { state: st, note: last && last.status !== "done" ? last.status_note : null, usedAi: last?.status === "done" ? usedAi(last) : null };
   };
   return [
-    { key: "coordinator", name: "Coordinator", reason: "Chooses the agents for your goal.", ...state(null) },
-    ...picks.map((p) => ({ key: p.agent, name: agents.find((a) => a.slug === p.agent)?.name ?? p.agent, reason: p.reason, ...state(p.agent) })),
+    { key: "coordinator", name: "Sabhya", reason: "Chooses the agents by their rules and makes the final check.", ...state(null) },
+    ...picks.map((p) => ({ key: p.agent, name: agentName(p.agent, agents), reason: p.reason, ...state(p.agent) })),
   ];
 }
 
@@ -144,7 +147,7 @@ export function LiveRoom({ initial }: { initial: Snapshot }) {
             {team.map((a) => (
               <li key={a.key}>
                 <p className="font-medium leading-snug">{a.name}</p>
-                <p className={`flex items-center gap-2 text-[0.9375rem] ${a.state === "stopped" ? "text-alert" : a.state === "waiting" ? "text-muted" : "text-green"}`}>
+                <p className={`flex items-center gap-2 text-[0.9375rem] ${a.state === "stopped" ? "text-alert" : a.state === "waiting" || a.state === "unused" ? "text-muted" : "text-green"}`}>
                   <span aria-hidden className={`size-2 rounded-full border border-current ${a.state === "working" ? "working-dot bg-current" : a.state === "done" ? "bg-current" : ""}`} />
                   {STATE_LABEL[a.state]}
                 </p>
@@ -212,13 +215,13 @@ function RunNotice({ data, refresh }: { data: Snapshot; refresh: () => Promise<v
 
 function Conversation({ data }: { data: Snapshot }) {
   const who = (m: Message) =>
-    m.author === "owner" ? (m.kind === "redirect" ? "You changed the direction" : "You") : m.author === "system" ? "Coordinator" : (data.agents.find((a) => a.slug === m.agent_slug)?.name ?? "Agent");
+    m.author === "owner" ? (m.kind === "redirect" ? "You changed the direction" : m.kind === "note" ? "You answered" : "You") : agentName(m.author === "system" ? null : m.agent_slug, data.agents);
   if (!data.messages.length)
-    return <p className="mt-3 text-muted">{data.run.status === "running" ? "The coordinator is choosing the agents for your goal." : "Nothing has been said yet."}</p>;
+    return <p className="mt-3 text-muted">{data.run.status === "running" ? "Sabhya is choosing the agents for your goal." : "Nothing has been said yet."}</p>;
   return (
     <ol className="mt-4 space-y-5" aria-live="polite">
       {data.messages.map((m) => {
-        const step = data.steps.find((s) => s.stage === "research" && s.agent_slug === m.agent_slug);
+        const step = data.steps.find((s) => (s.stage === "discover" || s.stage === "research") && s.agent_slug === m.agent_slug);
         return (
           <li key={m.id} className={m.author === "owner" ? "rounded-md bg-green-soft px-4 py-3" : ""}>
             <p className="font-medium">{who(m)}</p>
@@ -235,7 +238,7 @@ function Controls({ data, refresh }: { data: Snapshot; refresh: () => Promise<vo
   const [text, setText] = useState("");
   const [state, setState] = useState<{ error?: string; notice?: string }>({});
   const [busy, setBusy] = useState(false);
-  const canRedirect = data.run.call_limit - data.run.calls_used >= 4;
+  const canRedirect = data.run.call_limit - data.run.calls_used >= REDO_CALLS[data.run.mode];
   const submit = async (action: "comment" | "redirect") => {
     setBusy(true);
     const error = await send(data.run.id, { action, text });
@@ -253,7 +256,7 @@ function Controls({ data, refresh }: { data: Snapshot; refresh: () => Promise<vo
         <button type="button" className="btn" disabled={busy || !text.trim() || !canRedirect} onClick={() => submit("redirect")}>Change direction</button>
       </div>
       <p className="mt-2 text-[0.9375rem] text-muted">
-        {canRedirect ? "A comment guides the next steps. Changing direction redoes the plan and drafts, and uses at least 4 more AI calls." : "There are too few AI calls left to change direction. You can still comment."}
+        {canRedirect ? `A comment guides the next steps. Changing direction redoes the plan and drafts, and can use ${REDO_CALLS[data.run.mode]} more AI calls.` : "There are too few AI calls left to change direction. You can still comment."}
       </p>
       {state.error && <p role="alert" className="mt-2 text-alert">{state.error}</p>}
       {state.notice && <p role="status" className="mt-2">{state.notice}</p>}

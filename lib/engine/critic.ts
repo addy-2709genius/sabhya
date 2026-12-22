@@ -1,4 +1,4 @@
-import type { Critique } from "./types";
+import type { Refinement } from "./types";
 
 export const MONEY = /(?:₹|\brs\.?|\binr|\$|\busd)\s*\d|\d\s*(?:rupees|\/-)/i;
 
@@ -25,26 +25,30 @@ function gaps(sentence: string, facts: string): string[] {
   return found;
 }
 
-const sameTopic = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase() || TOPICS.some((t) => t.ask.test(a) && t.ask.test(b));
+export const sameTopic = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase() || TOPICS.some((t) => t.ask.test(a) && t.ask.test(b));
 
 /**
- * The critic may only ask for changes the facts support. Any part of a fix that needs a missing fact is
- * taken out and becomes a question for the owner, whatever the AI said.
+ * A reviewer may only ask for changes the facts support. Any part of a fix that needs a missing fact is
+ * taken out and becomes a question for the owner, whatever the AI said. When the reviewer checks truth or
+ * rules (`keepProblem`), the problem still stands, so the fix becomes taking the words out.
  */
-export function groundReviews<R extends Critique["reviews"][number]>(reviews: R[], facts: string, asked: string[]) {
+export function groundReviews(reviews: Refinement["reviews"], own: string[], facts: string, asked: string[], keepProblem = false) {
   const questions: string[] = [];
   const ask = (q: string) => {
     if (q.trim() && ![...asked, ...questions].some((x) => sameTopic(x, q))) questions.push(q.trim());
   };
-  const out = reviews.map((r) => {
-    ask(r.question ?? "");
-    if (r.verdict === "pass") return { ...r, fix: "", weakest_line: "" };
-    const kept = r.fix.split(/(?<=[.;!?])\s+/).filter((s) => {
-      const missing = gaps(s, facts);
-      missing.forEach(ask);
-      return s.trim() && !missing.length;
-    });
-    return kept.length ? { ...r, fix: kept.join(" ") } : { ...r, verdict: "pass" as const, fix: "", weakest_line: "" };
-  });
+  own.forEach(ask);
+  const out = reviews.map((r) => ({
+    ...r,
+    fixes: r.fixes.flatMap((f) => {
+      const kept = f.fix.split(/(?<=[.;!?])\s+/).filter((s) => {
+        const missing = gaps(s, facts);
+        missing.forEach(ask);
+        return s.trim() && !missing.length;
+      });
+      if (kept.length) return [{ ...f, fix: kept.join(" ") }];
+      return keepProblem && f.quote.trim() ? [{ ...f, fix: "Remove these words, or say only what the business facts say." }] : [];
+    }),
+  }));
   return { reviews: out, questions: questions.slice(0, 5) };
 }

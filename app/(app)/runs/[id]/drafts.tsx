@@ -10,6 +10,8 @@ import type { ContentItem, ItemVersion, Snapshot } from "@/lib/runs";
 
 const STATUS: Record<string, string> = { draft: "Not checked yet", needs_changes: "Needs a change", ready: "Checks passed", approved: "Approved", rejected: "Rejected" };
 const TONE: Record<string, string> = { needs_changes: "text-alert", rejected: "text-alert", ready: "text-green", approved: "text-green" };
+const CHANNEL: Record<string, string> = { instagram: "Instagram", facebook: "Facebook", linkedin: "LinkedIn" };
+const kind = (i: ContentItem) => `${CHANNEL[i.channel]} ${i.format === "post" ? "post" : i.format === "carousel" ? "carousel" : "reel script and storyboard"}`;
 const tagLine = (b: Body) => b.hashtags.map((h) => (h.startsWith("#") ? h : `#${h}`)).join(" ");
 const when = (instant: string) => {
   const t = toIndia(instant);
@@ -73,8 +75,8 @@ function Draft({ item, open, refresh }: { item: ContentItem; open: boolean; refr
         <p className={`text-[0.9375rem] ${TONE[item.status] ?? "text-muted"}`}>{item.status === "draft" && open ? "Edited, waiting for you to approve" : (STATUS[item.status] ?? item.status)}</p>
       </div>
       <p className="text-[0.9375rem] text-muted">
-        {item.format === "post" ? "Instagram post" : "Reel script and storyboard"}
-        {item.scheduled_for ? `, planned for ${when(item.scheduled_for)}` : item.suggested_date && `, suggested for ${formatDate(item.suggested_date)}`}
+        {kind(item)}
+        {item.scheduled_for ? `, planned for ${when(item.scheduled_for)}` : item.suggested_date && `, suggested for ${formatDate(item.suggested_date)}${item.suggested_time ? ` at ${item.suggested_time}` : ""}`}
         {item.current_version > 1 && `, version ${item.current_version}`}
       </p>
 
@@ -133,12 +135,19 @@ function BodyView({ body: b, format }: { body: Body; format: string }) {
           </ol>
         </div>
       )}
+      {!!b.slides?.length && (
+        <div className="mt-4">
+          <h4 className="font-medium">{b.slides.length} slides</h4>
+          <ol className="mt-2 list-decimal space-y-2 pl-5 marker:text-muted">{b.slides.map((s, n) => <li key={n} className="break-words">{s}</li>)}</ol>
+        </div>
+      )}
       <div className="mt-4 max-w-prose whitespace-pre-line break-words">
         <p className="font-medium">{b.hook}</p>
         <p className="mt-2">{b.caption}</p>
         <p className="mt-2 text-muted">{tagLine(b)}</p>
+        {b.local_caption && <p className="mt-4"><span className="block font-medium">In your local language</span>{b.local_caption}</p>}
       </div>
-      {b.image_idea && <p className="mt-4 break-words text-[0.9375rem]"><span className="font-medium">{format === "post" ? "Photo to take: " : "Cover photo: "}</span>{b.image_idea}</p>}
+      {b.image_idea && <p className="mt-4 break-words text-[0.9375rem]"><span className="font-medium">{format === "post" ? "Photo to take: " : "Cover: "}</span>{b.image_idea}</p>}
     </>
   );
 }
@@ -180,8 +189,12 @@ function EditForm({ item, busy, onSave, onCancel }: { item: ContentItem; busy: b
       {item.format === "reel_script" && b.scenes.length < 12 && (
         <button type="button" className="btn" onClick={() => put({ scenes: [...b.scenes, { seconds: 4, shot: "", voice: "", on_screen: "" }] })}>Add a scene</button>
       )}
+      {item.format === "carousel" && (b.slides ?? []).map((s, n) => (
+        <Text key={n} id={id(`slide${n}`)} label={`Slide ${n + 1}`} value={s} set={(v) => put({ slides: b.slides!.map((x, i) => (i === n ? v : x)) })} rows={2} max={300} />
+      ))}
       <Text id={id("hook")} label="First line" value={b.hook} set={(hook) => put({ hook })} rows={2} max={300} />
       <Text id={id("caption")} label="Caption" value={b.caption} set={(caption) => put({ caption })} rows={7} max={2000} />
+      {b.local_caption !== undefined && b.local_caption !== "" && <Text id={id("local")} label="Caption in your local language" value={b.local_caption} set={(local_caption) => put({ local_caption })} rows={7} max={2000} />}
       <Text id={id("tags")} label="Hashtags" value={tags} set={setTags} rows={2} max={1000} />
       <Text id={id("image")} label={item.format === "post" ? "Photo to take" : "Cover photo"} value={b.image_idea} set={(image_idea) => put({ image_idea })} rows={2} max={600} />
       <p className="text-[0.9375rem] text-muted">Saving keeps the old version. Prices and risky wording are checked again, but an agent does not reread your edit.</p>
@@ -204,7 +217,7 @@ function RejectForm({ id, busy, onReject }: { id: string; busy: boolean; onRejec
 }
 
 function DateForm({ item, busy, act }: { item: ContentItem; busy: boolean; act: (a: ItemAction) => void }) {
-  const now = item.scheduled_for ? toIndia(item.scheduled_for) : { date: item.suggested_date ?? "", time: "" };
+  const now = item.scheduled_for ? toIndia(item.scheduled_for) : { date: item.suggested_date ?? "", time: item.suggested_time ?? "" };
   const [date, setDate] = useState(now.date);
   const [time, setTime] = useState(now.time);
   return (

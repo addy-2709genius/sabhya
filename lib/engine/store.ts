@@ -22,6 +22,9 @@ export interface Store {
   settleCall(runId: string, refund: boolean, tokens: number): Promise<void>;
   saveDrafts(run: Run, epoch: number, version: number, drafts: { plan: PlanItem; position: number; body: Body }[]): Promise<void>;
   saveChecks(run: Run, epoch: number, checks: { key: string; issues: Issue[] }[]): Promise<void>;
+  /** Notes the first time an agent finished a step with real AI. */
+  markRan(agentSlug: string): Promise<void>;
+  saveTimes(run: Run, epoch: number, times: { key: string; date: string | null; time: string }[]): Promise<void>;
   say(run: Run, step: { id: string; agent_slug: string | null }, body: string): Promise<void>;
   pause(runId: string, reason: string, message: string): Promise<void>;
   complete(run: Run): Promise<void>;
@@ -46,8 +49,8 @@ export function supabaseStore(db: SupabaseClient): Store {
     steps: (id) => must(db.from("run_steps").select("*").eq("run_id", id).order("started_at")),
     agents: () => must(db.from("agents").select("*").order("sort")),
     async skillsFor(slug) {
-      const rows = await must(db.from("agent_skills").select("skills(*)").eq("agent_slug", slug));
-      return (rows as unknown as { skills: Skill }[]).map((r) => r.skills);
+      const rows = await must(db.from("agent_skills").select("skills(slug, how, sort)").eq("agent_slug", slug));
+      return (rows as unknown as { skills: Skill & { sort: number } }[]).map((r) => r.skills).sort((a, b) => a.sort - b.sort);
     },
     industry: (slug) => must(db.from("industries").select("*").eq("slug", slug).single()),
     async comments(id) {
@@ -95,7 +98,7 @@ export function supabaseStore(db: SupabaseClient): Store {
           .upsert(
             drafts.map((d) => ({
               workspace_id: run.workspace_id, run_id: run.id, epoch, item_key: d.plan.key, position: d.position,
-              format: d.plan.format, purpose: d.plan.purpose, suggested_date: d.plan.date, current_version: version, body: d.body,
+              channel: d.plan.channel ?? "instagram", format: d.plan.format, purpose: d.plan.purpose, suggested_date: d.plan.date, current_version: version, body: d.body,
             })),
             { onConflict: "run_id,epoch,item_key" },
           )
@@ -117,6 +120,13 @@ export function supabaseStore(db: SupabaseClient): Store {
             .update({ check_result: { issues: c.issues }, status: c.issues.length ? "needs_changes" : "ready" })
             .eq("run_id", run.id).eq("epoch", epoch).eq("item_key", c.key),
         );
+    },
+    async markRan(slug) {
+      await must(db.from("agents").update({ first_run_at: new Date().toISOString() }).eq("slug", slug).is("first_run_at", null));
+    },
+    async saveTimes(run, epoch, times) {
+      for (const t of times)
+        await must(db.from("content_items").update({ suggested_date: t.date, suggested_time: t.date ? t.time : null }).eq("run_id", run.id).eq("epoch", epoch).eq("item_key", t.key));
     },
     async say(run, step, body) {
       await must(
