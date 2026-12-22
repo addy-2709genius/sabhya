@@ -4,6 +4,8 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { daysBetween, isDate, MAX_WINDOW_DAYS } from "@/lib/dates";
+import { loadFacts } from "@/lib/brand";
+import { agentFacts, readProfile } from "@/lib/profile";
 import { LIMITS } from "@/lib/engine/select";
 import { supabaseReady } from "@/lib/env";
 import { adminClient, getUserId, requireBrand, userClient } from "@/lib/supabase/server";
@@ -83,7 +85,7 @@ export async function createSabha(_: FormState, form: FormData): Promise<FormSta
   if (!p.success) return { error: p.error.issues[0].message, values };
   const { error } = await (await userClient()).rpc("create_sabha", { p_name: p.data.name, p_industry: p.data.industry });
   if (error) return { error: "Your Sabha could not be created. Try again.", values };
-  redirect("/home");
+  redirect("/business/details");
 }
 
 const Goal = z
@@ -111,10 +113,12 @@ export async function startRun(_: FormState, form: FormData): Promise<FormState>
     language: values.mode === "full" ? (values.language ?? "") : "",
   });
   if (!p.success) return { error: p.error.issues[0].message, values };
-  const { name, industry_slug, location, facts, contact, voice } = brand;
+  const { facts, location, contact } = agentFacts(await loadFacts(brand.workspace_id));
+  if (!facts) return { error: "The agents have no confirmed facts to work with. Open Business, then confirm at least one.", values };
+  const voice = readProfile(brand.profile).voice;
   const { data, error } = await adminClient()
     .from("runs")
-    .insert({ workspace_id: brand.workspace_id, created_by: await getUserId(), ...p.data, ...LIMITS[p.data.mode], brand_snapshot: { name, industry_slug, location, facts, contact, voice } })
+    .insert({ workspace_id: brand.workspace_id, created_by: await getUserId(), ...p.data, ...LIMITS[p.data.mode], brand_snapshot: { name: brand.name, industry_slug: brand.industry_slug, location, facts, contact, voice } })
     .select("id")
     .single();
   if (error) return { error: "The run could not be started. Try again.", values };

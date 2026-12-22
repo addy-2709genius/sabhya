@@ -35,7 +35,7 @@ export const getUserId = cache(async () => {
 });
 
 export type BrandRow = {
-  workspace_id: string; industry_slug: string; name: string; location: string; facts: string; contact: string; voice: string;
+  workspace_id: string; industry_slug: string; name: string; location: string; facts: string; contact: string; voice: string; profile: unknown;
 };
 
 /** The signed-in user's brand, or null before set-up. Sends signed-out visitors to login. */

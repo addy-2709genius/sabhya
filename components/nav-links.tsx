@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
-const LINKS = [["/home", "Home"], ["/calendar", "Calendar"], ["/library", "Agents"]] as const;
+const LINKS = [["/home", "Home"], ["/media", "Media Corner"], ["/calendar", "Calendar"], ["/business", "Business"], ["/library", "Agents"]] as const;
 
 export function NavLinks() {
   const path = usePathname();
