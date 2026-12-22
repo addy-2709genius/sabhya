@@ -116,7 +116,7 @@ export default async function Landing() {
           <div className={`${wide} lg:grid lg:grid-cols-[2fr_1fr] lg:items-end lg:gap-16`}>
             <div>
               <h2 id="open" className="text-4xl">Open source, so you can check it</h2>
-              <p className="mt-4 max-w-2xl text-lg">Read the instructions given to every agent, run Sabhya with your own free keys, or change it for your trade. The licence is MIT. It is inspired by <a className="link" href="https://github.com/AnuragSinghParihar/sabhaa">Sabhaa by Anurag Singh Parihar</a>.</p>
+              <p className="mt-4 max-w-2xl text-lg">Read the instructions given to every agent, run Sabhya with your own free keys, or change it for your trade. The licence is MIT.</p>
             </div>
             <a href={GITHUB} className="btn mt-8 border-white bg-white text-green hover:text-ink lg:mt-0 lg:justify-self-end">See the code on GitHub</a>
           </div>

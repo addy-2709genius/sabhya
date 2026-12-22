@@ -109,10 +109,6 @@ Supabase's built-in email sends at most **2 emails an hour**, and only to people
 - Groq's published limit for this model is about 8,000 tokens a minute, so backup steps may wait
 - The claims check helps the owner. It is not legal advice
 
-## Credits
-
-Inspired by [Sabhaa](https://github.com/AnuragSinghParihar/sabhaa) by Anurag Singh Parihar, a council of AI agents for small-business marketing. Sabhya's code was written separately, with [Claude Code](https://claude.com/claude-code).
-
 ## Licence
 
 [MIT](LICENSE)
