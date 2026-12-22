@@ -54,10 +54,10 @@ export default async function Landing() {
 
         <section aria-labelledby="look" className={`${wide} py-16 sm:py-24`}>
           <h2 id="look" className="max-w-2xl text-4xl">Nothing happens behind a closed door</h2>
-          <p className="mt-4 max-w-2xl text-lg text-muted">You can see who is on the council, what each one is good at, and what they said about your campaign.</p>
+          <p className="mt-4 max-w-2xl text-lg text-muted">You can see who is working, what each agent said, which AI it used and what it drafted for you.</p>
           <figure className="mt-10">
-            <Image src="/shots/product.png" alt="The Sabhya app, open in a browser" width={1440} height={900} className="h-auto w-full rounded-xl border border-line" />
-            <figcaption className="small mt-3 text-muted">A real screen from the app. Any business shown is made up.</figcaption>
+            <Image src="/shots/campaign.png" alt="A finished campaign in Sabhya, with the agents on the left, their conversation in the middle and the first draft on the right" width={1440} height={900} className="h-auto w-full rounded-xl border border-line" />
+            <figcaption className="small mt-3 text-muted">A real campaign, run with real AI. The homestay is made up, and drawings stand in for its photos.</figcaption>
           </figure>
         </section>
 
@@ -88,13 +88,13 @@ export default async function Landing() {
 
         <section aria-labelledby="examples" className={`${wide} py-16 sm:py-24`}>
           <h2 id="examples" className="text-4xl">Example posts</h2>
-          <p className="mt-4 max-w-2xl text-lg text-muted">These show the style. We wrote them for this page, and the businesses are made up.</p>
+          <p className="mt-4 max-w-2xl text-lg text-muted">Sabhya’s own layouts made these. We wrote the words for this page, the businesses are made up, and drawings stand in for photos.</p>
           <ul className="mt-10 grid gap-8 md:grid-cols-3">
             {EXAMPLES.map((e) => (
               <li key={e.business} className="card">
-                <p className="small text-muted">Example for {e.business}</p>
-                <h3 className="mt-3 font-heading text-2xl font-normal leading-tight">{e.hook}</h3>
-                <p className="mt-3">{e.caption}</p>
+                <Image src={e.image} alt={`Example design. It says: ${e.hook}`} width={1080} height={1350} sizes="(min-width: 768px) 33vw, 100vw" className="h-auto w-full rounded-lg" />
+                <h3 className="small mt-4 font-normal text-muted">Example for {e.business}</h3>
+                <p className="mt-2">{e.caption}</p>
               </li>
             ))}
           </ul>

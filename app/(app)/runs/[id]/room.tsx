@@ -145,9 +145,8 @@ export function LiveRoom({ initial }: { initial: Snapshot }) {
       <div className="lg:grid lg:grid-cols-[17rem_minmax(0,1fr)_minmax(0,1.15fr)] lg:divide-x lg:divide-line">
         <section aria-labelledby="agents-h" className={`${show("Agents")} py-6 lg:pr-6`}>
           <h2 id="agents-h">Agents</h2>
-          <Sabha className="mt-4 max-w-72 max-lg:mx-auto" people={team.slice(1).map((a) => ({ name: a.name, state: SEAT[a.state] }))}>
-            <p className="small leading-tight text-muted">{team.filter((a) => a.state === "done").length} of {team.length} finished</p>
-          </Sabha>
+          <Sabha className="mt-4 max-w-72 max-lg:mx-auto" people={team.slice(1).map((a) => ({ name: a.name, state: SEAT[a.state] }))} />
+          <p className="small mt-3 max-w-72 text-center max-lg:mx-auto text-muted">{team.filter((a) => a.state === "done").length} of {team.length} finished</p>
           <ul className="mt-6 space-y-5" aria-live="polite">
             {team.map((a) => (
               <li key={a.key}>

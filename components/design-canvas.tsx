@@ -37,7 +37,11 @@ export function DesignCanvas({ pages, index, brand, focus, label, className = ""
       if (!on || !ctx) return;
       setFailed(got.some((g) => g.status === "rejected"));
       const images = new Map(got.flatMap((g, i) => (g.status === "fulfilled" ? [[ids[i], g.value] as const] : [])));
-      if (ctx.canvas.width !== page.w || ctx.canvas.height !== page.h) Object.assign(ctx.canvas, { width: page.w, height: page.h });
+      // Drawn near the size it is shown at. A full-size drawing shrunk by the browser has jagged letters.
+      const scale = Math.min(1, (ctx.canvas.clientWidth * Math.max(2, devicePixelRatio)) / page.w || 1);
+      const [width, height] = [Math.round(page.w * scale), Math.round(page.h * scale)];
+      if (ctx.canvas.width !== width || ctx.canvas.height !== height) Object.assign(ctx.canvas, { width, height });
+      ctx.setTransform(width / page.w, 0, 0, height / page.h, 0, 0);
       paint(ctx, page, images, brand, focus);
       ctx.canvas.dataset.ready = "yes";
     })();
